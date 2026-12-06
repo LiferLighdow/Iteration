@@ -219,7 +219,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
     internal val _isAmoledBlack = MutableStateFlow(prefs.getBoolean("amoled_black", false))
     val isAmoledBlack = _isAmoledBlack.asStateFlow()
 
-    internal val _isMaterialYouEnabled = MutableStateFlow(prefs.getBoolean("material_you_enabled", false))
+    internal val _isMaterialYouEnabled = MutableStateFlow(prefs.getBoolean("material_you_enabled", true))
     val isMaterialYouEnabled = _isMaterialYouEnabled.asStateFlow()
 
     internal val _showStatusBar = MutableStateFlow(prefs.getBoolean("show_status_bar", true))

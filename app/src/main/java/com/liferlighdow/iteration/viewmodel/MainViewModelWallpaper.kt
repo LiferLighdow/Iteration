@@ -345,9 +345,9 @@ fun MainViewModel.updateWallpaperPresetCrop(preset: WallpaperPreset, newCroppedB
     viewModelScope.launch(Dispatchers.IO) {
         val wallpaperFile = File(preset.wallpaperPath)
         val previewFile = File(preset.folderPath, "preview.jpg")
-        
+
         FileOutputStream(wallpaperFile).use { newCroppedBitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        
+
         val previewBitmap = Bitmap.createScaledBitmap(newCroppedBitmap, newCroppedBitmap.width / 4, newCroppedBitmap.height / 4, true)
         FileOutputStream(previewFile).use { previewBitmap.compress(Bitmap.CompressFormat.JPEG, 80, it) }
         

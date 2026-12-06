@@ -71,7 +71,7 @@ class WallpaperProcessor(private val context: Application) {
                     }
                 }
             } catch (e: Exception) {}
-            return processBitmap(privilegedBitmap, isLight)
+            return processBitmap(privilegedBitmap, isLight, alignLeft = true)
         }
 
         // 3. 降級方案：使用傳統 WallpaperManager
@@ -87,16 +87,9 @@ class WallpaperProcessor(private val context: Application) {
             val drawable = wm.drawable ?: return null
             val rawBmp = drawable.toBitmap()
             val dm = context.resources.displayMetrics
-            val reqW = (dm.widthPixels * 0.5f).toInt()
-            val reqH = (dm.heightPixels * 0.5f).toInt()
-            val constrainedBmp = if (rawBmp.width > reqW * 1.5f || rawBmp.height > reqH * 1.5f) {
-                val scaled = Bitmap.createScaledBitmap(rawBmp, reqW, reqH, true)
-                if (scaled != rawBmp) rawBmp.recycle()
-                scaled
-            } else {
-                rawBmp
-            }
-            processBitmap(constrainedBmp, isLight)
+            val maxDim = maxOf(dm.widthPixels, dm.heightPixels)
+            val constrainedBmp = scaleBitmapPreservingAspectRatio(rawBmp, maxDim)
+            processBitmap(constrainedBmp, isLight, alignLeft = true)
         } catch (e: OutOfMemoryError) {
             System.gc()
             null
@@ -124,7 +117,7 @@ class WallpaperProcessor(private val context: Application) {
                 }
                 rikka.shizuku.Shizuku.pingBinder() && rikka.shizuku.Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED -> {
                     // 使用反射呼叫 Shizuku.newProcess
-                    val method = rikka.shizuku.Shizuku::class.java.declaredMethods.find { 
+                    val method = rikka.shizuku.Shizuku::class.java.declaredMethods.find {
                         it.name == "newProcess" && it.parameterTypes.size == 3 
                     }
                     method?.isAccessible = true
@@ -138,13 +131,8 @@ class WallpaperProcessor(private val context: Application) {
                 val bmp = BitmapFactory.decodeStream(it)
                 if (bmp != null) {
                     val dm = context.resources.displayMetrics
-                    val reqW = (dm.widthPixels * 0.5f).toInt()
-                    val reqH = (dm.heightPixels * 0.5f).toInt()
-                    if (bmp.width > reqW * 1.5f || bmp.height > reqH * 1.5f) {
-                        val scaled = Bitmap.createScaledBitmap(bmp, reqW, reqH, true)
-                        if (scaled != bmp) bmp.recycle()
-                        return scaled
-                    }
+                    val maxDim = maxOf(dm.widthPixels, dm.heightPixels)
+                    return scaleBitmapPreservingAspectRatio(bmp, maxDim)
                 }
                 return bmp
             }
@@ -199,6 +187,30 @@ class WallpaperProcessor(private val context: Application) {
         }
     }
 
+    private fun scaleBitmapPreservingAspectRatio(bitmap: Bitmap, maxDimension: Int): Bitmap {
+        val width = bitmap.width
+        val height = bitmap.height
+        if (width <= maxDimension && height <= maxDimension) return bitmap
+
+        val aspectRatio = width.toFloat() / height.toFloat()
+        val targetWidth: Int
+        val targetHeight: Int
+
+        if (width > height) {
+            targetWidth = maxDimension
+            targetHeight = (maxDimension / aspectRatio).toInt().coerceAtLeast(1)
+        } else {
+            targetHeight = maxDimension
+            targetWidth = (maxDimension * aspectRatio).toInt().coerceAtLeast(1)
+        }
+
+        val scaled = Bitmap.createScaledBitmap(bitmap, targetWidth, targetHeight, true)
+        if (scaled != bitmap) {
+            bitmap.recycle()
+        }
+        return scaled
+    }
+
     private fun calculateInSampleSize(options: BitmapFactory.Options, reqWidth: Int, reqHeight: Int): Int {
         val (height: Int, width: Int) = options.run { outHeight to outWidth }
         var inSampleSize = 1
@@ -216,7 +228,7 @@ class WallpaperProcessor(private val context: Application) {
     /**
      * 核心處理邏輯：裁剪、縮放、二次採樣模糊
      */
-    fun processBitmap(rawBitmap: Bitmap, systemSuggestedLight: Boolean? = null): WallpaperResult {
+    fun processBitmap(rawBitmap: Bitmap, systemSuggestedLight: Boolean? = null, alignLeft: Boolean = false): WallpaperResult {
         val dm = context.resources.displayMetrics
         val screenW = dm.widthPixels
         val screenH = dm.heightPixels
@@ -244,12 +256,15 @@ class WallpaperProcessor(private val context: Application) {
         val cropW = if (wallpaperAspectRatio > screenAspectRatio) (rawBitmap.height * screenAspectRatio).toInt() else rawBitmap.width
         val cropH = if (wallpaperAspectRatio > screenAspectRatio) rawBitmap.height else (rawBitmap.width / screenAspectRatio).toInt()
 
-        val cropped = Bitmap.createBitmap(rawBitmap, (rawBitmap.width - cropW) / 2, (rawBitmap.height - cropH) / 2, cropW, cropH)
-        
-        val targetW = (screenW * 0.5f).toInt()
-        val targetH = (screenH * 0.5f).toInt()
+        val cropX = if (alignLeft) 0 else (rawBitmap.width - cropW) / 2
+        val cropY = (rawBitmap.height - cropH) / 2
+
+        val cropped = Bitmap.createBitmap(rawBitmap, cropX, cropY, cropW, cropH)
+
+        val targetW = (screenW * 0.75f).toInt()
+        val targetH = (screenH * 0.75f).toInt()
         val scaled = Bitmap.createScaledBitmap(cropped, targetW, targetH, true)
-        
+
         // 如果裁剪後的圖片與縮放後的圖片不是同一個對象，且不再需要，則回收裁剪後的臨時圖片
         if (cropped != scaled && cropped != rawBitmap) {
             cropped.recycle()

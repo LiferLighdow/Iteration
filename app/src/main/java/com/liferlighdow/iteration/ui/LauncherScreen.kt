@@ -630,7 +630,7 @@ fun LauncherScreen(
                                 widgets = minusOneWidgets,
                                 viewModel = viewModel,
                                 backdrop = backdrop,
-                                isEditMode = isEditMode,
+                                isEditMode = false,
                                 onAddClick = { showWidgetPicker = true },
                                 onRemoveWidget = { viewModel.removeWidgetWithAnimation(it) },
                                 onUpdateWidgetMode = { id, mode ->
@@ -835,14 +835,17 @@ fun LauncherScreen(
                                 },
                                 onBackgroundDoubleTap = {
                                     if (pageIndex != pagerState.currentPage) return@AppGrid
+                                    if (isEditMode) return@AppGrid
                                     performGestureAction(doubleTapAction, doubleTapApp)
                                 },
                                 onBackgroundSwipeUp = {
                                     if (pageIndex != pagerState.currentPage) return@AppGrid
+                                    if (isEditMode) return@AppGrid
                                     performGestureAction(swipeUpAction, swipeUpApp)
                                 },
                                 onBackgroundSwipeDown = { x ->
                                     if (pageIndex != pagerState.currentPage) return@AppGrid
+                                    if (isEditMode) return@AppGrid
                                     if (isSwipeDownSplit) {
                                         // 考慮到 padding，我們將 x 座標補償回絕對座標以進行公平的中線判定
                                         val horizontalPaddingPx = with(density) { horizontalPadding.toPx() }
@@ -859,6 +862,7 @@ fun LauncherScreen(
                                 },
                                 onBackgroundTwoFingerSwipeUp = {
                                     if (pageIndex != pagerState.currentPage) return@AppGrid
+                                    if (isEditMode) return@AppGrid
                                     performGestureAction(
                                         twoFingerSwipeUpAction,
                                         twoFingerSwipeUpApp
@@ -866,6 +870,7 @@ fun LauncherScreen(
                                 },
                                 onBackgroundTwoFingerSwipeDown = {
                                     if (pageIndex != pagerState.currentPage) return@AppGrid
+                                    if (isEditMode) return@AppGrid
                                     performGestureAction(
                                         twoFingerSwipeDownAction,
                                         twoFingerSwipeDownApp

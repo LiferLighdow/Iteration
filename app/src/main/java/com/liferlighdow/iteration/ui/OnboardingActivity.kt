@@ -117,11 +117,11 @@ fun OnboardingScreen(
         ) { page ->
             when (page) {
                 0 -> WelcomePage()
-                1 -> DefaultHomePromptPage(context)
-                2 -> PermissionsPage(context)
-                3 -> DesktopLayoutChoicePage(populateApps, onPopulateChange)
-                4 -> FeaturesChoicePage(showMinusOne, onMinusOneChange, showLibrary, onLibraryChange)
-                5 -> PreferencesAndFinishPage(viewModel)
+                1 -> PermissionsPage(context)
+                2 -> DesktopLayoutChoicePage(populateApps, onPopulateChange)
+                3 -> FeaturesChoicePage(showMinusOne, onMinusOneChange, showLibrary, onLibraryChange)
+                4 -> PreferencesAndFinishPage(viewModel)
+                5 -> DefaultHomePromptPage(context)
             }
         }
 

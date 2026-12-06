@@ -86,7 +86,6 @@ fun Dock(
     
     // 容器總高度，包含延伸到底部的背景
     val totalHeight = when (dockStyle) {
-        DockStyle.CLASSIC -> 94.dp + bottomExtension
         DockStyle.PLATFORM -> 90.dp + bottomExtension
         else -> 100.dp + bottomExtension
     }
@@ -156,7 +155,6 @@ fun Dock(
 
         // 2. 內容層 (App 圖示)
         val dockContentHeight = when (dockStyle) {
-            DockStyle.CLASSIC -> 94.dp
             DockStyle.PLATFORM -> 90.dp
             else -> 100.dp
         }

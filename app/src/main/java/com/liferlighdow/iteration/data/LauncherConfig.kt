@@ -80,7 +80,7 @@ data class LauncherSettings(
     val updateCheckInterval: Int = 24,
     val isDesktopLocked: Boolean = false,
     val isFreeGridEnabled: Boolean = false,
-    val isMaterialYouEnabled: Boolean = false,
+    val isMaterialYouEnabled: Boolean = true,
     val pagerSnapThreshold: Float = 0.4f,
     val pagerDampingRatio: Float = 1.0f,
     val useVNaviForPwa: Boolean = true,
