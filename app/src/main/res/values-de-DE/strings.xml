@@ -671,7 +671,7 @@
     <string name="pwa_uninstall_message">Do you want to uninstall this app?</string>
     <string name="pwa_uninstall_ok">OK</string>
     <string name="background_color">Background Color</string>
-    <string name="widget_maker_title">Widget Maker (Testing)</string>
+    <string name="widget_maker_title">Widget Maker</string>
     <string name="widget_maker_desc">Design and create your own custom widgets.</string>
     <string name="widget_maker_list_title">My Widgets</string>
     <string name="widget_maker_new">New Widget</string>
