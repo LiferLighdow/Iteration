@@ -85,7 +85,24 @@ fun FolderOverlay(
         var tempName by remember(currentFolder.label) { mutableStateOf(currentFolder.label) }
         var showMoreMenu by remember { mutableStateOf(false) }
         var showAppPicker by remember { mutableStateOf(false) }
+        var pendingFolderReductionApp by remember { mutableStateOf<AppModel?>(null) }
+        var showFolderReductionDialog by remember { mutableStateOf(false) }
         val iconScaleFactor by viewModel.iconScale.collectAsState()
+
+        val handleDeleteAppFromFolder = { targetApp: AppModel ->
+            if (targetApp.isPWA) {
+                showNativeUninstallDialog(mContext, targetApp.label) {
+                    viewModel.deletePWA(targetApp)
+                }
+            } else {
+                if (currentFolder.folderItems.size == 2) {
+                    pendingFolderReductionApp = targetApp
+                    showFolderReductionDialog = true
+                } else {
+                    viewModel.removeAppFromFolderWithAnimation(currentFolder.uniqueId, targetApp.uniqueId)
+                }
+            }
+        }
 
         // 使用自定義全螢幕 Overlay 取代 Dialog，以實現 iOS 感的縮放與模糊
         Box(
@@ -253,13 +270,7 @@ fun FolderOverlay(
                                                     isEditMode = isEditMode,
                                                     getIcon = { pkg -> viewModel.getIcon(pkg) },
                                                     onDeleteClick = {
-                                                        if (app.isPWA) {
-                                                            showNativeUninstallDialog(mContext, app.label) {
-                                                                viewModel.deletePWA(app)
-                                                            }
-                                                        } else {
-                                                            viewModel.removeAppFromFolderWithAnimation(currentFolder.uniqueId, app.uniqueId)
-                                                        }
+                                                        handleDeleteAppFromFolder(app)
                                                     },
                                                     modifier = Modifier
                                                         .graphicsLayer {
@@ -340,7 +351,7 @@ fun FolderOverlay(
                                                             text = { Text(stringResource(R.string.menu_delete_home)) },
                                                             leadingIcon = { Icon(Icons.Default.Delete, null) },
                                                             onClick = {
-                                                                viewModel.removeAppFromFolderWithAnimation(currentFolder.uniqueId, app.uniqueId)
+                                                                handleDeleteAppFromFolder(app)
                                                                 dismissMenu()
                                                             }
                                                         )
@@ -456,6 +467,33 @@ fun FolderOverlay(
                     }
                 )
             }
+        }
+
+        if (showFolderReductionDialog && pendingFolderReductionApp != null) {
+            AlertDialog(
+                onDismissRequest = { showFolderReductionDialog = false; pendingFolderReductionApp = null },
+                title = { Text(stringResource(R.string.folder_delete_confirm_title)) },
+                text = { Text("此資料夾只剩 2 個應用，刪除後將剩餘 1 個。是否保留此資料夾？") },
+                confirmButton = {
+                    Button(onClick = {
+                        viewModel.removeAppFromFolderWithAnimation(currentFolder.uniqueId, pendingFolderReductionApp!!.uniqueId, keepFolder = true)
+                        showFolderReductionDialog = false
+                        pendingFolderReductionApp = null
+                    }) {
+                        Text(stringResource(R.string.folder_delete_keep))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        viewModel.removeAppFromFolderWithAnimation(currentFolder.uniqueId, pendingFolderReductionApp!!.uniqueId, keepFolder = false)
+                        showFolderReductionDialog = false
+                        pendingFolderReductionApp = null
+                        onDismiss()
+                    }) {
+                        Text(stringResource(R.string.folder_delete_discard))
+                    }
+                }
+            )
         }
     }
 }

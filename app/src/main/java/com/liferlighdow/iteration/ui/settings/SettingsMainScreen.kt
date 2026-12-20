@@ -138,65 +138,70 @@ fun SettingsMainScreen(
     }
 
     // 定義所有設定項的元數據，以便進行搜尋
-    val allSettingsItems = remember {
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val secondaryColor = MaterialTheme.colorScheme.secondary
+    val tertiaryColor = MaterialTheme.colorScheme.tertiary
+    val errorColor = MaterialTheme.colorScheme.error
+
+    val allSettingsItems = remember(primaryColor, secondaryColor, tertiaryColor, errorColor) {
         listOf(
             // --- 核心類別 ---
-            SettingsMetadata(context.getString(R.string.icon_theme_title), context.getString(R.string.settings_icon_theme_desc), Icons.Default.Palette, Color(0xFF4285F4), onNavigateToIconTheme),
-            SettingsMetadata(context.getString(R.string.menu_wallpaper), context.getString(R.string.settings_wallpaper_desc), Icons.Default.Image, Color(0xFFE91E63), onNavigateToWallpaper),
-            SettingsMetadata(context.getString(R.string.pwa_manage_title), context.getString(R.string.pwa_manage_desc), Icons.Default.Public, Color(0xFF009688), onNavigateToPwaMaker),
-            SettingsMetadata(context.getString(R.string.widget_maker_title), context.getString(R.string.widget_maker_desc), Icons.Default.Widgets, Color(0xFF673AB7), onNavigateToWidgetMaker),
-            SettingsMetadata(context.getString(R.string.liquid_glass_title), context.getString(R.string.settings_liquid_glass_desc), Icons.Default.BlurOn, Color(0xFF34A853), onNavigateToLiquidGlass, isLiquidGlass = true),
-            SettingsMetadata(context.getString(R.string.settings_home_screen), context.getString(R.string.settings_home_screen_desc), Icons.Default.Dashboard, Color(0xFFFBBC04), onNavigateToDock),
-            SettingsMetadata(context.getString(R.string.settings_library), context.getString(R.string.settings_library_desc), Icons.Default.Apps, Color(0xFFEA4335), onNavigateToAppLibrary),
-            SettingsMetadata(context.getString(R.string.settings_gestures), context.getString(R.string.settings_gestures_desc), Icons.Default.TouchApp, Color(0xFF9C27B0), onNavigateToGestures),
-            SettingsMetadata(context.getString(R.string.settings_search), context.getString(R.string.settings_search_desc), Icons.Default.Search, Color(0xFF00ACC1), onNavigateToSearch),
-            SettingsMetadata(context.getString(R.string.settings_permissions), context.getString(R.string.settings_permissions_desc), Icons.Default.Security, Color(0xFF607D8B), onNavigateToPermissions),
-            SettingsMetadata(context.getString(R.string.settings_language), context.getString(R.string.language_system_default), Icons.Default.Language, Color(0xFF3F51B5), onNavigateToLanguage),
-            SettingsMetadata(context.getString(R.string.settings_advanced), context.getString(R.string.settings_advanced_desc), Icons.Default.Settings, Color(0xFF607D8B), onNavigateToAdvanced),
+            SettingsMetadata(context.getString(R.string.icon_theme_title), context.getString(R.string.settings_icon_theme_desc), Icons.Default.Palette, primaryColor, onNavigateToIconTheme),
+            SettingsMetadata(context.getString(R.string.menu_wallpaper), context.getString(R.string.settings_wallpaper_desc), Icons.Default.Image, secondaryColor, onNavigateToWallpaper),
+            SettingsMetadata(context.getString(R.string.pwa_manage_title), context.getString(R.string.pwa_manage_desc), Icons.Default.Public, tertiaryColor, onNavigateToPwaMaker),
+            SettingsMetadata(context.getString(R.string.widget_maker_title), context.getString(R.string.widget_maker_desc), Icons.Default.Widgets, primaryColor, onNavigateToWidgetMaker),
+            SettingsMetadata(context.getString(R.string.liquid_glass_title), context.getString(R.string.settings_liquid_glass_desc), Icons.Default.BlurOn, secondaryColor, onNavigateToLiquidGlass, isLiquidGlass = true),
+            SettingsMetadata(context.getString(R.string.settings_home_screen), context.getString(R.string.settings_home_screen_desc), Icons.Default.Dashboard, primaryColor, onNavigateToDock),
+            SettingsMetadata(context.getString(R.string.settings_library), context.getString(R.string.settings_library_desc), Icons.Default.Apps, secondaryColor, onNavigateToAppLibrary),
+            SettingsMetadata(context.getString(R.string.settings_gestures), context.getString(R.string.settings_gestures_desc), Icons.Default.TouchApp, tertiaryColor, onNavigateToGestures),
+            SettingsMetadata(context.getString(R.string.settings_search), context.getString(R.string.settings_search_desc), Icons.Default.Search, primaryColor, onNavigateToSearch),
+            SettingsMetadata(context.getString(R.string.settings_permissions), context.getString(R.string.settings_permissions_desc), Icons.Default.Security, secondaryColor, onNavigateToPermissions),
+            SettingsMetadata(context.getString(R.string.settings_language), context.getString(R.string.language_system_default), Icons.Default.Language, tertiaryColor, onNavigateToLanguage),
+            SettingsMetadata(context.getString(R.string.settings_advanced), context.getString(R.string.settings_advanced_desc), Icons.Default.Settings, primaryColor, onNavigateToAdvanced),
             
             // --- 圖示與風格子項 ---
-            SettingsMetadata(context.getString(R.string.settings_change_icon), context.getString(R.string.settings_change_icon_desc), Icons.Default.Edit, Color(0xFF4285F4), onNavigateToIconTheme),
-            SettingsMetadata(context.getString(R.string.change_icon_shape), "", Icons.Default.Category, Color(0xFF4285F4), onNavigateToIconTheme),
-            SettingsMetadata(context.getString(R.string.icon_pack), "", Icons.Default.AutoFixHigh, Color(0xFF4285F4), onNavigateToIconTheme),
-            SettingsMetadata(context.getString(R.string.settings_themed_icons), context.getString(R.string.settings_themed_icons_desc), Icons.Default.InvertColors, Color(0xFF4285F4), onNavigateToIconTheme),
-            SettingsMetadata(context.getString(R.string.settings_rename_apps), context.getString(R.string.settings_rename_apps_desc), Icons.Default.Edit, Color(0xFF673AB7), onNavigateToRenameApps),
+            SettingsMetadata(context.getString(R.string.settings_change_icon), context.getString(R.string.settings_change_icon_desc), Icons.Default.Edit, primaryColor, onNavigateToIconTheme),
+            SettingsMetadata(context.getString(R.string.change_icon_shape), "", Icons.Default.Category, primaryColor, onNavigateToIconTheme),
+            SettingsMetadata(context.getString(R.string.icon_pack), "", Icons.Default.AutoFixHigh, primaryColor, onNavigateToIconTheme),
+            SettingsMetadata(context.getString(R.string.settings_themed_icons), context.getString(R.string.settings_themed_icons_desc), Icons.Default.InvertColors, primaryColor, onNavigateToIconTheme),
+            SettingsMetadata(context.getString(R.string.settings_rename_apps), context.getString(R.string.settings_rename_apps_desc), Icons.Default.Edit, secondaryColor, onNavigateToRenameApps),
             
             // --- 桌面與 Dock 子項 ---
-            SettingsMetadata(context.getString(R.string.show_minus_one), context.getString(R.string.show_minus_one_desc), Icons.Default.AutoAwesomeMotion, Color(0xFFFBBC04), onNavigateToDock),
-            SettingsMetadata(context.getString(R.string.lock_desktop), context.getString(R.string.lock_desktop_desc), Icons.Default.Lock, Color(0xFFFBBC04), onNavigateToDock),
-            SettingsMetadata(context.getString(R.string.show_status_bar), context.getString(R.string.show_status_bar_desc), Icons.Default.Expand, Color(0xFFFBBC04), onNavigateToDock),
-            SettingsMetadata(context.getString(R.string.show_nav_handle), context.getString(R.string.show_nav_handle_desc), Icons.Default.HorizontalRule, Color(0xFFFBBC04), onNavigateToDock),
-            SettingsMetadata(context.getString(R.string.settings_theme_mode), context.getString(R.string.theme_follow_system), Icons.Default.Brightness4, Color(0xFFFBBC04), onNavigateToDock),
-            SettingsMetadata(context.getString(R.string.amoled_black), context.getString(R.string.amoled_black_desc), Icons.Default.Contrast, Color(0xFFFBBC04), onNavigateToDock),
+            SettingsMetadata(context.getString(R.string.show_minus_one), context.getString(R.string.show_minus_one_desc), Icons.Default.AutoAwesomeMotion, primaryColor, onNavigateToDock),
+            SettingsMetadata(context.getString(R.string.lock_desktop), context.getString(R.string.lock_desktop_desc), Icons.Default.Lock, primaryColor, onNavigateToDock),
+            SettingsMetadata(context.getString(R.string.show_status_bar), context.getString(R.string.show_status_bar_desc), Icons.Default.Expand, primaryColor, onNavigateToDock),
+            SettingsMetadata(context.getString(R.string.show_nav_handle), context.getString(R.string.show_nav_handle_desc), Icons.Default.HorizontalRule, primaryColor, onNavigateToDock),
+            SettingsMetadata(context.getString(R.string.settings_theme_mode), context.getString(R.string.theme_follow_system), Icons.Default.Brightness4, primaryColor, onNavigateToDock),
+            SettingsMetadata(context.getString(R.string.amoled_black), context.getString(R.string.amoled_black_desc), Icons.Default.Contrast, primaryColor, onNavigateToDock),
             
             // --- Liquid Glass 子項 ---
-            SettingsMetadata(context.getString(R.string.glass_dock), context.getString(R.string.glass_dock_desc), Icons.Default.BlurCircular, Color(0xFF34A853), onNavigateToLiquidGlass, isLiquidGlass = true),
-            SettingsMetadata(context.getString(R.string.glass_folders_home), context.getString(R.string.glass_folders_home_desc), Icons.Default.FolderCopy, Color(0xFF34A853), onNavigateToLiquidGlass, isLiquidGlass = true),
-            SettingsMetadata(context.getString(R.string.glass_search_global), context.getString(R.string.glass_search_global_desc), Icons.Default.Search, Color(0xFF34A853), onNavigateToLiquidGlass, isLiquidGlass = true),
-            SettingsMetadata(context.getString(R.string.glass_widgets), context.getString(R.string.glass_widgets_desc), Icons.Default.Widgets, Color(0xFF34A853), onNavigateToLiquidGlass, isLiquidGlass = true),
-            SettingsMetadata(context.getString(R.string.chromatic_aberration), "", Icons.Default.ColorLens, Color(0xFF34A853), onNavigateToLiquidGlass, isLiquidGlass = true),
+            SettingsMetadata(context.getString(R.string.glass_dock), context.getString(R.string.glass_dock_desc), Icons.Default.BlurCircular, secondaryColor, onNavigateToLiquidGlass, isLiquidGlass = true),
+            SettingsMetadata(context.getString(R.string.glass_folders_home), context.getString(R.string.glass_folders_home_desc), Icons.Default.FolderCopy, secondaryColor, onNavigateToLiquidGlass, isLiquidGlass = true),
+            SettingsMetadata(context.getString(R.string.glass_search_global), context.getString(R.string.glass_search_global_desc), Icons.Default.Search, secondaryColor, onNavigateToLiquidGlass, isLiquidGlass = true),
+            SettingsMetadata(context.getString(R.string.glass_widgets), context.getString(R.string.glass_widgets_desc), Icons.Default.Widgets, secondaryColor, onNavigateToLiquidGlass, isLiquidGlass = true),
+            SettingsMetadata(context.getString(R.string.chromatic_aberration), "", Icons.Default.ColorLens, secondaryColor, onNavigateToLiquidGlass, isLiquidGlass = true),
 
             // --- 進階設定子項 ---
-            SettingsMetadata(context.getString(R.string.material_you_title), context.getString(R.string.material_you_desc), Icons.Default.Palette, Color(0xFF607D8B), onNavigateToAdvanced),
-            SettingsMetadata(context.getString(R.string.icon_size_title), context.getString(R.string.icon_size_desc), Icons.Default.PhotoSizeSelectLarge, Color(0xFF607D8B), onNavigateToAdvanced),
-            SettingsMetadata(context.getString(R.string.icon_scale_title), context.getString(R.string.icon_scale_desc), Icons.Default.AspectRatio, Color(0xFF607D8B), onNavigateToAdvanced),
+            SettingsMetadata(context.getString(R.string.material_you_title), context.getString(R.string.material_you_desc), Icons.Default.Palette, primaryColor, onNavigateToAdvanced),
+            SettingsMetadata(context.getString(R.string.icon_size_title), context.getString(R.string.icon_size_desc), Icons.Default.PhotoSizeSelectLarge, primaryColor, onNavigateToAdvanced),
+            SettingsMetadata(context.getString(R.string.icon_scale_title), context.getString(R.string.icon_scale_desc), Icons.Default.AspectRatio, primaryColor, onNavigateToAdvanced),
             
             // --- 安全與備份 ---
-            SettingsMetadata(context.getString(R.string.settings_hide_apps), context.getString(R.string.settings_hide_apps_desc), Icons.Default.VisibilityOff, Color(0xFF795548), {
+            SettingsMetadata(context.getString(R.string.settings_hide_apps), context.getString(R.string.settings_hide_apps_desc), Icons.Default.VisibilityOff, tertiaryColor, {
                 if (viewModel.getPassword().isNullOrEmpty()) onNavigateToHideApps() else {} 
             }, isHideApps = true),
-            SettingsMetadata(context.getString(R.string.settings_greenify_title), context.getString(R.string.greenify_desc), Icons.Default.Eco, Color(0xFF4CAF50), onNavigateToGreenify),
-            SettingsMetadata(context.getString(R.string.settings_app_ops), context.getString(R.string.settings_app_ops_desc), Icons.Default.AdminPanelSettings, Color(0xFF9C27B0), onNavigateToAppOps),
-            SettingsMetadata(context.getString(R.string.settings_export), context.getString(R.string.settings_backup_restore_desc), Icons.Default.Backup, Color(0xFF4CAF50), { }, isExport = true),
-            SettingsMetadata(context.getString(R.string.settings_import), context.getString(R.string.import_from_backup), Icons.Default.Restore, Color(0xFF03A9F4), { }, isImport = true),
-            SettingsMetadata(context.getString(R.string.settings_restart_launcher), context.getString(R.string.settings_restart_desc), Icons.Default.RestartAlt, Color.Red, { }, isRestart = true),
+            SettingsMetadata(context.getString(R.string.settings_greenify_title), context.getString(R.string.greenify_desc), Icons.Default.Eco, secondaryColor, onNavigateToGreenify),
+            SettingsMetadata(context.getString(R.string.settings_app_ops), context.getString(R.string.settings_app_ops_desc), Icons.Default.AdminPanelSettings, tertiaryColor, onNavigateToAppOps),
+            SettingsMetadata(context.getString(R.string.settings_export), context.getString(R.string.settings_backup_restore_desc), Icons.Default.Backup, secondaryColor, { }, isExport = true),
+            SettingsMetadata(context.getString(R.string.settings_import), context.getString(R.string.import_from_backup), Icons.Default.Restore, primaryColor, { }, isImport = true),
+            SettingsMetadata(context.getString(R.string.settings_restart_launcher), context.getString(R.string.settings_restart_desc), Icons.Default.RestartAlt, errorColor, { }, isRestart = true),
             
             // --- 其他 ---
-            SettingsMetadata(context.getString(R.string.user_manual_title), context.getString(R.string.user_manual_desc), Icons.AutoMirrored.Filled.MenuBook, Color(0xFFFF9800), onNavigateToManuals)
+            SettingsMetadata(context.getString(R.string.user_manual_title), context.getString(R.string.user_manual_desc), Icons.AutoMirrored.Filled.MenuBook, tertiaryColor, onNavigateToManuals)
         )
     }
 
-    val filteredItems = remember(searchQuery, isAdvancedMode) {
+    val filteredItems = remember(searchQuery, isAdvancedMode, allSettingsItems) {
         if (searchQuery.isBlank()) emptyList()
         else allSettingsItems.filter { 
             (it.label.contains(searchQuery, ignoreCase = true) || 
@@ -211,23 +216,27 @@ fun SettingsMainScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back)
+                        )
                     }
                     Text(
-                        stringResource(R.string.settings_title),
+                        text = stringResource(R.string.settings_title),
                         style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(start = 8.dp)
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 4.dp)
                     )
                 }
                 IterationSearchBar(
-                query = searchQuery,
-                placeholder = stringResource(R.string.search_settings_hint),
-                onQueryChange = { searchQuery = it }
-            )
+                    query = searchQuery,
+                    placeholder = stringResource(R.string.search_settings_hint),
+                    onQueryChange = { searchQuery = it }
+                )
             }
         }
     ) { innerPadding ->
@@ -236,14 +245,22 @@ fun SettingsMainScreen(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 32.dp)
+            contentPadding = PaddingValues(top = 4.dp, bottom = 32.dp)
         ) {
             if (searchQuery.isNotBlank()) {
                 // --- 搜尋模式 ---
                 if (filteredItems.isEmpty()) {
                     item {
-                        Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                            Text(stringResource(R.string.no_results_found, searchQuery), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(32.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = stringResource(R.string.no_results_found, searchQuery),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 } else {
@@ -279,7 +296,11 @@ fun SettingsMainScreen(
                                     }
                                 )
                                 if (index < filteredItems.size - 1) {
-                                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        thickness = 0.5.dp,
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                                    )
                                 }
                             }
                         }
@@ -288,12 +309,7 @@ fun SettingsMainScreen(
             } else {
                 // --- 標準模式 ---
                 item {
-                    Text(
-                        stringResource(R.string.customization),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 32.dp, top = 16.dp, bottom = 8.dp)
-                    )
+                    SettingCategoryHeader(title = stringResource(R.string.customization))
                 }
                 item {
                     SettingsGroup {
@@ -301,47 +317,31 @@ fun SettingsMainScreen(
                             headline = stringResource(R.string.settings_icon_theme),
                             supporting = stringResource(R.string.settings_icon_theme_desc),
                             icon = Icons.Default.Palette,
-                            iconColor = MaterialTheme.colorScheme.primary,
+                            iconColor = primaryColor,
                             onClick = onNavigateToIconTheme
                         )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         SettingsItem(
                             headline = stringResource(R.string.settings_rename_apps),
                             supporting = stringResource(R.string.settings_rename_apps_desc),
                             icon = Icons.Default.Edit,
-                            iconColor = Color(0xFF673AB7),
+                            iconColor = secondaryColor,
                             onClick = onNavigateToRenameApps
                         )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         SettingsItem(
                             headline = stringResource(R.string.menu_wallpaper),
                             supporting = stringResource(R.string.settings_wallpaper_desc),
                             icon = Icons.Default.Image,
-                            iconColor = Color(0xFFE91E63),
+                            iconColor = tertiaryColor,
                             onClick = { runWithStoragePermission { onNavigateToWallpaper() } }
                         )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        SettingsItem(
-                            headline = stringResource(R.string.pwa_manage_title),
-                            supporting = stringResource(R.string.pwa_manage_desc),
-                            icon = Icons.Default.Public,
-                            iconColor = Color(0xFF009688),
-                            onClick = onNavigateToPwaMaker
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        SettingsItem(
-                            headline = stringResource(R.string.widget_maker_title),
-                            supporting = stringResource(R.string.widget_maker_desc),
-                            icon = Icons.Default.Widgets,
-                            iconColor = Color(0xFF673AB7),
-                            onClick = onNavigateToWidgetMaker
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         SettingsItem(
                             headline = stringResource(R.string.liquid_glass_title),
                             supporting = stringResource(R.string.settings_liquid_glass_desc),
                             icon = Icons.Default.BlurOn,
-                            iconColor = Color(0xFF34A853),
+                            iconColor = primaryColor,
                             onClick = {
                                 if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) {
                                     showApiWarningDialog = true
@@ -350,16 +350,27 @@ fun SettingsMainScreen(
                                 }
                             }
                         )
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                        SettingsItem(
+                            headline = stringResource(R.string.pwa_manage_title),
+                            supporting = stringResource(R.string.pwa_manage_desc),
+                            icon = Icons.Default.Public,
+                            iconColor = secondaryColor,
+                            onClick = onNavigateToPwaMaker
+                        )
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                        SettingsItem(
+                            headline = stringResource(R.string.widget_maker_title),
+                            supporting = stringResource(R.string.widget_maker_desc),
+                            icon = Icons.Default.Widgets,
+                            iconColor = tertiaryColor,
+                            onClick = onNavigateToWidgetMaker
+                        )
                     }
                 }
 
                 item {
-                    Text(
-                        stringResource(R.string.settings_home_screen),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 32.dp, top = 16.dp, bottom = 8.dp)
-                    )
+                    SettingCategoryHeader(title = stringResource(R.string.settings_home_screen))
                 }
                 item {
                     SettingsGroup {
@@ -367,46 +378,95 @@ fun SettingsMainScreen(
                             headline = stringResource(R.string.settings_home_screen),
                             supporting = stringResource(R.string.settings_home_screen_desc),
                             icon = Icons.Default.Dashboard,
-                            iconColor = Color(0xFFFBBC04),
+                            iconColor = primaryColor,
                             onClick = onNavigateToDock
                         )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         SettingsItem(
                             headline = stringResource(R.string.settings_library),
                             supporting = stringResource(R.string.settings_library_desc),
                             icon = Icons.Default.Apps,
-                            iconColor = Color(0xFFEA4335),
+                            iconColor = secondaryColor,
                             onClick = onNavigateToAppLibrary
                         )
-                    }
-                }
-
-                item {
-                    Text(
-                        stringResource(R.string.system_interaction),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 32.dp, top = 16.dp, bottom = 8.dp)
-                    )
-                }
-                item {
-                    SettingsGroup {
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         SettingsItem(
                             headline = stringResource(R.string.settings_gestures),
                             supporting = stringResource(R.string.settings_gestures_desc),
                             icon = Icons.Default.TouchApp,
-                            iconColor = Color(0xFF9C27B0),
+                            iconColor = tertiaryColor,
                             onClick = onNavigateToGestures
                         )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         SettingsItem(
                             headline = stringResource(R.string.settings_search),
                             supporting = stringResource(R.string.settings_search_desc),
                             icon = Icons.Default.Search,
-                            iconColor = Color(0xFF00ACC1),
+                            iconColor = primaryColor,
                             onClick = onNavigateToSearch
                         )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    }
+                }
+
+                val isAdvancedModeLocal = viewModel.actionMode.value != ActionMode.ACCESSIBILITY
+
+                item {
+                    SettingCategoryHeader(title = stringResource(R.string.settings_advanced))
+                }
+                item {
+                    SettingsGroup {
+                        SettingsItem(
+                            headline = stringResource(R.string.settings_advanced),
+                            supporting = stringResource(R.string.settings_advanced_desc),
+                            icon = Icons.Default.Settings,
+                            iconColor = primaryColor,
+                            onClick = onNavigateToAdvanced
+                        )
+                        if (isAdvancedModeLocal) {
+                            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                            SettingsItem(
+                                headline = stringResource(R.string.settings_greenify_title),
+                                supporting = stringResource(R.string.greenify_desc),
+                                icon = Icons.Default.Eco,
+                                iconColor = secondaryColor,
+                                onClick = onNavigateToGreenify
+                            )
+                            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                            SettingsItem(
+                                headline = stringResource(R.string.settings_app_ops),
+                                supporting = stringResource(R.string.settings_app_ops_desc),
+                                icon = Icons.Default.AdminPanelSettings,
+                                iconColor = tertiaryColor,
+                                onClick = onNavigateToAppOps
+                            )
+                        }
+                    }
+                }
+
+                item {
+                    SettingCategoryHeader(title = stringResource(R.string.security_section))
+                }
+                item {
+                    SettingsGroup {
+                        SettingsItem(
+                            headline = stringResource(R.string.settings_hide_apps),
+                            supporting = stringResource(R.string.settings_hide_apps_desc),
+                            icon = Icons.Default.VisibilityOff,
+                            iconColor = tertiaryColor,
+                            onClick = {
+                                if (viewModel.getPassword().isNullOrEmpty()) onNavigateToHideApps()
+                                else showPasswordGate = true
+                            }
+                        )
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                        SettingsItem(
+                            headline = stringResource(R.string.settings_permissions),
+                            supporting = stringResource(R.string.settings_permissions_desc),
+                            icon = Icons.Default.Security,
+                            iconColor = primaryColor,
+                            onClick = onNavigateToPermissions
+                        )
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         
                         val appLanguage by viewModel.appLanguage.collectAsState()
                         val langOptions = listOf(
@@ -426,106 +486,22 @@ fun SettingsMainScreen(
                             headline = stringResource(R.string.settings_language),
                             supporting = if (appLanguage == "") stringResource(R.string.language_system_default_desc) else currentLangLabel,
                             icon = Icons.Default.Language,
-                            iconColor = Color(0xFF3F51B5),
+                            iconColor = secondaryColor,
                             onClick = onNavigateToLanguage
                         )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        SettingsItem(
-                            headline = stringResource(R.string.settings_advanced),
-                            supporting = stringResource(R.string.settings_advanced_desc),
-                            icon = Icons.Default.Settings,
-                            iconColor = Color(0xFF607D8B),
-                            onClick = onNavigateToAdvanced
-                        )
-                    }
-                }
-
-                val isAdvancedModeLocal = viewModel.actionMode.value != ActionMode.ACCESSIBILITY
-
-                item {
-                    Text(
-                        stringResource(R.string.security_section),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 32.dp, top = 16.dp, bottom = 8.dp)
-                    )
-                }
-                item {
-                    SettingsGroup {
-                        SettingsItem(
-                            headline = stringResource(R.string.settings_hide_apps),
-                            supporting = stringResource(R.string.settings_hide_apps_desc),
-                            icon = Icons.Default.VisibilityOff,
-                            iconColor = Color(0xFF795548),
-                            onClick = {
-                                if (viewModel.getPassword().isNullOrEmpty()) onNavigateToHideApps()
-                                else showPasswordGate = true
-                            }
-                        )
-                        if (isAdvancedModeLocal) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                thickness = 0.5.dp,
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                            )
-                            SettingsItem(
-                                headline = stringResource(R.string.settings_greenify_title),
-                                supporting = stringResource(R.string.greenify_desc),
-                                icon = Icons.Default.Eco,
-                                iconColor = Color(0xFF4CAF50),
-                                onClick = onNavigateToGreenify
-                            )
-                        }
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        SettingsItem(
-                            headline = stringResource(R.string.settings_permissions),
-                            supporting = stringResource(R.string.settings_permissions_desc),
-                            icon = Icons.Default.Security,
-                            iconColor = Color(0xFF607D8B),
-                            onClick = onNavigateToPermissions
-                        )
-                        if (isAdvancedModeLocal) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                thickness = 0.5.dp,
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                            )
-                            SettingsItem(
-                                headline = stringResource(R.string.settings_app_ops),
-                                supporting = stringResource(R.string.settings_app_ops_desc),
-                                icon = Icons.Default.AdminPanelSettings,
-                                iconColor = Color(0xFF9C27B0),
-                                onClick = onNavigateToAppOps
-                            )
-                        }
-                    }
-                }
-
-                item {
-                    SettingsGroup {
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         SettingsItem(
                             headline = stringResource(R.string.user_manual_title),
                             supporting = stringResource(R.string.user_manual_desc),
                             icon = Icons.AutoMirrored.Filled.MenuBook,
-                            iconColor = Color(0xFFFF9800),
+                            iconColor = tertiaryColor,
                             onClick = onNavigateToManuals
                         )
                     }
                 }
 
                 item {
-                    Text(
-                        stringResource(R.string.settings_backup_restore),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 32.dp, top = 16.dp, bottom = 4.dp)
-                    )
-                    Text(
-                        stringResource(R.string.backup_image_notice),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 32.dp, bottom = 8.dp, end = 32.dp)
-                    )
+                    SettingCategoryHeader(title = stringResource(R.string.settings_backup_restore))
                 }
                 item {
                     SettingsGroup {
@@ -533,23 +509,23 @@ fun SettingsMainScreen(
                             headline = stringResource(R.string.settings_export),
                             supporting = stringResource(R.string.settings_backup_restore_desc),
                             icon = Icons.Default.Backup,
-                            iconColor = Color(0xFF4CAF50),
+                            iconColor = primaryColor,
                             onClick = { runWithStoragePermission { showExportNameDialog = true } }
                         )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         SettingsItem(
                             headline = stringResource(R.string.settings_import),
                             supporting = stringResource(R.string.import_from_backup),
                             icon = Icons.Default.Restore,
-                            iconColor = MaterialTheme.colorScheme.primary,
+                            iconColor = secondaryColor,
                             onClick = { runWithStoragePermission { showBackupFilesDialog = true } }
                         )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         SettingsItem(
                             headline = stringResource(R.string.settings_restart_launcher),
                             supporting = stringResource(R.string.settings_restart_desc),
                             icon = Icons.Default.RestartAlt,
-                            iconColor = MaterialTheme.colorScheme.error,
+                            iconColor = errorColor,
                             onClick = { showRestartDialog = true }
                         )
                     }

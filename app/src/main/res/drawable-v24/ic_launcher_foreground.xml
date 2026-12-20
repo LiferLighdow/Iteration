@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 底層：偏移的半透明玻璃光暈（營造 Iteration 迭代與多層玻璃景深） -->
+    <group
+        android:scaleX="3.1"
+        android:scaleY="3.1"
+        android:translateX="26.5"
+        android:translateY="27.5">
+        <path
+            android:fillAlpha="0.35"
+            android:fillType="evenOdd"
+            android:pathData="M8 0L0 6V8H1V15H4V10H7V15H15V8H16V6L14 4.5V1H11V2.25L8 0ZM9 10H12V13H9V10Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="16"
+                    android:endY="16"
+                    android:startX="0"
+                    android:startY="0"
+                    android:type="linear">
+                    <item android:color="#FF00E5FF" android:offset="0.0" />
+                    <item android:color="#FF7C4DFF" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+
+    <!-- 主體：Liquid Glass 半透明漸層主房子 + 玻璃高光描邊 -->
+    <group
+        android:scaleX="3.1"
+        android:scaleY="3.1"
+        android:translateX="29.5"
+        android:translateY="30.5">
+        <path
+            android:fillType="evenOdd"
+            android:pathData="M8 0L0 6V8H1V15H4V10H7V15H15V8H16V6L14 4.5V1H11V2.25L8 0ZM9 10H12V13H9V10Z"
+            android:strokeWidth="0.45"
+            android:strokeLineJoin="round">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="15"
+                    android:endY="15"
+                    android:startX="0"
+                    android:startY="0"
+                    android:type="linear">
+                    <item android:color="#E6FFFFFF" android:offset="0.0" />
+                    <item android:color="#B3D4E4FF" android:offset="0.5" />
+                    <item android:color="#80A78BFA" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endX="16"
+                    android:endY="16"
+                    android:startX="0"
+                    android:startY="0"
+                    android:type="linear">
+                    <item android:color="#FFFFFFFF" android:offset="0.0" />
+                    <item android:color="#66FFFFFF" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+
+</vector>

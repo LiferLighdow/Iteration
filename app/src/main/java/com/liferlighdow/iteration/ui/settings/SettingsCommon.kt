@@ -111,15 +111,52 @@ fun SettingSwitchItem(
     title: String,
     supportingText: String? = null,
     icon: ImageVector? = null,
+    iconColor: Color? = null,
     leadingContent: @Composable (() -> Unit)? = null,
     checked: Boolean,
     enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    val effectiveIconColor = (iconColor ?: MaterialTheme.colorScheme.primary).let {
+        if (enabled) it else it.copy(alpha = 0.38f)
+    }
+    val iconContainerColor = effectiveIconColor.copy(alpha = 0.12f)
+
     ListItem(
-        headlineContent = { Text(title, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) },
-        supportingContent = supportingText?.let { { Text(it, color = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)) } },
-        leadingContent = leadingContent ?: icon?.let { { Icon(it, contentDescription = null, tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)) } },
+        headlineContent = {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+            )
+        },
+        supportingContent = supportingText?.let {
+            {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                )
+            }
+        },
+        leadingContent = leadingContent ?: icon?.let {
+            {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(iconContainerColor, RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = it,
+                        contentDescription = null,
+                        tint = effectiveIconColor,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        },
         trailingContent = {
             Switch(
                 checked = checked,
@@ -202,12 +239,16 @@ fun SettingSliderItem(
 }
 
 @Composable
-fun SettingCategoryHeader(title: String) {
+fun SettingCategoryHeader(
+    title: String,
+    modifier: Modifier = Modifier
+) {
     Text(
         text = title,
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+        modifier = modifier.padding(start = 24.dp, top = 16.dp, bottom = 8.dp)
     )
 }
 
@@ -216,22 +257,45 @@ fun SettingsItem(
     headline: String,
     supporting: String? = null,
     icon: ImageVector? = null,
-    iconColor: Color = MaterialTheme.colorScheme.primary,
+    iconColor: Color? = null,
     onClick: () -> Unit,
-    trailing: @Composable (() -> Unit)? = { Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) }
+    trailing: @Composable (() -> Unit)? = { Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)) }
 ) {
+    val effectiveIconColor = iconColor ?: MaterialTheme.colorScheme.primary
+    val iconContainerColor = effectiveIconColor.copy(alpha = 0.12f)
+
     ListItem(
-        headlineContent = { Text(headline, style = MaterialTheme.typography.bodyLarge) },
-        supportingContent = supporting?.let { { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+        headlineContent = {
+            Text(
+                text = headline,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        },
+        supportingContent = supporting?.let {
+            {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
         leadingContent = icon?.let {
             {
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
-                        .background(iconColor.copy(alpha = 0.15f), CircleShape),
+                        .size(40.dp)
+                        .background(iconContainerColor, RoundedCornerShape(12.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(it, contentDescription = null, tint = iconColor, modifier = Modifier.size(20.dp))
+                    Icon(
+                        imageVector = it,
+                        contentDescription = null,
+                        tint = effectiveIconColor,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         },
@@ -244,32 +308,26 @@ fun SettingsItem(
 @Composable
 fun SettingsSection(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier = modifier.padding(vertical = 8.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 16.dp, bottom = 8.dp)
-        )
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-            modifier = Modifier.fillMaxWidth(),
-            border = androidx.compose.foundation.BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        ) {
-            Column(content = content)
-        }
+        SettingCategoryHeader(title = title)
+        SettingsGroup(content = content)
     }
 }
 
 @Composable
-fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
+fun SettingsGroup(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
     Surface(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 6.dp),
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-        border = androidx.compose.foundation.BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+        border = androidx.compose.foundation.BorderStroke(
+            width = 0.5.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+        )
     ) {
         Column(content = content)
     }

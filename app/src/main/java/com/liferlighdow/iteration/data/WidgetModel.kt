@@ -45,7 +45,7 @@ sealed class WidgetType {
 
 @Serializable
 enum class WidgetActionType {
-    NONE, OPEN_APP, OPEN_SEARCH, OPEN_DRAWER, LAUNCHER_SETTINGS
+    NONE, OPEN_APP, OPEN_SEARCH, OPEN_DRAWER, LAUNCHER_SETTINGS, PLAY_PAUSE, NEXT_TRACK, PREV_TRACK
 }
 
 @Serializable
@@ -134,6 +134,21 @@ sealed class CustomComponent {
         val height: Float = 100f,
         val cornerRadius: Float = 12f,
         val opacity: Float = 1.0f
+    ) : CustomComponent()
+
+    @Serializable @SerialName("Icon")
+    data class Icon(
+        override val id: String = UUID.randomUUID().toString(),
+        override val name: String = "Icon",
+        override val x: Float = 0f,
+        override val y: Float = 0f,
+        override val isVisible: Boolean = true,
+        override val visibilityFormula: String? = null,
+        override val clickAction: WidgetClickAction? = null,
+        val iconName: String = "Star",
+        val size: Float = 24f,
+        val color: Int = 0xFFFFFFFF.toInt(),
+        val colorFormula: String? = null
     ) : CustomComponent()
 }
 

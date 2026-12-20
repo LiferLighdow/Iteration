@@ -683,7 +683,7 @@
     <string name="pwa_uninstall_message">您要解除安裝此應用程式嗎？</string>
     <string name="pwa_uninstall_ok">確定</string>
     <string name="background_color">背景顏色</string>
-    <string name="widget_maker_title">小工具製作工具（測試中）</string>
+    <string name="widget_maker_title">小工具製作工具</string>
     <string name="widget_maker_desc">設計並建立您自己的自訂小工具。</string>
     <string name="widget_maker_list_title">我的小工具</string>
     <string name="widget_maker_new">新建小工具</string>

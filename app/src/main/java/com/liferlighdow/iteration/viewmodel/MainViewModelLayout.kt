@@ -610,16 +610,16 @@ fun MainViewModel.removeAppFromHomeWithAnimation(uniqueId: String) {
     }
 }
 
-fun MainViewModel.removeAppFromFolderWithAnimation(folderId: String, appUniqueId: String) {
+fun MainViewModel.removeAppFromFolderWithAnimation(folderId: String, appUniqueId: String, keepFolder: Boolean = false) {
     viewModelScope.launch {
         _removingItemIds.value += appUniqueId
         delay(500)
-        removeAppFromFolder(folderId, appUniqueId)
+        removeAppFromFolder(folderId, appUniqueId, keepFolder)
         _removingItemIds.value -= appUniqueId
     }
 }
 
-fun MainViewModel.removeAppFromFolder(folderId: String, appUniqueId: String) {
+fun MainViewModel.removeAppFromFolder(folderId: String, appUniqueId: String, keepFolder: Boolean = false) {
     val currentPages = _pages.value.map { it.toMutableList() }.toMutableList()
     var foundInPages = false
     outer@for (page in currentPages) {
@@ -632,7 +632,7 @@ fun MainViewModel.removeAppFromFolder(folderId: String, appUniqueId: String) {
                     updatedItems.removeAt(removedIdx)
                     if (updatedItems.isEmpty()) {
                         page.removeAt(i)
-                    } else if (updatedItems.size == 1) {
+                    } else if (updatedItems.size == 1 && !keepFolder) {
                         page[i] = updatedItems[0]
                     } else {
                         page[i] = item.copy(folderItems = updatedItems)
@@ -655,7 +655,7 @@ fun MainViewModel.removeAppFromFolder(folderId: String, appUniqueId: String) {
                 updatedItems.removeAt(removedIdx)
                 if (updatedItems.isEmpty()) {
                     currentDock[i] = AppModel(label = "", packageName = "", uniqueId = "empty_dock_${System.currentTimeMillis()}")
-                } else if (updatedItems.size == 1) {
+                } else if (updatedItems.size == 1 && !keepFolder) {
                     currentDock[i] = updatedItems[0]
                 } else {
                     currentDock[i] = item.copy(folderItems = updatedItems)

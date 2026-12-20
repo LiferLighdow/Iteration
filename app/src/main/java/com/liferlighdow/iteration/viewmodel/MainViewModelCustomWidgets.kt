@@ -5,7 +5,67 @@ import com.liferlighdow.iteration.data.CustomComponent
 import com.liferlighdow.iteration.data.WidgetModel
 import com.liferlighdow.iteration.data.WidgetType
 import org.json.JSONArray
-import java.util.UUID
+import java.util.ArrayDeque
+
+private val undoMap = mutableMapOf<String, ArrayDeque<List<CustomComponent>>>()
+private val redoMap = mutableMapOf<String, ArrayDeque<List<CustomComponent>>>()
+
+fun MainViewModel.canUndoCustomWidget(widgetId: String): Boolean {
+    return undoMap[widgetId]?.isNotEmpty() == true
+}
+
+fun MainViewModel.canRedoCustomWidget(widgetId: String): Boolean {
+    return redoMap[widgetId]?.isNotEmpty() == true
+}
+
+fun MainViewModel.pushCustomWidgetHistory(widgetId: String) {
+    val widget = _customWidgets.value.find { it.id == widgetId }
+    val components = (widget?.type as? WidgetType.Custom)?.components ?: return
+    val stack = undoMap.getOrPut(widgetId) { ArrayDeque() }
+    if (stack.size >= 30) stack.removeFirst()
+    stack.addLast(components)
+    redoMap[widgetId]?.clear()
+}
+
+fun MainViewModel.undoCustomWidget(widgetId: String) {
+    val stack = undoMap[widgetId] ?: return
+    if (stack.isEmpty()) return
+    val widget = _customWidgets.value.find { it.id == widgetId } ?: return
+    val currentComponents = (widget.type as? WidgetType.Custom)?.components ?: return
+    val previousComponents = stack.removeLast()
+
+    val redoStack = redoMap.getOrPut(widgetId) { ArrayDeque() }
+    redoStack.addLast(currentComponents)
+
+    val updatedList = _customWidgets.value.map { w ->
+        val customType = w.widgetType as? WidgetType.Custom
+        if (w.id == widgetId && customType != null) {
+            w.copy(widgetType = customType.copy(components = previousComponents))
+        } else w
+    }
+    _customWidgets.value = updatedList
+    saveCustomWidgets(updatedList)
+}
+
+fun MainViewModel.redoCustomWidget(widgetId: String) {
+    val stack = redoMap[widgetId] ?: return
+    if (stack.isEmpty()) return
+    val widget = _customWidgets.value.find { it.id == widgetId } ?: return
+    val currentComponents = (widget.type as? WidgetType.Custom)?.components ?: return
+    val nextComponents = stack.removeLast()
+
+    val undoStack = undoMap.getOrPut(widgetId) { ArrayDeque() }
+    undoStack.addLast(currentComponents)
+
+    val updatedList = _customWidgets.value.map { w ->
+        val customType = w.widgetType as? WidgetType.Custom
+        if (w.id == widgetId && customType != null) {
+            w.copy(widgetType = customType.copy(components = nextComponents))
+        } else w
+    }
+    _customWidgets.value = updatedList
+    saveCustomWidgets(updatedList)
+}
 
 fun MainViewModel.loadCustomWidgets() {
     val saved = prefs.getString("custom_widgets_v1", null) ?: return
@@ -29,6 +89,8 @@ fun MainViewModel.createCustomWidget(size: String) {
     saveCustomWidgets(newList)
 }
 
+
+
 fun MainViewModel.saveCustomWidgets(list: List<WidgetModel>) {
     val array = JSONArray()
     list.forEach { widget ->
@@ -38,6 +100,8 @@ fun MainViewModel.saveCustomWidgets(list: List<WidgetModel>) {
 }
 
 fun MainViewModel.deleteCustomWidget(widgetId: String) {
+    undoMap.remove(widgetId)
+    redoMap.remove(widgetId)
     val newList = _customWidgets.value.filter { it.id != widgetId }
     _customWidgets.value = newList
     saveCustomWidgets(newList)
@@ -51,8 +115,8 @@ fun MainViewModel.updateCustomWidgetLabel(widgetId: String, newLabel: String) {
     saveCustomWidgets(newList)
 }
 
-
 fun MainViewModel.addComponentToCustomWidget(widgetId: String, type: String) {
+    pushCustomWidgetHistory(widgetId)
     val newList = _customWidgets.value.map { widget ->
         if (widget.id == widgetId && widget.widgetType is WidgetType.Custom) {
             val newComponent = when (type) {
@@ -60,6 +124,7 @@ fun MainViewModel.addComponentToCustomWidget(widgetId: String, type: String) {
                 "SHAPE" -> CustomComponent.Shape(name = "Shape ${widget.widgetType.components.size + 1}")
                 "PROGRESS" -> CustomComponent.Progress(name = "Progress ${widget.widgetType.components.size + 1}")
                 "IMAGE" -> CustomComponent.Image(name = "Image ${widget.widgetType.components.size + 1}")
+                "ICON" -> CustomComponent.Icon(name = "Icon ${widget.widgetType.components.size + 1}")
                 else -> null
             }
             if (newComponent != null) {
@@ -86,9 +151,10 @@ fun MainViewModel.updateCustomWidgetGlobal(widgetId: String, scale: Float? = nul
     saveCustomWidgets(newList)
 }
 
-
-
-fun MainViewModel.updateComponentInCustomWidget(widgetId: String, updated: CustomComponent) {
+fun MainViewModel.updateComponentInCustomWidget(widgetId: String, updated: CustomComponent, recordHistory: Boolean = true) {
+    if (recordHistory) {
+        pushCustomWidgetHistory(widgetId)
+    }
     val newList = _customWidgets.value.map { widget ->
         if (widget.id == widgetId && widget.widgetType is WidgetType.Custom) {
             val updatedComponents = widget.widgetType.components.map {
@@ -102,6 +168,7 @@ fun MainViewModel.updateComponentInCustomWidget(widgetId: String, updated: Custo
 }
 
 fun MainViewModel.removeComponentFromCustomWidget(widgetId: String, componentId: String) {
+    pushCustomWidgetHistory(widgetId)
     val newList = _customWidgets.value.map { widget ->
         if (widget.id == widgetId && widget.widgetType is WidgetType.Custom) {
             val updatedComponents = widget.widgetType.components.filter { it.id != componentId }
@@ -113,6 +180,7 @@ fun MainViewModel.removeComponentFromCustomWidget(widgetId: String, componentId:
 }
 
 fun MainViewModel.moveComponentInCustomWidget(widgetId: String, componentId: String, up: Boolean) {
+    pushCustomWidgetHistory(widgetId)
     val newList = _customWidgets.value.map { widget ->
         if (widget.id == widgetId && widget.widgetType is WidgetType.Custom) {
             val components = widget.widgetType.components.toMutableList()
@@ -130,4 +198,3 @@ fun MainViewModel.moveComponentInCustomWidget(widgetId: String, componentId: Str
     _customWidgets.value = newList
     saveCustomWidgets(newList)
 }
-

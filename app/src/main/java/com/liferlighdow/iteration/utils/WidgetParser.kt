@@ -51,6 +51,44 @@ object WidgetParser {
             result = result.replace("[WIFI]", getWifiSsid(context))
         }
 
+        // Day of week [DAY_OF_WEEK]
+        if (result.contains("[DAY_OF_WEEK]")) {
+            result = result.replace("[DAY_OF_WEEK]", SimpleDateFormat("EEEE", Locale.getDefault()).format(Date()))
+        }
+
+        // Month [MONTH]
+        if (result.contains("[MONTH]")) {
+            result = result.replace("[MONTH]", SimpleDateFormat("MMMM", Locale.getDefault()).format(Date()))
+        }
+
+        // Alarm [ALARM]
+        if (result.contains("[ALARM]")) {
+            val alarm = getNextAlarm(context)
+            result = result.replace("[ALARM]", alarm)
+        }
+
+        // Music tags
+        if (result.contains("[MUSIC_TITLE]")) {
+            result = result.replace("[MUSIC_TITLE]", "Iteration Music")
+        }
+        if (result.contains("[MUSIC_ARTIST]")) {
+            result = result.replace("[MUSIC_ARTIST]", "Playing...")
+        }
+        if (result.contains("[MUSIC_ALBUM]")) {
+            result = result.replace("[MUSIC_ALBUM]", "Iteration Album")
+        }
+
+        // Weather tags
+        if (result.contains("[TEMP]")) {
+            result = result.replace("[TEMP]", "25°C")
+        }
+        if (result.contains("[WEATHER_DESC]")) {
+            result = result.replace("[WEATHER_DESC]", "Sunny")
+        }
+        if (result.contains("[CITY]")) {
+            result = result.replace("[CITY]", "Taipei")
+        }
+
         // --- 2. Conditional Logic: [IF:condition, true, false] ---
         // Simple regex-based IF parser for [IF:BATT<20, Low, Full]
         if (result.contains("[IF:")) {
@@ -93,6 +131,15 @@ object WidgetParser {
         val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
         val info = wifiManager.connectionInfo
         return info.ssid.replace("\"", "").let { if (it == "<unknown ssid>") "Disconnected" else it }
+    }
+
+    private fun getNextAlarm(context: Context): String {
+        return try {
+            val alarm = android.provider.Settings.System.getString(context.contentResolver, android.provider.Settings.System.NEXT_ALARM_FORMATTED)
+            if (alarm.isNullOrBlank()) "No Alarm" else alarm
+        } catch (e: Exception) {
+            "No Alarm"
+        }
     }
 
     

@@ -20,6 +20,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -1419,6 +1421,7 @@ fun WidgetMakerScreen(onBack: () -> Unit, onNavigateToWorkshop: (String) -> Unit
     val viewModel: MainViewModel = viewModel()
     val customWidgets by viewModel.customWidgets.collectAsState()
     var showSizeDialog by remember { mutableStateOf(false) }
+    var widgetToDelete by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
         topBar = {
@@ -1480,8 +1483,13 @@ fun WidgetMakerScreen(onBack: () -> Unit, onNavigateToWorkshop: (String) -> Unit
                                 headline = widget.label,
                                 supporting = "Size: $size",
                                 icon = Icons.Default.Widgets,
-                                iconColor = Color(0xFF673AB7),
-                                onClick = { onNavigateToWorkshop(widget.id) }
+                                iconColor = MaterialTheme.colorScheme.primary,
+                                onClick = { onNavigateToWorkshop(widget.id) },
+                                trailing = {
+                                    IconButton(onClick = { widgetToDelete = widget.id }) {
+                                        Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error)
+                                    }
+                                }
                             )
                             if (index < customWidgets.size - 1) {
                                 HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -1525,12 +1533,33 @@ fun WidgetMakerScreen(onBack: () -> Unit, onNavigateToWorkshop: (String) -> Unit
             }
         )
     }
+
+    if (widgetToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { widgetToDelete = null },
+            title = { Text("Delete Widget") },
+            text = { Text("Are you sure you want to delete this custom widget?") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.deleteCustomWidget(widgetToDelete!!)
+                        widgetToDelete = null
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) { Text("Delete") }
+            },
+            dismissButton = {
+                TextButton(onClick = { widgetToDelete = null }) { Text("Cancel") }
+            }
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WidgetWorkshopScreen(widgetId: String, onBack: () -> Unit) {
     val viewModel: MainViewModel = viewModel()
+    val context = LocalContext.current
     val customWidgets by viewModel.customWidgets.collectAsState()
     val widget = remember(widgetId, customWidgets) { customWidgets.find { it.id == widgetId } }
     
@@ -1538,6 +1567,10 @@ fun WidgetWorkshopScreen(widgetId: String, onBack: () -> Unit) {
     var editingComponent by remember { mutableStateOf<CustomComponent?>(null) }
     var showAddComponentDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
+    var showGrid by remember { mutableStateOf(false) }
+
+    val canUndo = remember(widgetId, customWidgets) { viewModel.canUndoCustomWidget(widgetId) }
+    val canRedo = remember(widgetId, customWidgets) { viewModel.canRedoCustomWidget(widgetId) }
 
     // 用於圖片選取的 Launcher
     val imagePickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -1583,10 +1616,46 @@ fun WidgetWorkshopScreen(widgetId: String, onBack: () -> Unit) {
                 },
                 actions = {
                     if (editingComponent == null) {
-                        IconButton(onClick = { /* Undo */ }) { Icon(Icons.Default.Undo, null) }
-                        IconButton(onClick = { /* Redo */ }) { Icon(Icons.Default.Redo, null) }
-                        IconButton(onClick = { /* Save */ }) { Icon(Icons.Default.Save, null) }
-                        IconButton(onClick = { showAddComponentDialog = true }) { Icon(Icons.Default.Add, null) }
+                        IconButton(
+                            onClick = {
+                                viewModel.undoCustomWidget(widgetId)
+                            },
+                            enabled = canUndo
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Undo,
+                                contentDescription = "Undo",
+                                tint = if (canUndo) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                            )
+                        }
+                        IconButton(
+                            onClick = {
+                                viewModel.redoCustomWidget(widgetId)
+                            },
+                            enabled = canRedo
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Redo,
+                                contentDescription = "Redo",
+                                tint = if (canRedo) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                            )
+                        }
+                        IconButton(onClick = { showGrid = !showGrid }) {
+                            Icon(
+                                imageVector = if (showGrid) Icons.Default.GridOff else Icons.Default.GridOn,
+                                contentDescription = "Toggle Grid",
+                                tint = if (showGrid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        IconButton(onClick = {
+                            viewModel.saveCustomWidgets(customWidgets)
+                            Toast.makeText(context, context.getString(R.string.done), Toast.LENGTH_SHORT).show()
+                        }) {
+                            Icon(Icons.Default.Save, contentDescription = "Save")
+                        }
+                        IconButton(onClick = { showAddComponentDialog = true }) {
+                            Icon(Icons.Default.Add, contentDescription = "Add Component")
+                        }
                     }
                 }
             )
@@ -1617,20 +1686,40 @@ fun WidgetWorkshopScreen(widgetId: String, onBack: () -> Unit) {
                 ) {
                     CustomWidget(
                         widget = widget,
+                        selectedComponentId = editingComponent?.id,
+                        showGrid = showGrid,
+                        onSelectComponent = { comp ->
+                            editingComponent = comp
+                        },
                         workshopComponentModifier = { comp ->
-                            // 拖動邏輯
+                            var isDragging = false
                             Modifier.pointerInput(comp.id) {
-                                detectDragGestures { change, dragAmount ->
-                                    change.consume()
-                                    val updated = when(comp) {
-                                        is CustomComponent.Text -> comp.copy(x = comp.x + dragAmount.x / density, y = comp.y + dragAmount.y / density)
-                                        is CustomComponent.Shape -> comp.copy(x = comp.x + dragAmount.x / density, y = comp.y + dragAmount.y / density)
-                                        is CustomComponent.Progress -> comp.copy(x = comp.x + dragAmount.x / density, y = comp.y + dragAmount.y / density)
-                                        is CustomComponent.Image -> comp.copy(x = comp.x + dragAmount.x / density, y = comp.y + dragAmount.y / density)
+                                detectDragGestures(
+                                    onDragStart = {
+                                        if (!isDragging) {
+                                            isDragging = true
+                                            viewModel.pushCustomWidgetHistory(widgetId)
+                                        }
+                                    },
+                                    onDragEnd = {
+                                        isDragging = false
+                                    },
+                                    onDragCancel = {
+                                        isDragging = false
+                                    },
+                                    onDrag = { change, dragAmount ->
+                                        change.consume()
+                                        val updated = when(comp) {
+                                            is CustomComponent.Text -> comp.copy(x = comp.x + dragAmount.x / density, y = comp.y + dragAmount.y / density)
+                                            is CustomComponent.Shape -> comp.copy(x = comp.x + dragAmount.x / density, y = comp.y + dragAmount.y / density)
+                                            is CustomComponent.Progress -> comp.copy(x = comp.x + dragAmount.x / density, y = comp.y + dragAmount.y / density)
+                                            is CustomComponent.Image -> comp.copy(x = comp.x + dragAmount.x / density, y = comp.y + dragAmount.y / density)
+                                            is CustomComponent.Icon -> comp.copy(x = comp.x + dragAmount.x / density, y = comp.y + dragAmount.y / density)
+                                        }
+                                        viewModel.updateComponentInCustomWidget(widgetId, updated, recordHistory = false)
+                                        if (editingComponent?.id == comp.id) editingComponent = updated
                                     }
-                                    viewModel.updateComponentInCustomWidget(widgetId, updated)
-                                    if (editingComponent?.id == comp.id) editingComponent = updated
-                                }
+                                )
                             }
                         }
                     )
@@ -1684,6 +1773,7 @@ fun WidgetWorkshopScreen(widgetId: String, onBack: () -> Unit) {
                                         is CustomComponent.Shape -> comp.copy(isVisible = !comp.isVisible)
                                         is CustomComponent.Progress -> comp.copy(isVisible = !comp.isVisible)
                                         is CustomComponent.Image -> comp.copy(isVisible = !comp.isVisible)
+                                        is CustomComponent.Icon -> comp.copy(isVisible = !comp.isVisible)
                                     })
                                 }
                             },
@@ -1778,6 +1868,7 @@ fun WorkshopItemsTab(
                         is CustomComponent.Shape -> Icons.Default.Category
                         is CustomComponent.Progress -> Icons.Default.DonutLarge
                         is CustomComponent.Image -> Icons.Default.Image
+                        is CustomComponent.Icon -> Icons.Default.Star
                     }
                     Icon(icon, null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurface)
                     
@@ -1820,7 +1911,7 @@ fun AddComponentDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
             Column {
                 ListItem(
                     headlineContent = { Text("Text") },
-                    supportingContent = { Text("Support variables like [TIME], [BATT]") },
+                    supportingContent = { Text("Support variables like [TIME], [BATT], [TEMP]") },
                     leadingContent = { Icon(Icons.Default.TextFields, null) },
                     modifier = Modifier.clickable { onAdd("TEXT") }
                 )
@@ -1841,6 +1932,12 @@ fun AddComponentDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
                     supportingContent = { Text("Custom picture from gallery") },
                     leadingContent = { Icon(Icons.Default.Image, null) },
                     modifier = Modifier.clickable { onAdd("IMAGE") }
+                )
+                ListItem(
+                    headlineContent = { Text("Vector Icon") },
+                    supportingContent = { Text("System material icons & music controls") },
+                    leadingContent = { Icon(Icons.Default.Star, null) },
+                    modifier = Modifier.clickable { onAdd("ICON") }
                 )
             }
         },
@@ -1982,6 +2079,7 @@ fun WorkshopComponentDetailEditor(
                             is CustomComponent.Shape -> component.copy(x = v)
                             is CustomComponent.Progress -> component.copy(x = v)
                             is CustomComponent.Image -> component.copy(x = v)
+                            is CustomComponent.Icon -> component.copy(x = v)
                         })
                     },
                     modifier = Modifier.weight(1f)
@@ -1995,6 +2093,7 @@ fun WorkshopComponentDetailEditor(
                             is CustomComponent.Shape -> component.copy(y = v)
                             is CustomComponent.Progress -> component.copy(y = v)
                             is CustomComponent.Image -> component.copy(y = v)
+                            is CustomComponent.Icon -> component.copy(y = v)
                         })
                     },
                     modifier = Modifier.weight(1f)
@@ -2006,7 +2105,7 @@ fun WorkshopComponentDetailEditor(
             item {
                 Text("Content", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Column(modifier = Modifier.padding(top = 8.dp)) {
-                    Text("Variables: [TIME], [DATE], [BATT], [GREET], [RAM], [WIFI]", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                    Text("Variables: [TIME], [DATE], [BATT], [GREET], [RAM], [WIFI], [TEMP], [WEATHER_DESC], [CITY], [MUSIC_TITLE], [MUSIC_ARTIST], [ALARM]", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                     Spacer(Modifier.height(4.dp))
                     OutlinedTextField(
                         value = component.content,
@@ -2180,6 +2279,82 @@ fun WorkshopComponentDetailEditor(
             }
         }
 
+        if (component is CustomComponent.Icon) {
+            item {
+                Text("Icon Type", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                val iconOptions = listOf("Star", "Music", "Weather", "Alarm", "Settings", "Heart", "Battery", "Play", "Pause", "Next", "Prev")
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(iconOptions.size) { index ->
+                            val option = iconOptions[index]
+                            FilterChip(
+                                selected = component.iconName.equals(option, ignoreCase = true),
+                                onClick = { onUpdate(component.copy(iconName = option)) },
+                                label = { Text(option) }
+                            )
+                        }
+                    }
+                }
+            }
+            item {
+                Text("Dimensions & Color", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Column(modifier = Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SettingSliderItem(
+                        label = "Size: ${component.size.toInt()}",
+                        value = component.size,
+                        defaultValue = 24f,
+                        onValueChange = { onUpdate(component.copy(size = it)) },
+                        valueRange = 8f..160f,
+                        onIncrement = { onUpdate(component.copy(size = (component.size + 2f).coerceAtMost(160f))) },
+                        onDecrement = { onUpdate(component.copy(size = (component.size - 2f).coerceAtLeast(8f))) }
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text("Color")
+                    ColorPicker(initialColor = component.color, onColorChanged = { onUpdate(component.copy(color = it)) })
+                }
+            }
+        }
+
+        item {
+            Text("Touch Click Action", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            val currentAction = component.clickAction?.type ?: WidgetActionType.NONE
+            Column(modifier = Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val actions = listOf(
+                    WidgetActionType.NONE to "None",
+                    WidgetActionType.PLAY_PAUSE to "Play / Pause",
+                    WidgetActionType.NEXT_TRACK to "Next Track",
+                    WidgetActionType.PREV_TRACK to "Prev Track",
+                    WidgetActionType.OPEN_SEARCH to "Search",
+                    WidgetActionType.OPEN_DRAWER to "App Drawer",
+                    WidgetActionType.LAUNCHER_SETTINGS to "Settings"
+                )
+                androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(actions.size) { index ->
+                        val pair = actions[index]
+                        FilterChip(
+                            selected = currentAction == pair.first,
+                            onClick = {
+                                val newAction = WidgetClickAction(type = pair.first)
+                                onUpdate(when(component) {
+                                    is CustomComponent.Text -> component.copy(clickAction = newAction)
+                                    is CustomComponent.Shape -> component.copy(clickAction = newAction)
+                                    is CustomComponent.Progress -> component.copy(clickAction = newAction)
+                                    is CustomComponent.Image -> component.copy(clickAction = newAction)
+                                    is CustomComponent.Icon -> component.copy(clickAction = newAction)
+                                })
+                            },
+                            label = { Text(pair.second) }
+                        )
+                    }
+                }
+            }
+        }
+
         item {
             Text("Logic Binding", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             Column(modifier = Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -2190,6 +2365,7 @@ fun WorkshopComponentDetailEditor(
                         is CustomComponent.Shape -> component.copy(visibilityFormula = it.ifBlank { null })
                         is CustomComponent.Progress -> component.copy(visibilityFormula = it.ifBlank { null })
                         is CustomComponent.Image -> component.copy(visibilityFormula = it.ifBlank { null })
+                        is CustomComponent.Icon -> component.copy(visibilityFormula = it.ifBlank { null })
                     }) },
                     label = { Text("Visibility (e.g. HIDE_LOW_BATT)") },
                     modifier = Modifier.fillMaxWidth(),
@@ -2202,12 +2378,14 @@ fun WorkshopComponentDetailEditor(
                             is CustomComponent.Text -> component.colorFormula
                             is CustomComponent.Shape -> component.colorFormula
                             is CustomComponent.Progress -> component.colorFormula
+                            is CustomComponent.Icon -> component.colorFormula
                             else -> null
                         } ?: "",
                         onValueChange = { onUpdate(when(component) {
                             is CustomComponent.Text -> component.copy(colorFormula = it.ifBlank { null })
                             is CustomComponent.Shape -> component.copy(colorFormula = it.ifBlank { null })
                             is CustomComponent.Progress -> component.copy(colorFormula = it.ifBlank { null })
+                            is CustomComponent.Icon -> component.copy(colorFormula = it.ifBlank { null })
                             else -> component
                         }) },
                         label = { Text("Color Formula (e.g. BATT_COLOR)") },
@@ -2243,6 +2421,7 @@ fun WorkshopComponentDetailEditor(
                                 is CustomComponent.Shape -> component.copy(clickAction = null)
                                 is CustomComponent.Progress -> component.copy(clickAction = null)
                                 is CustomComponent.Image -> component.copy(clickAction = null)
+                                is CustomComponent.Icon -> component.copy(clickAction = null)
                             })
                             expanded = false
                         })
@@ -2253,6 +2432,7 @@ fun WorkshopComponentDetailEditor(
                                     is CustomComponent.Shape -> component.copy(clickAction = WidgetClickAction(type = type))
                                     is CustomComponent.Progress -> component.copy(clickAction = WidgetClickAction(type = type))
                                     is CustomComponent.Image -> component.copy(clickAction = WidgetClickAction(type = type))
+                                    is CustomComponent.Icon -> component.copy(clickAction = WidgetClickAction(type = type))
                                 })
                                 expanded = false
                             })
@@ -2270,6 +2450,7 @@ fun WorkshopComponentDetailEditor(
                                 is CustomComponent.Shape -> component.copy(clickAction = currentAction.copy(value = v))
                                 is CustomComponent.Progress -> component.copy(clickAction = currentAction.copy(value = v))
                                 is CustomComponent.Image -> component.copy(clickAction = currentAction.copy(value = v))
+                                is CustomComponent.Icon -> component.copy(clickAction = currentAction.copy(value = v))
                             })
                         },
                         label = { Text("App Package Name") },

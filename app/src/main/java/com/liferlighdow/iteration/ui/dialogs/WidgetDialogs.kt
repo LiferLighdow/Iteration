@@ -1012,7 +1012,7 @@ fun WidgetPickerDialog(
                 .fillMaxHeight(0.75f),
             shape = RoundedCornerShape(32.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(6.dp)
+                containerColor = MaterialTheme.colorScheme.surface
             )
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
@@ -1049,12 +1049,10 @@ fun WidgetPickerDialog(
                         // My Custom Widgets Entry
                         if (customWidgets.isNotEmpty()) {
                             item {
-                                Card(
+                                Surface(
                                     onClick = { showCustomList = true },
                                     shape = RoundedCornerShape(24.dp),
-                                    colors = CardDefaults.cardColors(
-                                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-                                    ),
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
                                 ) {
                                     ListItem(
@@ -1073,7 +1071,7 @@ fun WidgetPickerDialog(
                         }
 
                         items(templates) { template ->
-                            Card(
+                            Surface(
                                 onClick = {
                                     if (template.sizes.size == 1) {
                                         onWidgetSelected(template.sizes[0].second)
@@ -1083,9 +1081,7 @@ fun WidgetPickerDialog(
                                     }
                                 },
                                 shape = RoundedCornerShape(24.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                                ),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
                                 border = BorderStroke(
                                     1.dp,
                                     MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
@@ -1137,15 +1133,13 @@ fun WidgetPickerDialog(
                         }
                     } else if (showCustomList) {
                         items(customWidgets) { widget ->
-                             Card(
+                             Surface(
                                 onClick = {
                                     onWidgetSelected(widget.widgetType)
                                     onDismiss()
                                 },
                                 shape = RoundedCornerShape(24.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                                ),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
                             ) {
                                 ListItem(
@@ -1166,15 +1160,13 @@ fun WidgetPickerDialog(
                         }
                     } else {
                         items(selectedTemplate!!.sizes) { (sizeLabel, type) ->
-                            Card(
+                            Surface(
                                 onClick = {
                                     onWidgetSelected(type)
                                     onDismiss()
                                 },
                                 shape = RoundedCornerShape(24.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                                ),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
                                 border = BorderStroke(
                                     1.dp,
                                     MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
