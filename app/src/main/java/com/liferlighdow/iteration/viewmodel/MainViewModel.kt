@@ -15,8 +15,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.core.os.LocaleListCompat
-import androidx.appcompat.app.AppCompatDelegate
+import com.liferlighdow.iteration.utils.LocaleHelper
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.liferlighdow.iteration.utils.ActionMode
@@ -367,8 +366,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
             
             if (savedLang.isNotEmpty()) {
                 try {
-                    val appLocale = LocaleListCompat.forLanguageTags(savedLang)
-                    AppCompatDelegate.setApplicationLocales(appLocale)
+                    LocaleHelper.setLocale(getApplication(), savedLang)
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
@@ -379,7 +377,46 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
     internal var currentStyleSuffix = "default"
     internal var themeColorsCache: ColorScheme? = null
 
-    internal val _showAppLibrary = MutableStateFlow(prefs.getBoolean("show_app_library", true))
+    internal val _appCollectionMode = MutableStateFlow<AppCollectionMode>(
+        run {
+            if (prefs.contains("app_collection_mode")) {
+                try {
+                    AppCollectionMode.valueOf(prefs.getString("app_collection_mode", "APP_LIBRARY") ?: "APP_LIBRARY")
+                } catch (e: Exception) {
+                    AppCollectionMode.APP_LIBRARY
+                }
+            } else {
+                if (prefs.getBoolean("show_app_library", true)) AppCollectionMode.APP_LIBRARY else AppCollectionMode.NONE
+            }
+        }
+    )
+    val appCollectionMode = _appCollectionMode.asStateFlow()
+
+    internal val _drawerBackgroundAlpha = MutableStateFlow(prefs.getFloat("drawer_background_alpha", 0.78f))
+    val drawerBackgroundAlpha = _drawerBackgroundAlpha.asStateFlow()
+
+    internal val _drawerVerticalSpacing = MutableStateFlow(prefs.getFloat("drawer_vertical_spacing", 16f))
+    val drawerVerticalSpacing = _drawerVerticalSpacing.asStateFlow()
+
+    internal val _drawerSearchBarPosition = MutableStateFlow<DrawerSearchBarPosition>(
+        try {
+            DrawerSearchBarPosition.valueOf(prefs.getString("drawer_search_bar_position", "TOP") ?: "TOP")
+        } catch (e: Exception) {
+            DrawerSearchBarPosition.TOP
+        }
+    )
+    val drawerSearchBarPosition = _drawerSearchBarPosition.asStateFlow()
+
+    internal val _drawerStyle = MutableStateFlow<DrawerStyle>(
+        try {
+            DrawerStyle.valueOf(prefs.getString("drawer_style", "VERTICAL_SCROLL") ?: "VERTICAL_SCROLL")
+        } catch (e: Exception) {
+            DrawerStyle.VERTICAL_SCROLL
+        }
+    )
+    val drawerStyle = _drawerStyle.asStateFlow()
+
+    internal val _showAppLibrary = MutableStateFlow(_appCollectionMode.value == AppCollectionMode.APP_LIBRARY)
     val showAppLibrary = _showAppLibrary.asStateFlow()
 
     internal val _liquidGlassBlur = MutableStateFlow(prefs.getFloat("liquid_glass_blur", 0f))
@@ -1113,6 +1150,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
                 _dockOffset.value = sharedPreferences.getFloat(key, 0f)
             }
             "liquid_glass_blur" -> _liquidGlassBlur.value = sharedPreferences.getFloat(key, 0f)
+            "drawer_background_alpha" -> _drawerBackgroundAlpha.value = sharedPreferences.getFloat(key, 0.78f)
+            "drawer_vertical_spacing" -> _drawerVerticalSpacing.value = sharedPreferences.getFloat(key, 16f)
+            "drawer_search_bar_position" -> {
+                _drawerSearchBarPosition.value = try {
+                    DrawerSearchBarPosition.valueOf(sharedPreferences.getString(key, "TOP") ?: "TOP")
+                } catch (e: Exception) {
+                    DrawerSearchBarPosition.TOP
+                }
+            }
+            "drawer_style" -> {
+                _drawerStyle.value = try {
+                    DrawerStyle.valueOf(sharedPreferences.getString(key, "VERTICAL_SCROLL") ?: "VERTICAL_SCROLL")
+                } catch (e: Exception) {
+                    DrawerStyle.VERTICAL_SCROLL
+                }
+            }
             "liquid_glass_refraction_height" -> _liquidGlassRefractionHeight.value = sharedPreferences.getFloat(key, 24f)
             "liquid_glass_refraction_amount" -> _liquidGlassRefractionAmount.value = sharedPreferences.getFloat(key, 48f)
             "liquid_glass_chromatic_aberration" -> _liquidGlassChromaticAberration.value = sharedPreferences.getBoolean(key, false)
@@ -1132,7 +1185,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
                 loadApps()
             }
             "show_minus_one" -> _showMinusOnePage.value = sharedPreferences.getBoolean(key, true)
-            "show_app_library" -> _showAppLibrary.value = sharedPreferences.getBoolean(key, true)
+            "app_collection_mode" -> {
+                val modeStr = sharedPreferences.getString("app_collection_mode", "APP_LIBRARY") ?: "APP_LIBRARY"
+                val mode = try { AppCollectionMode.valueOf(modeStr) } catch(e: Exception) { AppCollectionMode.APP_LIBRARY }
+                _appCollectionMode.value = mode
+                _showAppLibrary.value = (mode == AppCollectionMode.APP_LIBRARY)
+            }
+            "show_app_library" -> {
+                val enabled = sharedPreferences.getBoolean(key, true)
+                _showAppLibrary.value = enabled
+                if (!sharedPreferences.contains("app_collection_mode")) {
+                    _appCollectionMode.value = if (enabled) AppCollectionMode.APP_LIBRARY else AppCollectionMode.NONE
+                }
+            }
             "auto_add_apps_to_home" -> _autoAddAppsToHome.value = sharedPreferences.getBoolean(key, true)
             "show_status_bar" -> _showStatusBar.value = sharedPreferences.getBoolean(key, true)
             "show_nav_handle" -> _showNavigationBar.value = sharedPreferences.getBoolean(key, true)

@@ -6,7 +6,8 @@ import android.os.Bundle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
+import com.liferlighdow.iteration.utils.LocaleHelper
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,7 +33,10 @@ import com.liferlighdow.iteration.ui.*
 import com.liferlighdow.iteration.ui.settings.*
 import com.liferlighdow.iteration.viewmodel.MainViewModel
 
-class SettingsActivity : AppCompatActivity() {
+class SettingsActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(LocaleHelper.wrapContext(newBase))
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
@@ -93,7 +97,7 @@ class SettingsActivity : AppCompatActivity() {
 @Composable
 fun SettingsNavigation() {
     val context = LocalContext.current
-    val intent = (context as? AppCompatActivity)?.intent
+    val intent = (context as? android.app.Activity)?.intent
     val startPage = intent?.getStringExtra("start_page")
     
     var currentPage by remember { 
@@ -123,7 +127,7 @@ fun SettingsNavigation() {
     when (currentPage) {
         SettingsPage.MAIN -> SettingsMainScreen(
             listState = mainListState,
-            onBack = { (context as? AppCompatActivity)?.finish() },
+            onBack = { (context as? android.app.Activity)?.finish() },
             onNavigateToHideApps = { currentPage = SettingsPage.HIDE_APPS },
             onNavigateToRenameApps = { currentPage = SettingsPage.RENAME_APPS },
             onNavigateToAppLibrary = { currentPage = SettingsPage.APP_LIBRARY },

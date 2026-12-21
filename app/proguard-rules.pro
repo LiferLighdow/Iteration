@@ -28,7 +28,6 @@
 -keep class com.liferlighdow.iteration.service.IterationAccessibilityService { *; }
 
 # 5. 保持 Material Color Utilities，避免動態色彩提取失效或崩潰
--keep class com.google.android.material.color.utilities.** { *; }
 -keep class com.materialkolor.** { *; }
 
 # 6. Coil 圖片載入庫的混淆規則

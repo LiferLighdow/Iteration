@@ -32,7 +32,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
-import androidx.appcompat.app.AppCompatActivity
+import com.liferlighdow.iteration.utils.LocaleHelper
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -41,6 +41,9 @@ import com.liferlighdow.iteration.ui.IterationTheme
 import java.io.File
 
 class PwaActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(LocaleHelper.wrapContext(newBase))
+    }
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -96,7 +99,7 @@ class PwaActivity : ComponentActivity() {
             val showStatusBar by viewModel.showStatusBar.collectAsState()
             val showNavigationBar by viewModel.showNavigationBar.collectAsState()
             val isLightWallpaper by viewModel.isLightWallpaper.collectAsState()
-            val window = (LocalContext.current as? AppCompatActivity)?.window ?: (LocalContext.current as? android.app.Activity)?.window
+            val window = (LocalContext.current as? android.app.Activity)?.window
 
             LaunchedEffect(showStatusBar, showNavigationBar, isLightWallpaper) {
                 window?.let { win ->

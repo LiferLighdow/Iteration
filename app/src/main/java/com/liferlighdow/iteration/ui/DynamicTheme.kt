@@ -8,7 +8,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import com.google.android.material.color.utilities.*
+import com.materialkolor.quantize.*
+import com.materialkolor.score.*
+import com.materialkolor.palettes.*
 import kotlinx.serialization.Serializable
 
 @Serializable

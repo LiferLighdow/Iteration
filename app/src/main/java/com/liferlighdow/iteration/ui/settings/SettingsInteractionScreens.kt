@@ -1,7 +1,7 @@
 package com.liferlighdow.iteration.ui.settings
 
 import android.annotation.SuppressLint
-import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.animation.AnimatedVisibility
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -34,6 +34,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.liferlighdow.iteration.R
+import com.liferlighdow.iteration.data.AppCollectionMode
+import com.liferlighdow.iteration.data.DrawerSearchBarPosition
+import com.liferlighdow.iteration.data.DrawerStyle
 import com.liferlighdow.iteration.data.AppModel
 import com.liferlighdow.iteration.ui.AppPickerDialog
 import com.liferlighdow.iteration.ui.DockStyle
@@ -94,13 +97,143 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
                         checked = showMinusOnePage,
                         onCheckedChange = { viewModel.setShowMinusOnePage(it) }
                     )
-                    SettingSwitchItem(
-                        icon = Icons.Default.Apps,
-                        title = stringResource(R.string.show_library),
-                        supportingText = stringResource(R.string.show_library_desc),
-                        checked = showAppLibrary,
-                        onCheckedChange = { viewModel.setShowAppLibrary(it) }
+
+                    val appCollectionMode by viewModel.appCollectionMode.collectAsState()
+                    var expandedAppCollectionMode by remember { mutableStateOf(false) }
+                    val appCollectionModeOptions = remember {
+                        listOf(
+                            AppCollectionMode.NONE,
+                            AppCollectionMode.APP_LIBRARY,
+                            AppCollectionMode.APP_DRAWER
+                        )
+                    }
+                    val currentAppCollectionModeLabel = when (appCollectionMode) {
+                        AppCollectionMode.NONE -> stringResource(R.string.app_collection_mode_none)
+                        AppCollectionMode.APP_LIBRARY -> stringResource(R.string.app_collection_mode_library)
+                        AppCollectionMode.APP_DRAWER -> stringResource(R.string.app_collection_mode_drawer)
+                    }
+
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.app_collection_mode_title)) },
+                        supportingContent = { Text(stringResource(R.string.app_collection_mode_current, currentAppCollectionModeLabel)) },
+                        leadingContent = { Icon(Icons.Default.Apps, null, tint = MaterialTheme.colorScheme.primary) },
+                        trailingContent = { Icon(Icons.Default.ArrowDropDown, null) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable { expandedAppCollectionMode = true }
                     )
+                    DropdownMenu(
+                        expanded = expandedAppCollectionMode,
+                        onDismissRequest = { expandedAppCollectionMode = false }
+                    ) {
+                        appCollectionModeOptions.forEach { mode ->
+                            val label = when (mode) {
+                                AppCollectionMode.NONE -> stringResource(R.string.app_collection_mode_none)
+                                AppCollectionMode.APP_LIBRARY -> stringResource(R.string.app_collection_mode_library)
+                                AppCollectionMode.APP_DRAWER -> stringResource(R.string.app_collection_mode_drawer)
+                            }
+                            DropdownMenuItem(
+                                text = { Text(label) },
+                                onClick = {
+                                    viewModel.setAppCollectionMode(mode)
+                                    expandedAppCollectionMode = false
+                                }
+                            )
+                        }
+                    }
+
+                    AnimatedVisibility(visible = appCollectionMode == AppCollectionMode.APP_DRAWER) {
+                        Column {
+                            val drawerBackgroundAlpha by viewModel.drawerBackgroundAlpha.collectAsState()
+                            val drawerVerticalSpacing by viewModel.drawerVerticalSpacing.collectAsState()
+                            val drawerSearchBarPosition by viewModel.drawerSearchBarPosition.collectAsState()
+                            val drawerStyle by viewModel.drawerStyle.collectAsState()
+
+                            var expandedDrawerPosition by remember { mutableStateOf(false) }
+                            var expandedDrawerStyle by remember { mutableStateOf(false) }
+
+                            SettingSliderItem(
+                                label = stringResource(R.string.drawer_background_alpha_label, (drawerBackgroundAlpha * 100).toInt()),
+                                value = drawerBackgroundAlpha,
+                                defaultValue = 0.78f,
+                                onValueChange = { viewModel.setDrawerBackgroundAlpha(it) },
+                                valueRange = 0.0f..1.0f,
+                                onIncrement = { viewModel.setDrawerBackgroundAlpha((drawerBackgroundAlpha + 0.05f).coerceAtMost(1f)) },
+                                onDecrement = { viewModel.setDrawerBackgroundAlpha((drawerBackgroundAlpha - 0.05f).coerceAtLeast(0f)) }
+                            )
+
+                            SettingSliderItem(
+                                label = stringResource(R.string.drawer_vertical_spacing_label, drawerVerticalSpacing.toInt()),
+                                value = drawerVerticalSpacing,
+                                defaultValue = 16f,
+                                onValueChange = { viewModel.setDrawerVerticalSpacing(it) },
+                                valueRange = 4.0f..32.0f,
+                                onIncrement = { viewModel.setDrawerVerticalSpacing((drawerVerticalSpacing + 1f).coerceAtMost(32f)) },
+                                onDecrement = { viewModel.setDrawerVerticalSpacing((drawerVerticalSpacing - 1f).coerceAtLeast(4f)) }
+                            )
+
+                            val currentPositionLabel = when (drawerSearchBarPosition) {
+                                DrawerSearchBarPosition.TOP -> stringResource(R.string.drawer_search_bar_position_top)
+                                DrawerSearchBarPosition.BOTTOM -> stringResource(R.string.drawer_search_bar_position_bottom)
+                            }
+                            ListItem(
+                                headlineContent = { Text(stringResource(R.string.drawer_search_bar_position_title)) },
+                                supportingContent = { Text(stringResource(R.string.drawer_search_bar_position_current, currentPositionLabel)) },
+                                leadingContent = { Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.primary) },
+                                trailingContent = { Icon(Icons.Default.ArrowDropDown, null) },
+                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                                modifier = Modifier.clickable { expandedDrawerPosition = true }
+                            )
+                            DropdownMenu(
+                                expanded = expandedDrawerPosition,
+                                onDismissRequest = { expandedDrawerPosition = false }
+                            ) {
+                                DrawerSearchBarPosition.entries.forEach { pos ->
+                                    val label = when (pos) {
+                                        DrawerSearchBarPosition.TOP -> stringResource(R.string.drawer_search_bar_position_top)
+                                        DrawerSearchBarPosition.BOTTOM -> stringResource(R.string.drawer_search_bar_position_bottom)
+                                    }
+                                    DropdownMenuItem(
+                                        text = { Text(label) },
+                                        onClick = {
+                                            viewModel.setDrawerSearchBarPosition(pos)
+                                            expandedDrawerPosition = false
+                                        }
+                                    )
+                                }
+                            }
+
+                            val currentStyleLabel = when (drawerStyle) {
+                                DrawerStyle.VERTICAL_SCROLL -> stringResource(R.string.drawer_style_vertical)
+                                DrawerStyle.HORIZONTAL_PAGED -> stringResource(R.string.drawer_style_paged)
+                            }
+                            ListItem(
+                                headlineContent = { Text(stringResource(R.string.drawer_style_title)) },
+                                supportingContent = { Text(stringResource(R.string.drawer_style_current, currentStyleLabel)) },
+                                leadingContent = { Icon(Icons.Default.ViewCarousel, null, tint = MaterialTheme.colorScheme.primary) },
+                                trailingContent = { Icon(Icons.Default.ArrowDropDown, null) },
+                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                                modifier = Modifier.clickable { expandedDrawerStyle = true }
+                            )
+                            DropdownMenu(
+                                expanded = expandedDrawerStyle,
+                                onDismissRequest = { expandedDrawerStyle = false }
+                            ) {
+                                DrawerStyle.entries.forEach { style ->
+                                    val label = when (style) {
+                                        DrawerStyle.VERTICAL_SCROLL -> stringResource(R.string.drawer_style_vertical)
+                                        DrawerStyle.HORIZONTAL_PAGED -> stringResource(R.string.drawer_style_paged)
+                                    }
+                                    DropdownMenuItem(
+                                        text = { Text(label) },
+                                        onClick = {
+                                            viewModel.setDrawerStyle(style)
+                                            expandedDrawerStyle = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
                     SettingSwitchItem(
                         icon = Icons.Default.Lock,
                         title = stringResource(R.string.lock_desktop),
@@ -742,6 +875,9 @@ fun GesturesSettingsScreen(onBack: () -> Unit) {
             item { Spacer(modifier = Modifier.height(16.dp)) }
 
             item {
+                val appCollectionMode by viewModel.appCollectionMode.collectAsState()
+                val isSwipeUpDisabled = appCollectionMode == AppCollectionMode.APP_DRAWER
+
                 SettingsSection(title = stringResource(R.string.settings_gestures)) {
                     GestureItem(
                         icon = Icons.Default.TouchApp,
@@ -757,7 +893,9 @@ fun GesturesSettingsScreen(onBack: () -> Unit) {
                         action = swipeUpAction,
                         packageName = swipeUpApp,
                         allApps = allApps,
-                        onClick = { showSwipeUpDialog = true }
+                        enabled = !isSwipeUpDisabled,
+                        supportingTextOverride = if (isSwipeUpDisabled) stringResource(R.string.gesture_swipe_up_disabled_drawer) else null,
+                        onClick = { if (!isSwipeUpDisabled) showSwipeUpDialog = true }
                     )
 
                     SettingSwitchItem(
@@ -1006,11 +1144,26 @@ fun GesturesSettingsScreen(onBack: () -> Unit) {
 }
 
 @Composable
-fun GestureItem(icon: ImageVector, title: String, action: GestureAction, packageName: String, allApps: List<AppModel>, onClick: () -> Unit) {
+fun GestureItem(
+    icon: ImageVector,
+    title: String,
+    action: GestureAction,
+    packageName: String,
+    allApps: List<AppModel>,
+    enabled: Boolean = true,
+    supportingTextOverride: String? = null,
+    onClick: () -> Unit
+) {
+    val alpha = if (enabled) 1f else 0.4f
     ListItem(
-        headlineContent = { Text(title) },
+        headlineContent = {
+            Text(
+                title,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.5f)
+            )
+        },
         supportingContent = {
-            val actionText = when (action) {
+            val actionText = supportingTextOverride ?: when (action) {
                 GestureAction.NONE -> stringResource(R.string.gesture_action_none)
                 GestureAction.LOCK_SCREEN -> stringResource(R.string.gesture_action_lock)
                 GestureAction.LAUNCHER_SETTINGS -> stringResource(R.string.gesture_action_settings)
@@ -1025,12 +1178,15 @@ fun GestureItem(icon: ImageVector, title: String, action: GestureAction, package
                     else stringResource(R.string.gesture_action_launch_app)
                 }
             }
-            Text(actionText)
+            Text(
+                actionText,
+                color = if (supportingTextOverride != null) MaterialTheme.colorScheme.primary.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha)
+            )
         },
-        leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },
-        trailingContent = { Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) },
+        leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary.copy(alpha = alpha)) },
+        trailingContent = { Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha * 0.5f)) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable { onClick() }
+        modifier = if (enabled) Modifier.clickable { onClick() } else Modifier
     )
 }
 

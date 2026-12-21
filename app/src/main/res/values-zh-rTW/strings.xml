@@ -785,4 +785,22 @@
     <string name="background_brightness">背景明度: %1$d%%</string>
     <string name="wallpaper_media_picker">相片 / MP4 影片 / GIF</string>
     <string name="wallpaper_media_picker_desc">從相簿選擇圖片、動態 GIF 或 MP4 影片動態桌布</string>
+    <string name="app_collection_mode_title">應用程式集合模式</string>
+    <string name="app_collection_mode_desc">選擇桌面上額外應用程式的組織與呈現方式</string>
+    <string name="app_collection_mode_current">目前：%1$s</string>
+    <string name="app_collection_mode_none">無（標準模式）</string>
+    <string name="app_collection_mode_library">應用程式庫</string>
+    <string name="app_collection_mode_drawer">應用程式抽屜</string>
+    <string name="gesture_swipe_up_disabled_drawer">* 抽屜模式下，向上滑動手勢固定用於開啟抽屜</string>
+    <string name="app_drawer_title">應用程式抽屜</string>
+    <string name="drawer_background_alpha_label">背景透明度：%1$d%%</string>
+    <string name="drawer_vertical_spacing_label">上下間隔寬度：%1$d dp</string>
+    <string name="drawer_search_bar_position_title">搜尋框位置</string>
+    <string name="drawer_search_bar_position_current">目前：%1$s</string>
+    <string name="drawer_search_bar_position_top">最上方</string>
+    <string name="drawer_search_bar_position_bottom">最下方</string>
+    <string name="drawer_style_title">抽屜風格</string>
+    <string name="drawer_style_current">目前：%1$s</string>
+    <string name="drawer_style_vertical">經典垂直捲動</string>
+    <string name="drawer_style_paged">橫向分頁 (OneUI 風格)</string>
 </resources>

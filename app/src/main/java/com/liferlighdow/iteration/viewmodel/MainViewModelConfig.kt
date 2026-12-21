@@ -1,5 +1,6 @@
 package com.liferlighdow.iteration.viewmodel
 
+import com.liferlighdow.iteration.data.AppCollectionMode
 import com.liferlighdow.iteration.data.ConfigSerializer
 import com.liferlighdow.iteration.data.CustomIconSettings
 import com.liferlighdow.iteration.data.GestureSettings
@@ -194,6 +195,11 @@ fun MainViewModel.exportConfig(): String {
             networkAccessEnabled = _isNetworkAccessEnabled.value,
             showMinusOne = _showMinusOnePage.value,
             showAppLibrary = _showAppLibrary.value,
+            appCollectionMode = _appCollectionMode.value,
+            drawerBackgroundAlpha = _drawerBackgroundAlpha.value,
+            drawerVerticalSpacing = _drawerVerticalSpacing.value,
+            drawerSearchBarPosition = _drawerSearchBarPosition.value,
+            drawerStyle = _drawerStyle.value,
             iconStyle = _iconStyle.value,
             iconShape = _iconShape.value,
             libraryShape = _libraryShape.value,
@@ -340,7 +346,12 @@ fun MainViewModel.applyConfig(config: LauncherConfig) {
     _isLiquidGlassMinusOneButtonEnabled.value = settings.liquidGlassMinusOneButton
     _isNetworkAccessEnabled.value = settings.networkAccessEnabled
     _showMinusOnePage.value = settings.showMinusOne
-    _showAppLibrary.value = settings.showAppLibrary
+    _appCollectionMode.value = settings.appCollectionMode
+    _showAppLibrary.value = (settings.appCollectionMode == AppCollectionMode.APP_LIBRARY)
+    _drawerBackgroundAlpha.value = settings.drawerBackgroundAlpha
+    _drawerVerticalSpacing.value = settings.drawerVerticalSpacing
+    _drawerSearchBarPosition.value = settings.drawerSearchBarPosition
+    _drawerStyle.value = settings.drawerStyle
     _autoAddAppsToHome.value = settings.autoAddAppsToHome
     _showStatusBar.value = settings.showStatusBar
     _showNavigationBar.value = settings.showNavigationBar
@@ -367,6 +378,11 @@ fun MainViewModel.applyConfig(config: LauncherConfig) {
         putBoolean("network_access_enabled", settings.networkAccessEnabled)
         putBoolean("show_minus_one", settings.showMinusOne)
         putBoolean("show_app_library", settings.showAppLibrary)
+        putString("app_collection_mode", settings.appCollectionMode.name)
+        putFloat("drawer_background_alpha", settings.drawerBackgroundAlpha)
+        putFloat("drawer_vertical_spacing", settings.drawerVerticalSpacing)
+        putString("drawer_search_bar_position", settings.drawerSearchBarPosition.name)
+        putString("drawer_style", settings.drawerStyle.name)
         putBoolean("auto_add_apps_to_home", settings.autoAddAppsToHome)
         putBoolean("show_status_bar", settings.showStatusBar)
         putBoolean("show_navigation_bar", settings.showNavigationBar)

@@ -3,8 +3,7 @@ package com.liferlighdow.iteration.viewmodel
 import android.content.pm.PackageManager
 import android.widget.Toast
 import com.liferlighdow.iteration.R
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.os.LocaleListCompat
+import com.liferlighdow.iteration.utils.LocaleHelper
 import androidx.lifecycle.viewModelScope
 import com.liferlighdow.iteration.utils.ActionMode
 import com.liferlighdow.iteration.utils.GestureAction
@@ -449,9 +448,40 @@ fun MainViewModel.setShowMinusOnePage(enabled: Boolean) {
     prefs.edit().putBoolean("show_minus_one", enabled).apply()
 }
 
+fun MainViewModel.setAppCollectionMode(mode: AppCollectionMode) {
+    _appCollectionMode.value = mode
+    _showAppLibrary.value = (mode == AppCollectionMode.APP_LIBRARY)
+    prefs.edit()
+        .putString("app_collection_mode", mode.name)
+        .putBoolean("show_app_library", mode == AppCollectionMode.APP_LIBRARY)
+        .apply()
+}
+
+fun MainViewModel.setDrawerBackgroundAlpha(alpha: Float) {
+    val clamped = alpha.coerceIn(0f, 1f)
+    _drawerBackgroundAlpha.value = clamped
+    prefs.edit().putFloat("drawer_background_alpha", clamped).apply()
+}
+
+fun MainViewModel.setDrawerVerticalSpacing(spacing: Float) {
+    val clamped = spacing.coerceIn(4f, 32f)
+    _drawerVerticalSpacing.value = clamped
+    prefs.edit().putFloat("drawer_vertical_spacing", clamped).apply()
+}
+
+fun MainViewModel.setDrawerSearchBarPosition(position: DrawerSearchBarPosition) {
+    _drawerSearchBarPosition.value = position
+    prefs.edit().putString("drawer_search_bar_position", position.name).apply()
+}
+
+fun MainViewModel.setDrawerStyle(style: DrawerStyle) {
+    _drawerStyle.value = style
+    prefs.edit().putString("drawer_style", style.name).apply()
+}
+
 fun MainViewModel.setShowAppLibrary(enabled: Boolean) {
-    _showAppLibrary.value = enabled
-    prefs.edit().putBoolean("show_app_library", enabled).apply()
+    val mode = if (enabled) AppCollectionMode.APP_LIBRARY else AppCollectionMode.NONE
+    setAppCollectionMode(mode)
 }
 
 fun MainViewModel.setDesktopLocked(locked: Boolean) {
@@ -775,13 +805,7 @@ fun MainViewModel.dismissUpdateDialog() {
 fun MainViewModel.setAppLanguage(languageCode: String) {
     _appLanguage.value = languageCode
     prefs.edit().putString("app_language", languageCode).apply()
-    
-    val appLocale: LocaleListCompat = if (languageCode.isEmpty()) {
-        LocaleListCompat.getEmptyLocaleList()
-    } else {
-        LocaleListCompat.forLanguageTags(languageCode)
-    }
-    AppCompatDelegate.setApplicationLocales(appLocale)
+    LocaleHelper.setLocale(getApplication(), languageCode)
 }
 
 fun MainViewModel.dismissVNaviInstallDialog() {

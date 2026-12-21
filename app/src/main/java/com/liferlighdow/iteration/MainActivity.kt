@@ -13,7 +13,8 @@ import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.core.content.ContextCompat
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
+import com.liferlighdow.iteration.utils.LocaleHelper
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -47,7 +48,11 @@ import com.liferlighdow.iteration.ui.LauncherScreen
 import com.liferlighdow.iteration.ui.ThemeMode
 import com.liferlighdow.iteration.viewmodel.*
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.wrapContext(newBase))
+    }
 
     override fun onPause() {
         super.onPause()

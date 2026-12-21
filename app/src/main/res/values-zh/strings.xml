@@ -766,4 +766,22 @@
     <string name="nightly_cleanup_desc">在午夜自动清除图标与壁纸快取，保持启动器性能与新鲜感。</string>
     <string name="wallpaper_media_picker">照片 / MP4 视频 / GIF</string>
     <string name="wallpaper_media_picker_desc">从相册选择图片、动态 GIF 或 MP4 视频动态壁纸</string>
+    <string name="app_collection_mode_title">应用程序集合模式</string>
+    <string name="app_collection_mode_desc">选择桌面上额外应用程序的组织与呈现方式</string>
+    <string name="app_collection_mode_current">当前：%1$s</string>
+    <string name="app_collection_mode_none">无（标准模式）</string>
+    <string name="app_collection_mode_library">应用程序库</string>
+    <string name="app_collection_mode_drawer">应用程序抽屜</string>
+    <string name="gesture_swipe_up_disabled_drawer">* 抽屉模式下，向上滑动手势固定用于开启抽屉</string>
+    <string name="app_drawer_title">应用程序抽屉</string>
+    <string name="drawer_background_alpha_label">背景透明度：%1$d%%</string>
+    <string name="drawer_vertical_spacing_label">上下间隔宽度：%1$d dp</string>
+    <string name="drawer_search_bar_position_title">搜索框位置</string>
+    <string name="drawer_search_bar_position_current">当前：%1$s</string>
+    <string name="drawer_search_bar_position_top">最上方</string>
+    <string name="drawer_search_bar_position_bottom">最下方</string>
+    <string name="drawer_style_title">抽屉风格</string>
+    <string name="drawer_style_current">当前：%1$s</string>
+    <string name="drawer_style_vertical">经典垂直滚动</string>
+    <string name="drawer_style_paged">横向分页 (OneUI 风格)</string>
 </resources>

@@ -1,179 +1,138 @@
 <p align="center">
-  <img src="app/src/main/ic_launcher-playstore.png" width="100" height="100">
+  <img src="app/src/main/ic_launcher-playstore.png" width="96" height="96" alt="Iteration Launcher Icon">
 </p>
 
 <h1 align="center">Iteration Launcher</h1>
+
 <p align="center">
-  <strong>iOS-inspired interactions, Android-native elegance, Material 3 (API 37) refined.</strong><br>
+  <strong>Born for Performance, Built for Freedom.</strong><br>
+  A high-density, minimalist Android launcher (<5 MB) built 100% with Jetpack Compose.<br>
+  iOS-inspired fluid physics meets Android-native power.
 </p>
+
 <p align="center">
+  <a href="https://github.com/LiferLighdow/Iteration/releases/latest">
+    <img src="https://img.shields.io/github/v/release/LiferLighdow/Iteration?color=3DDC84&label=Download&logo=android&logoColor=white" alt="Latest Release">
+  </a>
+  <img src="https://img.shields.io/badge/APK_Size-%3C_5_MB-0061A4" alt="APK Size">
   <img src="https://img.shields.io/badge/Kotlin-2.4+-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin">
   <img src="https://img.shields.io/badge/UI-Jetpack_Compose-4285F4?logo=jetpackcompose&logoColor=white" alt="Jetpack Compose">
-  <img src="https://img.shields.io/badge/Design-Material_3-757575?logo=materialdesign&logoColor=white" alt="Material 3">
-  <a href="https://crowdin.com/project/iteration-launcher"><img src="https://badges.crowdin.net/iteration-launcher/localized.svg" alt="Crowdin"></a>
   <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License">
-  <img src="https://img.shields.io/badge/Android-17_Ready-3DDC84?logo=android&logoColor=white" alt="Android">
+</p>
+
+<p align="center">
+  <a href="https://github.com/LiferLighdow/Iteration/releases/latest"><strong>Download APK</strong></a> •
+  <a href="#-screenshots">Screenshots</a> •
+  <a href="#-core-pillars">Features</a> •
+  <a href="#-why-so-small">Architecture</a> •
+  <a href="https://crowdin.com/project/iteration-launcher">Translate</a>
 </p>
 
 ---
 
-**Iteration** is a high-performance, minimalist Android launcher built from the ground up using **Jetpack Compose**. It bridges the gap between fluid, intuitive UI patterns and the robust flexibility of the Android ecosystem. Minimum <strong>Android 6 (API 23)</strong> supported. Optimized for the latest **Android 12 (API 31)** through **Android 17 (API 37)**.
+**Iteration** packs desktop customization, real-time glassmorphism, a scientific global search, built-in widgets, PWA creation, and Shizuku/Root app freezing into a **< 5 MB APK**—with **zero** legacy XML layouts.
+> Supports **Android 6 (API 23)** to **Android 17 (API 37)**. Optimized for modern devices.
 
 ---
 
 ## 📸 Screenshots
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/1.png" width="22%" />
-  <img src="fastlane/metadata/android/en-US/images/2.png" width="22%" />
-  <img src="fastlane/metadata/android/en-US/images/3.png" width="22%" />
-  <img src="fastlane/metadata/android/en-US/images/4.png" width="22%" />
+  <img src="fastlane/metadata/android/en-US/images/1.png" width="23%" alt="Home Screen" />
+  <img src="fastlane/metadata/android/en-US/images/2.png" width="23%" alt="Folder View" />
+  <img src="fastlane/metadata/android/en-US/images/3.png" width="23%" alt="Widgets Page" />
+  <img src="fastlane/metadata/android/en-US/images/4.png" width="23%" alt="App Library" />
 </p>
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/5.png" width="22%" />
-  <img src="fastlane/metadata/android/en-US/images/6.png" width="22%" />
-  <img src="fastlane/metadata/android/en-US/images/7.png" width="22%" />
-  <img src="fastlane/metadata/android/en-US/images/8.png" width="22%" />
+  <img src="fastlane/metadata/android/en-US/images/5.png" width="23%" alt="Settings" />
+  <img src="fastlane/metadata/android/en-US/images/6.png" width="23%" alt="Security & App Ops" />
+  <img src="fastlane/metadata/android/en-US/images/7.png" width="23%" alt="Wallpaper" />
+  <img src="fastlane/metadata/android/en-US/images/8.png" width="23%" alt="Icon Theme" />
 </p>
 
 ---
 
-## ✨ Key Features
+## ✨ Core Pillars
 
-### 🎨 Design & Interaction
-*   **Immersive Edge-to-Edge**: Full transparency support that treats your wallpaper as the primary canvas.
-*   **Bouncy Paging (Fluid Navigation)**: Custom spring physics engine (`DampingRatioLowBouncy`) applied to horizontal paging for an organic, responsive feel.
-*   **Edit Mode (Jiggle Mode)**: iOS-style desktop organization with iconic jiggle animations.
-    *   **Unified Quick Removal**: One-tap removal badges that intelligently distinguish between home screen removal and system uninstallation based on context.
-*   **Liquid Glass Engine (Enhanced)**: High-performance real-time glassmorphism using the **Backdrop** library.
-    *   **Applied Everywhere**: Dock, Home Folders, App Library Categories, Search Bars, and Widgets.
-    *   **Customizable Effects**: Adjustable blur radius (0-50), physical refraction height, refraction amount, and chromatic aberration.
-*   **Desktop Customization**:
-    *   **Page Visibility Control**: Fully toggleable **Minus One (Widget) Page** and **App Library** via settings. Users can choose to hide these specialized pages for a cleaner desktop.
-    *   **Flexible Layouts**: Choose between 4x5, 4x6, or "Auto (Adaptive)" based on screen aspect ratio.
-    *   **Dock Styles**: Switch between **Modern (Floating)** round dock, **Classic (Full Width)** iOS-style dock, and the nostalgic **Platform (3D Glass)** style.
-    *   **3D Platform Dock (iOS 6 Inspired)**: A high-fidelity reconstruction of the classic 3D glass platform.
-        *   **Trapezoidal Perspective**: Custom geometric shape providing a deep sense of desktop depth.
-        *   **Dynamic Icon Reflections**: Real-time rendering of app icon reflections that perfectly match the user's selected icon shape (Round, Squircle, etc.).
-        *   **Glass Highlight**: Subtle top-edge highlighting to simulate the thickness of a physical glass pane.
-    *   **Gesture-Responsive Dock**: The Dock and Search Pill feature linear follow-through animations. They dynamically slide and fade based on the precise scroll progress.
-
-### 🔍 Global Search & Intelligence (Powerhouse)
-*   **Universal Discovery**: Search for installed **Apps** and **Local Contacts** in a single unified interface.
-    *   **Direct Interaction**: Tap a contact to view details or use the quick-dial icon to call instantly.
-*   **Advanced Scientific Calculator**: A built-in, lightning-fast recursive descent parser.
-    *   **Rich Operations**: Supports `+`, `-`, `*`, `/`, `^` (Power), `%` (Modulo/Percentage).
-    *   **Scientific Functions**: `sqrt`, `abs`, `sin`, `cos`, `tan`, `cot`, `sec`, `csc`, `log`, `ln`.
-    *   **Constants & Symbols**: Full support for `pi`, `e`, and the `π` symbol.
-    *   **Implicit Multiplication**: Intuitively handles `2π`, `2(3+4)`, and `sin(30)cos(30)`.
-    *   **Degree-Based Trig**: Optimized for daily practical use (e.g., `sin(30)` = 0.5).
-*   **Offline-Ready Unit Converter**: Instant conversion for **Length**, **Weight**, and **Temperature**—works with or without internet.
-*   **Smart Equation Solver**: Detects equations (e.g., `x^2 - 4 = 0`) and provides a direct link to **WolframAlpha** for detailed steps and graphs.
-*   **Smart Clipboard Integration**: Automatically detects recent clipboard content when the search bar is empty for one-tap filling.
-*   **Real-time Language Translator**:
-    *   **Natural Command Support**: Use `[text] to [lang]` (e.g., `Hello to ja`) for precise translations.
-    *   **Smart System Default**: Type `tr [text]` to instantly translate into your device's current system language.
-    *   **Lightning Fast**: Powered by high-performance asynchronous requests with intelligent debouncing.
-*   **Customizable Search Engines**: Switch between Google, Bing, DuckDuckGo, Baidu, WolframAlpha, Perplexity, and more.
-*   **System Commands**: Trigger actions directly from the search bar. Use `wifi`, `bt`, `alarm [time]`, `timer [sec]`, `battery`, or `settings` for instant system control.
-*   **Deep Content Integration**: Beyond apps, it now searches your **Calendar Events** (displaying upcoming schedules) and **Local Files/Folders** across your device.
-*   **Clean List Management**: Intelligent "View All" mechanism for file search results to maintain a minimalist aesthetic while allowing deep browsing.
-
-### 🌤️ Weather & Widgets (Advanced Customization)
-*   **Widget Workshop (Internal KWGT)**: A powerful, built-in visual editor for creating custom widgets.
-    *   **Layer-Based Design**: Add text, icons, and shapes with full control over positioning and dynamic content.
-*   **Premium Built-in Widgets**:
-    *   **Info Hub & Info Hub 2**: Real-time system monitoring including RAM, CPU usage, Network speed, and Storage status.
-    *   **RSS Feed Reader**: Integrated news aggregator for your favorite sources.
-    *   **Productivity Tools**: Native Notes, ToDo lists, and Calendar event viewers.
-    *   **Utility**: Battery monitor, Music player control, Analog/Digital Clocks, and Photo stacks.
-*   **Privacy-Friendly Weather**:
-    *   **IP-Based Discovery**: Automatically determines your location via IP address—**No GPS permissions required**.
-    *   **Manual Search**: Integrated **Geocoding API** allows you to search and set any city worldwide.
-*   **Dual Data Sources**: Choose between **MET Norway** and **Open-Meteo**.
-*   **Intelligent Caching**: Automatically saves the last known weather data for offline viewing.
-
-### 📚 Knowledge & Support
-*   **In-App User Manual**: A dedicated documentation hub built directly into the settings.
-    *   **Discoverable Power**: Step-by-step guides for Global Search, hidden gestures, and advanced tools.
-    *   **Modular Design**: Expanding library of "manual books" to help you master every corner of the launcher.
-
-### 🌍 Globalization & Localization
-*   **Complete Resource Migration**: 100% of UI strings, Toasts, menus, and descriptions are fully externalized into `strings.xml`.
-*   **Multi-Language Support**:
-    *   **English**: Default global language (`en`).
-    *   **Traditional Chinese (繁體中文)**: Fully translated (`zh-TW`, `zh-HK`).
-    *   **Simplified Chinese (简体中文)**: Optimized for mainland users (`zh-CN`).
-    *   **German (Deutsch)**: Native support (`de`).
-    *   **Russian (Русский)**: Native support (`ru`).
-    *   **Portuguese (Brasil)**: Native support (`pt-BR`).
-    *   **Spanish (Español)**: Native support (`es`).
-    *   **French (Français)**: Native support (`fr`).
-*   **Dynamic Locale Switching**: Real-time interface updates using `AppCompatDelegate` and `LocaleListCompat` without requiring a device restart.
-*   **Crowdsourced Translations (Crowdin)**:
-    [![Crowdin](https://badges.crowdin.net/iteration-launcher/localized.svg)](https://crowdin.com/project/iteration-launcher)  
-    Help us translate Iteration Launcher into your native language! Join our open-source translation community on [Crowdin](https://crowdin.com/project/iteration-launcher).
-
-### 🎭 Industrial-Grade App & Profile Management
-*   **Full Multi-User & Work Profile Support**: Native compatibility with **Work Profiles**, **Parallel Spaces** (Xiaomi Dual Apps, Samsung Secure Folder), and multiple guest profiles.
-*   **Special App Icon Clones (Multi-Entry)**: Advanced support for apps with multiple entry points (`activity-alias`). Handles independent icons and labels for sub-apps within a single package (e.g., `vUtils`, `vCalc`, `vPulse`).
-*   **Zero-Loss App Updates**: Smart persistent ID mechanism ensures app updates don't trigger "New App" desktop placement logic or lose custom label/visibility metadata.
-*   **Auto-Sorted Folders**: Desktop folders are automatically maintained in alphabetical order (A-Z) for consistent organization.
-*   **Icon Customization (The Ultimate System)**:
-    *   **Real-time Updates**: Changes to styles, shapes, and colors are applied instantly to the home screen without manual restarts.
-    *   **Built-in Icon Picker**: Select high-quality designed icons for Phone, Messages, Browser, etc., directly within the app.
-    *   **Iteration Presets**: Instant application of **Standard**, **Black**, **White**, and **Glass** styles.
-    *   **Ultimate Custom Style**: High-precision control using a full **HSV + Alpha color picker**.
-    *   **Smart Original Hybrid**: Toggle between custom colors and original app icons/backgrounds independently.
-    *   **IPS (Icon Pack Studio) Advanced Parsing**: Custom XML & binary stream parser for full compatibility with modern dynamic icon packs.
-*   **Automated Release Tracking**: Integrated background update checker. Users can configure the frequency (0 to 36 hours) to receive Material 3 notifications when new versions are available on GitHub.
-
-### 📂 Advanced Folder & Library
-*   **Context-Aware Menus**: Full shortcut and management support inside folders even in non-edit mode.
-*   **Intelligent "Manage Apps"**: Folder management pre-checks contained apps for intuitive batch addition/removal with automatic duplicate prevention.
-*   **Optimized App Library**:
-    *   **2x2 Suggestions**: Intelligent recommendation grid (max 4 icons) for a cleaner, unified look.
-    *   **Fast Categorization**: Zero-lag filtering and background-processed group management.
-*   **Privacy & Security**: 
-    *   **Hide Apps**: Secure app hiding with a password gate.
-    *   **Android 15 Private Space (Native)**: Full adaptation for Android 15's native Private Space. Automatically detects and hides sensitive apps based on the profile's accessible state.
-*   **Built-in App Freezer (Hail Engine)**:
-    *   **Deep Hibernation**: Freeze/Unfreeze applications using **Shizuku** or **Root** (SU) directly from the context menu to eliminate background battery drain.
-
-### 🌐 PWA Ecosystem (Integrated Web Apps)
-*   **PWA Maker**: Transform any URL into a high-performance, standalone desktop application with a single tap.
-*   **PWA Manage**: A dedicated management suite to customize your web apps. Edit labels, update URLs, choose custom background colors, or apply unique icons using the built-in cropper.
-
-### 🖖 Gesture System & Permissions
-*   **Intelligent Priority**: Smart gesture handling that prioritizes widget scrolling over home screen gestures.
-*   **Search Lock**: Horizontal paging is automatically disabled when the App Library search is focused.
-*   **Centralized Permission Center**: A dedicated "Permissions" page for **Contacts**, **Notifications**, and **Accessibility**.
-*   **Local Privacy Control**: Fully configurable network access; your personal data processing remains on-device by default.
-*   **Advanced Storage Permission**: Seamless integration with Android 11's "Manage All Files" API to enable comprehensive file and folder discovery.
+| Pillar | What's Inside |
+| :--- | :--- |
+| **🎨 Liquid Glass & Physics** | Real-time glassmorphism (blur, refraction, chromatic aberration), iOS 6-inspired **3D Platform Dock** with dynamic reflections, bouncy spring paging, and Jiggle Mode. |
+| **🔍 Powerhouse Global Search** | Unified search for apps, contacts, files, and calendar events—plus an offline **Scientific Calculator**, **Unit Converter**, **Translator**, **WolframAlpha** equation solver, and system commands (`wifi`, `bt`, `alarm`). |
+| **🌤️ Widgets & PWA Suite** | Built-in **Widget Workshop** (layer-based visual editor), Info Hub (RAM/CPU/Net), RSS reader, privacy-friendly weather (no GPS required), and a 1-tap **PWA Maker**. |
+| **🛡️ Industrial-Grade Control** | Native **Android 15 Private Space**, Work Profiles & Dual Apps, **Shizuku/Root App Freezer** (Hail Engine), IPS icon pack parsing, and password-locked hidden apps. |
 
 ---
 
-## 🛠️ Technical Showcase
+## 🧩 Full Feature Breakdown
 
-### 🏗️ Modern Decoupled Architecture
-*   **Component-Based UI**: UI logic is strictly separated into atomic files (`Dock.kt`, `AppGrid.kt`, `FolderOverlay.kt`, etc.).
-*   **State-Driven Overlays**: All overlays are managed via robust `StateFlow` orchestration for smooth transitions and crash-free state handovers.
-*   **Action Proxy Pattern**: System-level interactions are encapsulated in `LauncherActions.kt`, separating user intent from execution logic.
-*   **Milestone 3.0 Stability**: Major bug fixes including folder creation logic, delete confirmation reliability, and Settings navigation state management.
+<details>
+<summary><b>🎨 Design, Liquid Glass & Customization</b></summary>
 
-### 🚀 High-Performance Rendering
-*   **Linear Animation Engine**: Real-time interpolation of UI elements based on Pager scroll fractions, replacing binary visibility states with fluid transitions.
-*   **Collision-Free Gestures**: Custom-built `awaitPointerEventScope` logic ensuring widgets and the Pager coexist perfectly.
-*   **Enhanced V13 Icon Engine**: High-fidelity caching system (LruCache + Disk) utilizing a `packageName/activity@userId` composite key. Features advanced "timestamp-stripping" to synchronize icons across the App Library and Desktop.
-*   **Intelligent Self-Healing Cache**: Automatically detects app updates and configuration changes to regenerate outdated cache files using latest rendering algorithms.
-*   **Full Configuration Backup (100% Coverage)**: JSON-based serialization covering Desktop Layout, Liquid Glass parameters, Gesture mappings, Icon scaling, Dock corner radius, and even maintenance settings.
-*   **Automated Process Management**: One-tap "Clear Icon Cache" that automatically restarts the launcher and returns to the home screen for a seamless maintenance experience.
+- **Immersive Edge-to-Edge**: Treats your wallpaper as the primary canvas with full transparency support.
+- **Bouncy Paging & Jiggle Mode**: Custom spring physics (`DampingRatioLowBouncy`) and iOS-style edit mode with context-aware removal/uninstall badges.
+- **Liquid Glass Engine**: Powered by the **Backdrop** library across Dock, Folders, App Library, Search Bars, and Widgets. Adjustable blur radius (0–50), refraction height/amount, and chromatic aberration.
+- **3 Dock Styles**: Modern (Floating), Classic (Full Width), and **3D Platform Dock** with trapezoidal perspective, dynamic icon reflections matching your icon shape, and glass edge highlights.
+- **Flexible Layouts**: 4x5, 4x6, or Auto (Adaptive). Toggleable Minus One (Widget) page and App Library.
+- **Icon Customization**: Built-in presets (Standard, Black, White, Glass), full HSV + Alpha color picker, hybrid original/custom toggles, and **Icon Pack Studio (IPS)** dynamic parsing.
+
+</details>
+
+<details>
+<summary><b>🔍 Global Search & Intelligence</b></summary>
+
+- **Universal Discovery**: Search Apps, Contacts (with quick-dial), Calendar Events, and Local Files/Folders with a clean "View All" view.
+- **Scientific Calculator**: Fast recursive descent parser supporting `+ - * / ^ %`, `sqrt`, `abs`, trig (degree-based), `log`, `ln`, `pi`, `e`, and implicit multiplication (`2π`, `2(3+4)`).
+- **Offline Unit Converter**: Instant conversion for Length, Weight, and Temperature.
+- **Real-time Translator**: Use `[text] to [lang]` (e.g., `Hello to ja`) or `tr [text]` to translate into your system language.
+- **Smart Helpers**: Equation detection with direct **WolframAlpha** links, empty-bar clipboard suggestion, customizable search engines (Google, DuckDuckGo, Perplexity, etc.), and quick system commands (`wifi`, `bt`, `alarm [time]`, `timer [sec]`, `battery`, `settings`).
+
+</details>
+
+<details>
+<summary><b>🌤️ Weather, Widgets & PWA Ecosystem</b></summary>
+
+- **Widget Workshop**: Built-in layer-based visual editor (internal KWGT alternative) for text, icons, shapes, and dynamic data.
+- **Built-in Widgets**: Info Hub & Info Hub 2 (RAM, CPU, Network, Storage), RSS Feed Reader, Notes, ToDo, Calendar, Battery, Music Control, Clocks, and Photo Stacks.
+- **Privacy-First Weather**: IP-based discovery (**no GPS permission required**) or manual city search via Geocoding API. Supports **MET Norway** & **Open-Meteo** with offline caching.
+- **PWA Maker & Manager**: Turn any URL into a standalone desktop app with custom labels, colors, and cropped icons.
+
+</details>
+
+<details>
+<summary><b>🎭 Profiles, Privacy & App Freezer</b></summary>
+
+- **Multi-User & Work Profile**: Native compatibility with Work Profiles, Parallel Spaces (Xiaomi Dual Apps, Samsung Secure Folder), and `activity-alias` multi-entry clones.
+- **Zero-Loss Updates**: Persistent ID mechanism prevents app updates from resetting desktop placement or custom labels.
+- **Privacy & Security**: Password-protected Hide Apps, native **Android 15 Private Space** detection, and a centralized Permission Center.
+- **App Freezer (Hail Engine)**: Freeze/Unfreeze apps via **Shizuku** or **Root (SU)** directly from the context menu.
+- **Extras**: Built-in User Manual, automated GitHub release checker (0–36h interval), and 100% JSON configuration backup & restore.
+
+</details>
+
+---
+
+## 🚀 Why So Small? (`< 5 MB` Architecture)
+
+Iteration is engineered for maximum **feature density per megabyte**:
+
+- **100% Jetpack Compose**: Zero traditional XML layouts (`res/layout`). Legacy `com.google.android.material:material` has been completely removed in favor of lightweight **MaterialKolor** utilities.
+- **Decoupled & Reactive**: Atomic UI components, `StateFlow`-driven overlays, and an Action Proxy Pattern (`LauncherActions.kt`).
+- **Enhanced V13 Icon Engine**: LruCache + Disk caching with `packageName/activity@userId` composite keys and self-healing cache regeneration.
+- **Aggressive Optimization**: R8 shrinking, linear animation interpolation based on Pager scroll fractions, and split ABI builds in CI/CD.
+
+---
+
+## 🌍 Localization
+
+100% of UI strings are externalized into `strings.xml` with real-time, restart-free language switching across **8 languages**:
+English (`en`), 繁體中文 (`zh-TW`, `zh-HK`), 简体中文 (`zh-CN`), Deutsch (`de`), Русский (`ru`), Português (`pt-BR`), Español (`es`), and Français (`fr`).
+
+Want to help translate Iteration into your language? Join us on **[Crowdin](https://crowdin.com/project/iteration-launcher)**!
 
 ---
 
 ## 📜 License
-Licensed under the **MIT License**. Keep it light, keep it fast. Stay in control.
 
----
+Licensed under the **MIT License**. Keep it light, keep it fast. Stay in control.
 
 **Developed with ❤️ by Lifer_Lighdow**

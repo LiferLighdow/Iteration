@@ -64,6 +64,7 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import com.liferlighdow.iteration.ui.components.VideoWallpaperPlayer
 import com.liferlighdow.iteration.ui.components.GifWallpaperPlayer
 import com.liferlighdow.iteration.utils.GestureAction
+import com.liferlighdow.iteration.data.AppCollectionMode
 import com.liferlighdow.iteration.viewmodel.*
 import com.liferlighdow.iteration.service.NotificationService
 import com.liferlighdow.iteration.R
@@ -136,6 +137,11 @@ fun LauncherScreen(
     val showNavigationBar by viewModel.showNavigationBar.collectAsState()
     val showMinusOnePage by viewModel.showMinusOnePage.collectAsState()
     val showAppLibrary by viewModel.showAppLibrary.collectAsState()
+    val appCollectionMode by viewModel.appCollectionMode.collectAsState()
+    val drawerBackgroundAlpha by viewModel.drawerBackgroundAlpha.collectAsState()
+    val drawerVerticalSpacing by viewModel.drawerVerticalSpacing.collectAsState()
+    val drawerSearchBarPosition by viewModel.drawerSearchBarPosition.collectAsState()
+    val drawerStyle by viewModel.drawerStyle.collectAsState()
     val isApplyingWallpaper by viewModel.isApplyingWallpaper.collectAsState()
     val isDesktopLocked by viewModel.isDesktopLocked.collectAsState()
     val iconScaleFactor by viewModel.iconScale.collectAsState()
@@ -149,6 +155,7 @@ fun LauncherScreen(
 
     var showDesktopMenu by remember { mutableStateOf(false) }
     var showGlobalSearch by remember { mutableStateOf(false) }
+    var showAppDrawer by remember { mutableStateOf(false) }
     var searchDragOffset by remember { mutableStateOf(0f) }
 
     val mContext = LocalContext.current
@@ -331,19 +338,20 @@ fun LauncherScreen(
 
     // iOS 感的主畫面聯動動畫
     val launcherScale by animateFloatAsState(
-        targetValue = if (showGlobalSearch) 0.92f else 1f,
+        targetValue = if (showGlobalSearch || showAppDrawer) 0.92f else 1f,
         animationSpec = spring(stiffness = Spring.StiffnessLow),
         label = "launcherScale"
     )
 
     // 新增：高強度模糊動畫
     val launcherBlur by animateDpAsState(
-        targetValue = if (showGlobalSearch || folderToOpenId != null) 20.dp else 0.dp,
+        targetValue = if (showGlobalSearch || showAppDrawer || folderToOpenId != null) 20.dp else 0.dp,
         animationSpec = spring(stiffness = Spring.StiffnessLow),
         label = "launcherBlur"
     )
     
     if (showGlobalSearch) BackHandler { showGlobalSearch = false }
+    if (showAppDrawer) BackHandler { showAppDrawer = false }
     if (isEditMode) BackHandler { viewModel.setEditMode(false) }
     if (folderToOpenId != null) BackHandler { folderToOpenId = null }
 
@@ -841,7 +849,12 @@ fun LauncherScreen(
                                 onBackgroundSwipeUp = {
                                     if (pageIndex != pagerState.currentPage) return@AppGrid
                                     if (isEditMode) return@AppGrid
-                                    performGestureAction(swipeUpAction, swipeUpApp)
+                                    if (appCollectionMode == AppCollectionMode.APP_DRAWER) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        showAppDrawer = true
+                                    } else {
+                                        performGestureAction(swipeUpAction, swipeUpApp)
+                                    }
                                 },
                                 onBackgroundSwipeDown = { x ->
                                     if (pageIndex != pagerState.currentPage) return@AppGrid
@@ -1239,6 +1252,40 @@ fun LauncherScreen(
             refractionHeight = refractionHeight,
             refractionAmount = refractionAmount,
             chromaticAberration = chromaticAberration
+        )
+
+        AppDrawerOverlay(
+            isVisible = showAppDrawer,
+            onDismiss = { showAppDrawer = false },
+            allApps = allAppsFlat,
+            onAppClick = { app, pos ->
+                if (app.isFrozen) {
+                    appToUnfreeze = app
+                } else {
+                    val density = mContext.resources.displayMetrics.density
+                    val sizePx = (iconSize.value * density).toInt()
+                    val rect = android.graphics.Rect(
+                        pos.x.toInt(),
+                        pos.y.toInt(),
+                        (pos.x + sizePx).toInt(),
+                        (pos.y + sizePx).toInt()
+                    )
+                    viewModel.launchApp(app, rect)
+                }
+            },
+            iconCornerRadius = iconCornerRadius,
+            isLiquidGlassEnabled = isLiquidGlassEnabled,
+            backdrop = backdrop,
+            blurRadius = blurRadius,
+            refractionHeight = refractionHeight,
+            refractionAmount = refractionAmount,
+            chromaticAberration = chromaticAberration,
+            drawerBackgroundAlpha = drawerBackgroundAlpha,
+            drawerVerticalSpacing = drawerVerticalSpacing,
+            drawerSearchBarPosition = drawerSearchBarPosition,
+            drawerStyle = drawerStyle,
+            userRows = userRows,
+            viewModel = viewModel
         )
     }
 
