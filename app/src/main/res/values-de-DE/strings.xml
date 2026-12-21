@@ -751,4 +751,22 @@
     <string name="background_brightness">Background Brightness: %1$d%%</string>
     <string name="wallpaper_media_picker">Photo / MP4 Video / GIF</string>
     <string name="wallpaper_media_picker_desc">Choose photo, animated GIF, or MP4 video wallpaper from gallery</string>
+    <string name="app_collection_mode_title">App Collection Mode</string>
+    <string name="app_collection_mode_desc">Choose how extra apps are organized on your device</string>
+    <string name="app_collection_mode_current">Current: %1$s</string>
+    <string name="app_collection_mode_none">None (Standard Mode)</string>
+    <string name="app_collection_mode_library">App Library</string>
+    <string name="app_collection_mode_drawer">App Drawer</string>
+    <string name="gesture_swipe_up_disabled_drawer">* In App Drawer mode, swipe up gesture is fixed to open drawer</string>
+    <string name="app_drawer_title">App Drawer</string>
+    <string name="drawer_background_alpha_label">Background Opacity: %1$d%%</string>
+    <string name="drawer_vertical_spacing_label">Vertical Spacing: %1$d dp</string>
+    <string name="drawer_search_bar_position_title">Search Bar Position</string>
+    <string name="drawer_search_bar_position_current">Current: %1$s</string>
+    <string name="drawer_search_bar_position_top">Top</string>
+    <string name="drawer_search_bar_position_bottom">Bottom</string>
+    <string name="drawer_style_title">Drawer Style</string>
+    <string name="drawer_style_current">Current: %1$s</string>
+    <string name="drawer_style_vertical">Classic Vertical Scroll</string>
+    <string name="drawer_style_paged">Horizontal Paged (OneUI Style)</string>
 </resources>
