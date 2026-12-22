@@ -53,6 +53,7 @@ import com.liferlighdow.iteration.data.AppModel
 import com.liferlighdow.iteration.data.DrawerSearchBarPosition
 import com.liferlighdow.iteration.data.DrawerStyle
 import com.liferlighdow.iteration.data.LiquidGlassComponent
+import com.liferlighdow.iteration.utils.CjkStrokeHelper
 import com.liferlighdow.iteration.viewmodel.MainViewModel
 import com.liferlighdow.iteration.viewmodel.getIcon
 import kotlinx.coroutines.delay
@@ -74,10 +75,11 @@ fun AppDrawerOverlay(
     refractionAmount: Float = 48f,
     chromaticAberration: Boolean = false,
     drawerBackgroundAlpha: Float = 0.78f,
-    drawerVerticalSpacing: Float = 16f,
+    drawerVerticalSpacing: Float = 10f,
     drawerSearchBarPosition: DrawerSearchBarPosition = DrawerSearchBarPosition.TOP,
     drawerStyle: DrawerStyle = DrawerStyle.VERTICAL_SCROLL,
     userRows: Int = 6,
+    iconSize: androidx.compose.ui.unit.Dp = 62.dp,
     viewModel: MainViewModel = viewModel()
 ) {
     BackHandler(enabled = isVisible) {
@@ -99,6 +101,47 @@ fun AppDrawerOverlay(
 
     val normalApps = remember(allApps) {
         allApps.filter { !it.isHidden && !it.isFrozen && !it.isPrivate }
+            .sortedWith { app1, app2 ->
+                val label1 = app1.label.trim()
+                val label2 = app2.label.trim()
+                if (label1.isEmpty() && label2.isEmpty()) return@sortedWith 0
+                if (label1.isEmpty()) return@sortedWith -1
+                if (label2.isEmpty()) return@sortedWith 1
+
+                val char1 = label1.first()
+                val char2 = label2.first()
+
+                val isLatin1 = char1 in 'A'..'Z' || char1 in 'a'..'z'
+                val isLatin2 = char2 in 'A'..'Z' || char2 in 'a'..'z'
+
+                val isCjk1 = CjkStrokeHelper.isCjk(char1)
+                val isCjk2 = CjkStrokeHelper.isCjk(char2)
+
+                val group1 = when {
+                    isLatin1 -> 1
+                    isCjk1 -> 2
+                    else -> 3
+                }
+                val group2 = when {
+                    isLatin2 -> 1
+                    isCjk2 -> 2
+                    else -> 3
+                }
+
+                if (group1 != group2) {
+                    group1.compareTo(group2)
+                } else if (group1 == 2) {
+                    val stroke1 = CjkStrokeHelper.getStrokeCount(char1)
+                    val stroke2 = CjkStrokeHelper.getStrokeCount(char2)
+                    if (stroke1 != stroke2) {
+                        stroke1.compareTo(stroke2)
+                    } else {
+                        label1.compareTo(label2, ignoreCase = true)
+                    }
+                } else {
+                    label1.compareTo(label2, ignoreCase = true)
+                }
+            }
     }
 
     val filteredApps = remember(normalApps, searchQuery) {
@@ -206,6 +249,10 @@ fun AppDrawerOverlay(
 
                 // --- 2. 搜尋列元件預備 ---
                 val searchBarContent = @Composable {
+                    val searchTextColor = if (isDarkTheme) Color.White else MaterialTheme.colorScheme.onSurface
+                    val searchPlaceholderColor = (if (isDarkTheme) Color.White else MaterialTheme.colorScheme.onSurfaceVariant).copy(alpha = 0.6f)
+                    val searchIconColor = if (isDarkTheme) Color.White.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
+
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -213,8 +260,8 @@ fun AppDrawerOverlay(
                     ) {
                         val searchBarModifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp)
-                            .clip(RoundedCornerShape(25.dp))
+                            .height(52.dp)
+                            .clip(RoundedCornerShape(26.dp))
                             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
 
                         Row(
@@ -222,7 +269,7 @@ fun AppDrawerOverlay(
                                 enabled = isLiquidGlassEnabled,
                                 backdrop = backdrop,
                                 component = LiquidGlassComponent.SEARCH,
-                                cornerRadius = 25.dp,
+                                cornerRadius = 26.dp,
                                 blurRadius = blurRadius,
                                 refractionHeight = refractionHeight,
                                 refractionAmount = refractionAmount,
@@ -234,7 +281,7 @@ fun AppDrawerOverlay(
                             Icon(
                                 imageVector = Icons.Default.Search,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                tint = searchIconColor
                             )
                             Spacer(modifier = Modifier.width(8.dp))
 
@@ -244,11 +291,12 @@ fun AppDrawerOverlay(
                                 placeholder = {
                                     Text(
                                         text = stringResource(R.string.search_apps_hint),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                                        color = searchPlaceholderColor
                                     )
                                 },
                                 singleLine = true,
+                                textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, color = searchTextColor),
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                                 keyboardActions = KeyboardActions(onSearch = {
                                     keyboardController?.hide()
@@ -261,8 +309,8 @@ fun AppDrawerOverlay(
                                     focusedIndicatorColor = Color.Transparent,
                                     unfocusedIndicatorColor = Color.Transparent,
                                     disabledIndicatorColor = Color.Transparent,
-                                    focusedTextColor = Color.White,
-                                    unfocusedTextColor = Color.White
+                                    focusedTextColor = searchTextColor,
+                                    unfocusedTextColor = searchTextColor
                                 ),
                                 modifier = Modifier.weight(1f)
                             )
@@ -272,7 +320,7 @@ fun AppDrawerOverlay(
                                     Icon(
                                         imageVector = Icons.Default.Close,
                                         contentDescription = stringResource(R.string.clear),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        tint = searchIconColor
                                     )
                                 }
                             } else {
@@ -333,6 +381,7 @@ fun AppDrawerOverlay(
                                     DrawerAppItem(
                                         app = app,
                                         iconSignal = iconSignal,
+                                        iconSize = iconSize,
                                         iconCornerRadius = iconCornerRadius,
                                         viewModel = viewModel,
                                         onAppClick = { pos ->
@@ -346,13 +395,14 @@ fun AppDrawerOverlay(
                                 }
                             }
 
-                            // --- 右側可拖曳滑動捲軸 (Vertical Scrollbar Thumb) ---
+                            // --- 右側可拖曳滑動捲軸 (Launcher3 / Pixel FastScroller 風格) ---
                             val totalItems = filteredApps.size
                             val totalRows = (totalItems + 3) / 4
 
                             if (totalRows > 1) {
                                 var isInteractingWithScrollbar by remember { mutableStateOf(false) }
                                 var scrollbarTrackHeightPx by remember { mutableFloatStateOf(1f) }
+                                var dragTouchYPx by remember { mutableFloatStateOf(0f) }
                                 var activeTimer by remember { mutableLongStateOf(0L) }
 
                                 LaunchedEffect(lazyGridState.isScrollInProgress, isInteractingWithScrollbar) {
@@ -375,7 +425,7 @@ fun AppDrawerOverlay(
                                 val layoutInfo = lazyGridState.layoutInfo
                                 val visibleItems = layoutInfo.visibleItemsInfo
 
-                                val scrollProgress = if (visibleItems.isEmpty() || totalItems <= visibleItems.size) {
+                                val listScrollProgress = if (visibleItems.isEmpty() || totalItems <= visibleItems.size) {
                                     0f
                                 } else {
                                     val lastItem = visibleItems.last()
@@ -398,12 +448,18 @@ fun AppDrawerOverlay(
                                     }
                                 }
 
+                                val density = LocalDensity.current
+                                val thumbHeightDp = 48.dp
+                                val thumbHeightPx = with(density) { thumbHeightDp.toPx() }
+                                val maxOffsetPx = (scrollbarTrackHeightPx - thumbHeightPx).coerceAtLeast(1f)
+
                                 var scrollJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-                                val updateScrollToTouch = remember(totalItems, totalRows) {
+                                val updateScrollFromTouch = remember(totalItems, totalRows, maxOffsetPx) {
                                     { touchY: Float ->
-                                        val trackHeight = scrollbarTrackHeightPx.coerceAtLeast(1f)
-                                        val fraction = (touchY / trackHeight).coerceIn(0f, 1f)
-                                        val targetRow = (fraction * (totalRows - 1)).toInt().coerceIn(0, (totalRows - 1).coerceAtLeast(0))
+                                        dragTouchYPx = touchY
+                                        val clampedThumbY = (touchY - thumbHeightPx / 2f).coerceIn(0f, maxOffsetPx)
+                                        val fraction = clampedThumbY / maxOffsetPx
+                                        val targetRow = (fraction * (totalRows - 1)).toInt().coerceIn(0, totalRows - 1)
                                         val targetIndex = (targetRow * 4).coerceIn(0, (totalItems - 1).coerceAtLeast(0))
 
                                         if (lazyGridState.firstVisibleItemIndex / 4 != targetRow) {
@@ -415,7 +471,36 @@ fun AppDrawerOverlay(
                                     }
                                 }
 
-                                // 右側加大觸控熱區容器 (36.dp 寬，視覺膠囊 5.dp 寬)
+                                val thumbWidth by animateDpAsState(
+                                    targetValue = if (isInteractingWithScrollbar) 8.dp else 5.dp,
+                                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+                                    label = "thumbWidth"
+                                )
+
+                                val currentApp = remember(isInteractingWithScrollbar, dragTouchYPx, maxOffsetPx, lazyGridState.firstVisibleItemIndex, filteredApps) {
+                                    if (filteredApps.isEmpty()) null
+                                    else if (isInteractingWithScrollbar) {
+                                        val clampedThumbY = (dragTouchYPx - thumbHeightPx / 2f).coerceIn(0f, maxOffsetPx)
+                                        val fraction = if (maxOffsetPx > 0) clampedThumbY / maxOffsetPx else 0f
+                                        val dragIndex = (fraction * (filteredApps.size - 1)).toInt().coerceIn(0, filteredApps.size - 1)
+                                        filteredApps.getOrNull(dragIndex)
+                                    } else {
+                                        filteredApps.getOrNull(lazyGridState.firstVisibleItemIndex)
+                                    }
+                                }
+                                val indicatorText = remember(currentApp) {
+                                    currentApp?.let { CjkStrokeHelper.getFastScrollIndicatorText(it.label) } ?: ""
+                                }
+
+                                // Launcher3 風格：拖曳時 Thumb 位置 100% 直連手指 Y，非拖曳時跟隨清單進度
+                                val currentThumbY = if (isInteractingWithScrollbar) {
+                                    (dragTouchYPx - thumbHeightPx / 2f).coerceIn(0f, maxOffsetPx)
+                                } else {
+                                    listScrollProgress * maxOffsetPx
+                                }
+                                val thumbOffsetYDp = with(density) { currentThumbY.toDp() }
+
+                                // 右側加大觸控熱區容器 (36.dp 寬，視覺膠囊 5~8.dp 寬)
                                 Box(
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
@@ -429,32 +514,60 @@ fun AppDrawerOverlay(
                                             detectDragGestures(
                                                 onDragStart = { offset ->
                                                     isInteractingWithScrollbar = true
-                                                    updateScrollToTouch(offset.y)
+                                                    updateScrollFromTouch(offset.y)
                                                 },
                                                 onDragEnd = { isInteractingWithScrollbar = false },
                                                 onDragCancel = { isInteractingWithScrollbar = false },
                                                 onDrag = { change, _ ->
                                                     change.consume()
                                                     isInteractingWithScrollbar = true
-                                                    updateScrollToTouch(change.position.y)
+                                                    updateScrollFromTouch(change.position.y)
                                                 }
                                             )
                                         },
                                     contentAlignment = Alignment.TopCenter
                                 ) {
-                                    val thumbHeightDp = 48.dp
-                                    val density = LocalDensity.current
-                                    val thumbHeightPx = with(density) { thumbHeightDp.toPx() }
-                                    val maxOffsetPx = (scrollbarTrackHeightPx - thumbHeightPx).coerceAtLeast(0f)
-                                    val thumbOffsetYDp = with(density) { (scrollProgress * maxOffsetPx).toDp() }
+                                    // 1. Launcher3 FastScroll 英文字母 / 中文筆畫數預覽氣泡
+                                    androidx.compose.animation.AnimatedVisibility(
+                                        visible = isInteractingWithScrollbar && indicatorText.isNotEmpty(),
+                                        enter = fadeIn(tween(150)) + scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)),
+                                        exit = fadeOut(tween(150)) + scaleOut(tween(150)),
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .offset(x = (-46).dp, y = thumbOffsetYDp - 2.dp)
+                                    ) {
+                                        Surface(
+                                            shape = RoundedCornerShape(16.dp),
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            shadowElevation = 8.dp,
+                                            modifier = Modifier.padding(end = 4.dp)
+                                        ) {
+                                            Box(
+                                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    text = indicatorText,
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                                    textAlign = TextAlign.Center
+                                                )
+                                            }
+                                        }
+                                    }
 
-                                    // 視覺細長圓角膠囊（跟隨主題顏色與淡出動畫）
+                                    // 2. 視覺細長圓角膠囊（按壓變寬放大與主題色動畫）
                                     Box(
                                         modifier = Modifier
                                             .offset(y = thumbOffsetYDp)
-                                            .size(5.dp, thumbHeightDp)
+                                            .size(thumbWidth, thumbHeightDp)
                                             .clip(CircleShape)
-                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.85f * scrollbarAlpha))
+                                            .background(
+                                                MaterialTheme.colorScheme.primary.copy(
+                                                    alpha = if (isInteractingWithScrollbar) 1f else 0.85f * scrollbarAlpha
+                                                )
+                                            )
                                     )
                                 }
                             }
@@ -491,6 +604,7 @@ fun AppDrawerOverlay(
                                         DrawerAppItem(
                                             app = app,
                                             iconSignal = iconSignal,
+                                            iconSize = iconSize,
                                             iconCornerRadius = iconCornerRadius,
                                             viewModel = viewModel,
                                             onAppClick = { pos ->
@@ -545,6 +659,7 @@ fun AppDrawerOverlay(
 private fun DrawerAppItem(
     app: AppModel,
     iconSignal: Long,
+    iconSize: androidx.compose.ui.unit.Dp = 62.dp,
     iconCornerRadius: Float,
     viewModel: MainViewModel,
     onAppClick: (Offset) -> Unit,
@@ -553,6 +668,8 @@ private fun DrawerAppItem(
     val appIcon = remember(app.uniqueId, iconSignal) {
         viewModel.getIcon(app.uniqueId)
     }
+
+    val currentShape = com.liferlighdow.iteration.ui.components.getAppIconShape(iconCornerRadius, iconSize)
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -563,12 +680,12 @@ private fun DrawerAppItem(
                 onClick = { onAppClick(Offset.Zero) },
                 onLongClick = onAppLongClick
             )
-            .padding(vertical = 6.dp)
+            .padding(vertical = 4.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(54.dp)
-                .clip(RoundedCornerShape(54.dp * iconCornerRadius)),
+                .size(iconSize)
+                .clip(currentShape),
             contentAlignment = Alignment.Center
         ) {
             if (appIcon != null) {
@@ -601,7 +718,7 @@ private fun DrawerAppItem(
 
         Text(
             text = app.label,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
             color = textColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

@@ -130,7 +130,8 @@ fun SettingsNavigation() {
             onBack = { (context as? android.app.Activity)?.finish() },
             onNavigateToHideApps = { currentPage = SettingsPage.HIDE_APPS },
             onNavigateToRenameApps = { currentPage = SettingsPage.RENAME_APPS },
-            onNavigateToAppLibrary = { currentPage = SettingsPage.APP_LIBRARY },
+            onNavigateToAppLibrary = { currentPage = SettingsPage.APP_COLLECTION },
+            onNavigateToAppCollection = { currentPage = SettingsPage.APP_COLLECTION },
             onNavigateToIconTheme = { currentPage = SettingsPage.ICON_THEME },
             onNavigateToWallpaper = { currentPage = SettingsPage.WALLPAPER },
             onNavigateToDock = { currentPage = SettingsPage.DOCK },
@@ -151,7 +152,10 @@ fun SettingsNavigation() {
         SettingsPage.GREENIFY -> GreenifyScreen(onBack = { currentPage = SettingsPage.MAIN })
         SettingsPage.RENAME_APPS -> RenameAppsScreen(onBack = { currentPage = SettingsPage.MAIN })
         SettingsPage.CHANGE_ICON -> ChangeIconScreen(onBack = { currentPage = SettingsPage.ICON_THEME })
-        SettingsPage.APP_LIBRARY -> AppLibrarySettingsScreen(onBack = { currentPage = SettingsPage.MAIN })
+        SettingsPage.APP_COLLECTION -> SettingsAppCollectionScreen(
+            onBack = { currentPage = SettingsPage.MAIN }
+        )
+        SettingsPage.APP_LIBRARY -> AppLibrarySettingsScreen(onBack = { currentPage = SettingsPage.APP_COLLECTION })
         SettingsPage.ICON_THEME -> IconThemeScreen(
             onBack = { currentPage = SettingsPage.MAIN },
             onNavigateToChangeIcon = { currentPage = SettingsPage.CHANGE_ICON }

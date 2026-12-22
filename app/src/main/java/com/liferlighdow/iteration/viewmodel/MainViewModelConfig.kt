@@ -196,6 +196,7 @@ fun MainViewModel.exportConfig(): String {
             showMinusOne = _showMinusOnePage.value,
             showAppLibrary = _showAppLibrary.value,
             appCollectionMode = _appCollectionMode.value,
+            smartLibrarySorting = _smartLibrarySorting.value,
             drawerBackgroundAlpha = _drawerBackgroundAlpha.value,
             drawerVerticalSpacing = _drawerVerticalSpacing.value,
             drawerSearchBarPosition = _drawerSearchBarPosition.value,
@@ -347,6 +348,7 @@ fun MainViewModel.applyConfig(config: LauncherConfig) {
     _isNetworkAccessEnabled.value = settings.networkAccessEnabled
     _showMinusOnePage.value = settings.showMinusOne
     _appCollectionMode.value = settings.appCollectionMode
+    _smartLibrarySorting.value = settings.smartLibrarySorting
     _showAppLibrary.value = (settings.appCollectionMode == AppCollectionMode.APP_LIBRARY)
     _drawerBackgroundAlpha.value = settings.drawerBackgroundAlpha
     _drawerVerticalSpacing.value = settings.drawerVerticalSpacing
@@ -379,6 +381,7 @@ fun MainViewModel.applyConfig(config: LauncherConfig) {
         putBoolean("show_minus_one", settings.showMinusOne)
         putBoolean("show_app_library", settings.showAppLibrary)
         putString("app_collection_mode", settings.appCollectionMode.name)
+        putBoolean("smart_library_sorting", settings.smartLibrarySorting)
         putFloat("drawer_background_alpha", settings.drawerBackgroundAlpha)
         putFloat("drawer_vertical_spacing", settings.drawerVerticalSpacing)
         putString("drawer_search_bar_position", settings.drawerSearchBarPosition.name)

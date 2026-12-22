@@ -510,7 +510,27 @@ fun MainViewModel.clearAppIconCache(packageName: String) {
 
 fun MainViewModel.loadUserCategories() {
     val saved = prefs.getString("user_categories_ordered", null)
-    _userCategories.value = saved?.split(",")?.filter { it.isNotBlank() } ?: emptyList()
+    val defaultCategories = listOf(
+        com.liferlighdow.iteration.utils.IosCategoryMapper.CAT_SOCIAL,
+        com.liferlighdow.iteration.utils.IosCategoryMapper.CAT_ENTERTAINMENT,
+        com.liferlighdow.iteration.utils.IosCategoryMapper.CAT_PRODUCTIVITY,
+        com.liferlighdow.iteration.utils.IosCategoryMapper.CAT_UTILITIES,
+        com.liferlighdow.iteration.utils.IosCategoryMapper.CAT_GAMES,
+        com.liferlighdow.iteration.utils.IosCategoryMapper.CAT_CREATIVITY,
+        com.liferlighdow.iteration.utils.IosCategoryMapper.CAT_INFO_READING,
+        com.liferlighdow.iteration.utils.IosCategoryMapper.CAT_HEALTH,
+        com.liferlighdow.iteration.utils.IosCategoryMapper.CAT_SHOPPING,
+        com.liferlighdow.iteration.utils.IosCategoryMapper.CAT_TRAVEL,
+        com.liferlighdow.iteration.utils.IosCategoryMapper.CAT_EDUCATION,
+        com.liferlighdow.iteration.utils.IosCategoryMapper.CAT_OTHER
+    )
+    val list = saved?.split(",")?.filter { it.isNotBlank() }?.toMutableList() 
+        ?: defaultCategories.toMutableList()
+    
+    defaultCategories.forEach { cat ->
+        if (!list.contains(cat)) list.add(cat)
+    }
+    _userCategories.value = list
 }
 
 fun MainViewModel.saveUserCategories(list: List<String>) {
@@ -1351,7 +1371,19 @@ fun MainViewModel.clearDesktopPages() {
     _pages.value = listOf(emptyList())
 }
 
+fun MainViewModel.recordAppLaunch(packageName: String) {
+    if (packageName.isBlank()) return
+    val current = _appLaunchCounts.value.toMutableMap()
+    current[packageName] = (current[packageName] ?: 0) + 1
+    _appLaunchCounts.value = current
+    
+    val json = JSONObject()
+    current.forEach { (k, v) -> json.put(k, v) }
+    prefs.edit().putString("app_launch_counts_json", json.toString()).apply()
+}
+
 fun MainViewModel.launchApp(app: AppModel, sourceRect: android.graphics.Rect? = null) {
+    recordAppLaunch(app.packageName)
     val context = getApplication<Application>()
     val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
     val userManager = context.getSystemService(Context.USER_SERVICE) as UserManager

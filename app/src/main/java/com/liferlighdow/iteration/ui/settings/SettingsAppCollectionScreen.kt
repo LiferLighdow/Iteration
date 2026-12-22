@@ -1,0 +1,585 @@
+package com.liferlighdow.iteration.ui.settings
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.liferlighdow.iteration.R
+import com.liferlighdow.iteration.data.AppCollectionMode
+import com.liferlighdow.iteration.data.AppModel
+import com.liferlighdow.iteration.data.DrawerSearchBarPosition
+import com.liferlighdow.iteration.data.DrawerStyle
+import com.liferlighdow.iteration.utils.IosCategoryMapper
+import com.liferlighdow.iteration.viewmodel.MainViewModel
+import com.liferlighdow.iteration.viewmodel.addUserCategory
+import com.liferlighdow.iteration.viewmodel.deleteUserCategory
+import com.liferlighdow.iteration.viewmodel.setAppCategory
+import com.liferlighdow.iteration.viewmodel.getIcon
+import com.liferlighdow.iteration.viewmodel.moveUserCategory
+import com.liferlighdow.iteration.viewmodel.renameCategory
+import com.liferlighdow.iteration.viewmodel.setAppCollectionMode
+import com.liferlighdow.iteration.viewmodel.setDrawerBackgroundAlpha
+import com.liferlighdow.iteration.viewmodel.setDrawerSearchBarPosition
+import com.liferlighdow.iteration.viewmodel.setDrawerStyle
+import com.liferlighdow.iteration.viewmodel.setDrawerVerticalSpacing
+import com.liferlighdow.iteration.viewmodel.setLibraryCornerRadius
+import com.liferlighdow.iteration.viewmodel.setSmartLibrarySorting
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsAppCollectionScreen(
+    onBack: () -> Unit
+) {
+    val viewModel: MainViewModel = viewModel()
+    val appCollectionMode by viewModel.appCollectionMode.collectAsState()
+    val drawerBackgroundAlpha by viewModel.drawerBackgroundAlpha.collectAsState()
+    val drawerVerticalSpacing by viewModel.drawerVerticalSpacing.collectAsState()
+    val drawerSearchBarPosition by viewModel.drawerSearchBarPosition.collectAsState()
+    val drawerStyle by viewModel.drawerStyle.collectAsState()
+    val libraryCornerRadius by viewModel.libraryCornerRadius.collectAsState()
+
+    val allApps by viewModel.allApps.collectAsState()
+    val userCategories by viewModel.userCategories.collectAsState()
+
+    var expandedAppCollectionMode by remember { mutableStateOf(false) }
+    var expandedDrawerPosition by remember { mutableStateOf(false) }
+    var expandedDrawerStyle by remember { mutableStateOf(false) }
+
+    var showAddCategoryDialog by remember { mutableStateOf(false) }
+    var newCategoryName by remember { mutableStateOf("") }
+    var categoryToManage by remember { mutableStateOf<String?>(null) }
+    var appToMoveCategory by remember { mutableStateOf<AppModel?>(null) }
+    var renameInput by remember { mutableStateOf("") }
+
+    val appCollectionModeOptions = remember {
+        listOf(
+            AppCollectionMode.NONE,
+            AppCollectionMode.APP_LIBRARY,
+            AppCollectionMode.APP_DRAWER
+        )
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.settings_app_collection_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
+                },
+                actions = {
+                    if (appCollectionMode == AppCollectionMode.APP_LIBRARY) {
+                        IconButton(onClick = { showAddCategoryDialog = true }) {
+                            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.desc_add))
+                        }
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+                .padding(horizontal = 16.dp)
+        ) {
+            item { Spacer(modifier = Modifier.height(16.dp)) }
+
+            // --- 頂部模式選擇 ---
+            item {
+                SettingsSection(title = stringResource(R.string.app_collection_mode_title)) {
+                    val currentAppCollectionModeLabel = when (appCollectionMode) {
+                        AppCollectionMode.NONE -> stringResource(R.string.app_collection_mode_none)
+                        AppCollectionMode.APP_LIBRARY -> stringResource(R.string.app_collection_mode_library)
+                        AppCollectionMode.APP_DRAWER -> stringResource(R.string.app_collection_mode_drawer)
+                    }
+
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.app_collection_mode_title)) },
+                        supportingContent = { Text(stringResource(R.string.app_collection_mode_current, currentAppCollectionModeLabel)) },
+                        leadingContent = { Icon(Icons.Default.Apps, null, tint = MaterialTheme.colorScheme.primary) },
+                        trailingContent = { Icon(Icons.Default.ArrowDropDown, null) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable { expandedAppCollectionMode = true }
+                    )
+                    DropdownMenu(
+                        expanded = expandedAppCollectionMode,
+                        onDismissRequest = { expandedAppCollectionMode = false }
+                    ) {
+                        appCollectionModeOptions.forEach { mode ->
+                            val label = when (mode) {
+                                AppCollectionMode.NONE -> stringResource(R.string.app_collection_mode_none)
+                                AppCollectionMode.APP_LIBRARY -> stringResource(R.string.app_collection_mode_library)
+                                AppCollectionMode.APP_DRAWER -> stringResource(R.string.app_collection_mode_drawer)
+                            }
+                            DropdownMenuItem(
+                                text = { Text(label) },
+                                onClick = {
+                                    viewModel.setAppCollectionMode(mode)
+                                    expandedAppCollectionMode = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            item { Spacer(modifier = Modifier.height(16.dp)) }
+
+            // --- 模式 A: 無 (標準模式) ---
+            item {
+                AnimatedVisibility(
+                    visible = appCollectionMode == AppCollectionMode.NONE,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(20.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                Icons.Default.Info,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(16.dp))
+                            Text(
+                                text = stringResource(R.string.app_collection_none_desc),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+
+            // --- 模式 B: 應用程式抽屜 (App Drawer) 細部設定 ---
+            item {
+                AnimatedVisibility(
+                    visible = appCollectionMode == AppCollectionMode.APP_DRAWER,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    SettingsSection(title = stringResource(R.string.app_drawer_title)) {
+                        SettingSliderItem(
+                            label = stringResource(R.string.drawer_background_alpha_label, (drawerBackgroundAlpha * 100).toInt()),
+                            value = drawerBackgroundAlpha,
+                            defaultValue = 0.25f,
+                            onValueChange = { viewModel.setDrawerBackgroundAlpha(it) },
+                            valueRange = 0.0f..1.0f,
+                            onIncrement = { viewModel.setDrawerBackgroundAlpha((drawerBackgroundAlpha + 0.05f).coerceAtMost(1f)) },
+                            onDecrement = { viewModel.setDrawerBackgroundAlpha((drawerBackgroundAlpha - 0.05f).coerceAtLeast(0f)) }
+                        )
+
+                        SettingSliderItem(
+                            label = stringResource(R.string.drawer_vertical_spacing_label, drawerVerticalSpacing.toInt()),
+                            value = drawerVerticalSpacing,
+                            defaultValue = 10f,
+                            onValueChange = { viewModel.setDrawerVerticalSpacing(it) },
+                            valueRange = 4.0f..32.0f,
+                            onIncrement = { viewModel.setDrawerVerticalSpacing((drawerVerticalSpacing + 1f).coerceAtMost(32f)) },
+                            onDecrement = { viewModel.setDrawerVerticalSpacing((drawerVerticalSpacing - 1f).coerceAtLeast(4f)) }
+                        )
+
+                        val currentPositionLabel = when (drawerSearchBarPosition) {
+                            DrawerSearchBarPosition.TOP -> stringResource(R.string.drawer_search_bar_position_top)
+                            DrawerSearchBarPosition.BOTTOM -> stringResource(R.string.drawer_search_bar_position_bottom)
+                        }
+                        ListItem(
+                            headlineContent = { Text(stringResource(R.string.drawer_search_bar_position_title)) },
+                            supportingContent = { Text(stringResource(R.string.drawer_search_bar_position_current, currentPositionLabel)) },
+                            leadingContent = { Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.primary) },
+                            trailingContent = { Icon(Icons.Default.ArrowDropDown, null) },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            modifier = Modifier.clickable { expandedDrawerPosition = true }
+                        )
+                        DropdownMenu(
+                            expanded = expandedDrawerPosition,
+                            onDismissRequest = { expandedDrawerPosition = false }
+                        ) {
+                            DrawerSearchBarPosition.entries.forEach { pos ->
+                                val label = when (pos) {
+                                    DrawerSearchBarPosition.TOP -> stringResource(R.string.drawer_search_bar_position_top)
+                                    DrawerSearchBarPosition.BOTTOM -> stringResource(R.string.drawer_search_bar_position_bottom)
+                                }
+                                DropdownMenuItem(
+                                    text = { Text(label) },
+                                    onClick = {
+                                        viewModel.setDrawerSearchBarPosition(pos)
+                                        expandedDrawerPosition = false
+                                    }
+                                )
+                            }
+                        }
+
+                        val currentStyleLabel = when (drawerStyle) {
+                            DrawerStyle.VERTICAL_SCROLL -> stringResource(R.string.drawer_style_vertical)
+                            DrawerStyle.HORIZONTAL_PAGED -> stringResource(R.string.drawer_style_paged)
+                        }
+                        ListItem(
+                            headlineContent = { Text(stringResource(R.string.drawer_style_title)) },
+                            supportingContent = { Text(stringResource(R.string.drawer_style_current, currentStyleLabel)) },
+                            leadingContent = { Icon(Icons.Default.ViewCarousel, null, tint = MaterialTheme.colorScheme.primary) },
+                            trailingContent = { Icon(Icons.Default.ArrowDropDown, null) },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            modifier = Modifier.clickable { expandedDrawerStyle = true }
+                        )
+                        DropdownMenu(
+                            expanded = expandedDrawerStyle,
+                            onDismissRequest = { expandedDrawerStyle = false }
+                        ) {
+                            DrawerStyle.entries.forEach { style ->
+                                val label = when (style) {
+                                    DrawerStyle.VERTICAL_SCROLL -> stringResource(R.string.drawer_style_vertical)
+                                    DrawerStyle.HORIZONTAL_PAGED -> stringResource(R.string.drawer_style_paged)
+                                }
+                                DropdownMenuItem(
+                                    text = { Text(label) },
+                                    onClick = {
+                                        viewModel.setDrawerStyle(style)
+                                        expandedDrawerStyle = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // --- 模式 C: 應用程式庫 (App Library) 細部設定 (單頁整合) ---
+            item {
+                AnimatedVisibility(
+                    visible = appCollectionMode == AppCollectionMode.APP_LIBRARY,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    Column {
+                        val smartLibrarySorting by viewModel.smartLibrarySorting.collectAsState()
+
+                        SettingsSection(title = stringResource(R.string.settings_library)) {
+                            SettingSwitchItem(
+                                icon = Icons.Default.AutoAwesome,
+                                title = stringResource(R.string.smart_library_sorting_title),
+                                supportingText = stringResource(R.string.smart_library_sorting_desc),
+                                checked = smartLibrarySorting,
+                                onCheckedChange = { viewModel.setSmartLibrarySorting(it) }
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        SettingsSection(title = stringResource(R.string.appearance)) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 12.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                val folderSize = 72.dp
+                                val iconSize = 22.dp
+                                val folderShape = RoundedCornerShape(folderSize * libraryCornerRadius)
+
+                                Box(
+                                    modifier = Modifier
+                                        .size(folderSize)
+                                        .clip(folderShape)
+                                        .background(MaterialTheme.colorScheme.primaryContainer)
+                                        .border(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), folderShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            repeat(2) {
+                                                Box(modifier = Modifier.size(iconSize).background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f), CircleShape))
+                                            }
+                                        }
+                                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            repeat(2) {
+                                                Box(modifier = Modifier.size(iconSize).background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f), CircleShape))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            SettingSliderItem(
+                                label = stringResource(R.string.library_corner_radius, (libraryCornerRadius * 100).toInt()),
+                                value = libraryCornerRadius,
+                                defaultValue = 0.15f,
+                                onValueChange = { viewModel.setLibraryCornerRadius(it) },
+                                valueRange = 0.0f..0.5f,
+                                onIncrement = { viewModel.setLibraryCornerRadius((libraryCornerRadius + 0.05f).coerceAtMost(0.5f)) },
+                                onDecrement = { viewModel.setLibraryCornerRadius((libraryCornerRadius - 0.05f).coerceAtLeast(0.0f)) }
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        val context = LocalContext.current
+                        val activeCategories = remember(userCategories, allApps) {
+                            val pm = context.packageManager
+                            val normalApps = allApps.filter { !it.isHidden && !it.isFrozen && !it.isPrivate }
+                            userCategories.filter { cat ->
+                                normalApps.any { app ->
+                                    val appCat = if (app.displayCategory.isNotBlank() && app.displayCategory != "Other" && app.displayCategory != "其他" && app.displayCategory != "其他類別") {
+                                        app.displayCategory
+                                    } else {
+                                        val appInfo = try { pm.getApplicationInfo(app.packageName, 0) } catch (e: Exception) { null }
+                                        IosCategoryMapper.mapToIosCategory(appInfo, app.packageName, app.label)
+                                    }
+                                    appCat == cat || app.displayCategory == cat
+                                }
+                            }
+                        }
+
+                        SettingsSection(title = stringResource(R.string.managed_folders_ordered)) {
+                            if (activeCategories.isEmpty()) {
+                                Text(
+                                    stringResource(R.string.no_folders_managed),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.padding(16.dp),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            } else {
+                                activeCategories.forEachIndexed { index, category ->
+                                    val displayName = IosCategoryMapper.getCategoryDisplayName(context, category)
+                                    ListItem(
+                                        headlineContent = { Text(displayName) },
+                                        trailingContent = {
+                                            Row {
+                                                IconButton(onClick = { categoryToManage = category; renameInput = category }) {
+                                                    Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.rename), tint = MaterialTheme.colorScheme.primary)
+                                                }
+                                                IconButton(
+                                                    enabled = index > 0,
+                                                    onClick = { viewModel.moveUserCategory(index, index - 1) }
+                                                ) {
+                                                    Icon(Icons.Default.ArrowUpward, contentDescription = stringResource(R.string.move_up), tint = if (index > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
+                                                }
+                                                IconButton(
+                                                    enabled = index < activeCategories.size - 1,
+                                                    onClick = { viewModel.moveUserCategory(index, index + 1) }
+                                                ) {
+                                                    Icon(Icons.Default.ArrowDownward, contentDescription = stringResource(R.string.move_down), tint = if (index < activeCategories.size - 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
+                                                }
+                                                IconButton(onClick = { viewModel.deleteUserCategory(category) }) {
+                                                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.remove_from_list), tint = MaterialTheme.colorScheme.error)
+                                                }
+                                            }
+                                        },
+                                        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // --- 新增類別 Dialog ---
+        if (showAddCategoryDialog) {
+            AlertDialog(
+                onDismissRequest = { showAddCategoryDialog = false; newCategoryName = "" },
+                title = { Text(stringResource(R.string.add_category_title)) },
+                text = {
+                    OutlinedTextField(
+                        value = newCategoryName,
+                        onValueChange = { newCategoryName = it },
+                        label = { Text(stringResource(R.string.category_name_label)) },
+                        singleLine = true
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            if (newCategoryName.isNotBlank()) {
+                                viewModel.addUserCategory(newCategoryName.trim())
+                                newCategoryName = ""
+                                showAddCategoryDialog = false
+                            }
+                        }
+                    ) {
+                        Text(stringResource(R.string.confirm))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showAddCategoryDialog = false; newCategoryName = "" }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                }
+            )
+        }
+
+        // --- 管理分類與成員 App Dialog ---
+        val currentCategory = categoryToManage
+        if (currentCategory != null) {
+            val categoryApps = remember(allApps, currentCategory) {
+                allApps.filter { it.displayCategory == currentCategory }
+            }
+            val iconSignal by viewModel.iconUpdateSignal.collectAsState()
+
+            AlertDialog(
+                onDismissRequest = { categoryToManage = null },
+                title = { Text(stringResource(R.string.manage_category_dialog_title)) },
+                text = {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 420.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = renameInput,
+                            onValueChange = { renameInput = it },
+                            label = { Text(stringResource(R.string.category_name_label)) },
+                            singleLine = true,
+                            trailingIcon = {
+                                IconButton(
+                                    onClick = {
+                                        if (renameInput.isNotBlank() && renameInput != currentCategory) {
+                                            viewModel.renameCategory(currentCategory, renameInput.trim())
+                                            categoryToManage = renameInput.trim()
+                                        }
+                                    }
+                                ) {
+                                    Icon(Icons.Default.Check, contentDescription = stringResource(R.string.confirm), tint = MaterialTheme.colorScheme.primary)
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Text(
+                            text = stringResource(R.string.apps_in_category_title, categoryApps.size),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        if (categoryApps.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.no_apps_in_category),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(vertical = 16.dp)
+                            )
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
+                            ) {
+                                items(categoryApps, key = { it.packageName }) { app ->
+                                    val icon = remember(app.uniqueId, iconSignal) { viewModel.getIcon(app.uniqueId) }
+                                    ListItem(
+                                        headlineContent = { Text(app.label, maxLines = 1) },
+                                        leadingContent = {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(32.dp)
+                                                    .clip(RoundedCornerShape(8.dp)),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                if (icon != null) {
+                                                    Image(bitmap = icon, contentDescription = null, modifier = Modifier.fillMaxSize())
+                                                } else {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .fillMaxSize()
+                                                            .background(MaterialTheme.colorScheme.primaryContainer),
+                                                        contentAlignment = Alignment.Center
+                                                    ) {
+                                                        Text(app.label.take(1), style = MaterialTheme.typography.labelSmall)
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        trailingContent = {
+                                            TextButton(onClick = { appToMoveCategory = app }) {
+                                                Text(stringResource(R.string.move_to_category))
+                                            }
+                                        },
+                                        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { categoryToManage = null }) {
+                        Text(stringResource(R.string.done))
+                    }
+                }
+            )
+        }
+
+        // --- 移動 App 至其他分類 Dialog ---
+        val targetApp = appToMoveCategory
+        if (targetApp != null) {
+            val availableCategories = remember(userCategories, targetApp.displayCategory) {
+                userCategories.filter { it != targetApp.displayCategory }
+            }
+
+            AlertDialog(
+                onDismissRequest = { appToMoveCategory = null },
+                title = { Text("${stringResource(R.string.move_to_category)}: ${targetApp.label}") },
+                text = {
+                    if (availableCategories.isEmpty()) {
+                        Text(stringResource(R.string.no_other_categories))
+                    } else {
+                        LazyColumn(modifier = Modifier.heightIn(max = 280.dp)) {
+                            items(availableCategories) { targetCategory ->
+                                ListItem(
+                                    headlineContent = { Text(targetCategory) },
+                                    leadingContent = { Icon(Icons.Default.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                                    modifier = Modifier.clickable {
+                                        viewModel.setAppCategory(targetApp.uniqueId, targetCategory)
+                                        appToMoveCategory = null
+                                    }
+                                )
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { appToMoveCategory = null }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                }
+            )
+        }
+    }
+}

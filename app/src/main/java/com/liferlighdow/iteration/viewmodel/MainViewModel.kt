@@ -392,10 +392,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
     )
     val appCollectionMode = _appCollectionMode.asStateFlow()
 
-    internal val _drawerBackgroundAlpha = MutableStateFlow(prefs.getFloat("drawer_background_alpha", 0.78f))
+    internal val _drawerBackgroundAlpha = MutableStateFlow(prefs.getFloat("drawer_background_alpha", 0.25f))
     val drawerBackgroundAlpha = _drawerBackgroundAlpha.asStateFlow()
 
-    internal val _drawerVerticalSpacing = MutableStateFlow(prefs.getFloat("drawer_vertical_spacing", 16f))
+    internal val _drawerVerticalSpacing = MutableStateFlow(prefs.getFloat("drawer_vertical_spacing", 10f))
     val drawerVerticalSpacing = _drawerVerticalSpacing.asStateFlow()
 
     internal val _drawerSearchBarPosition = MutableStateFlow<DrawerSearchBarPosition>(
@@ -415,6 +415,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
         }
     )
     val drawerStyle = _drawerStyle.asStateFlow()
+
+    internal val _smartLibrarySorting = MutableStateFlow(prefs.getBoolean("smart_library_sorting", true))
+    val smartLibrarySorting = _smartLibrarySorting.asStateFlow()
+
+    internal val _appLaunchCounts = MutableStateFlow<Map<String, Int>>(
+        run {
+            val jsonStr = prefs.getString("app_launch_counts_json", null)
+            if (jsonStr != null) {
+                try {
+                    val json = JSONObject(jsonStr)
+                    val map = mutableMapOf<String, Int>()
+                    json.keys().forEach { k -> map[k] = json.getInt(k) }
+                    map
+                } catch (e: Exception) {
+                    emptyMap()
+                }
+            } else {
+                emptyMap()
+            }
+        }
+    )
+    val appLaunchCounts = _appLaunchCounts.asStateFlow()
 
     internal val _showAppLibrary = MutableStateFlow(_appCollectionMode.value == AppCollectionMode.APP_LIBRARY)
     val showAppLibrary = _showAppLibrary.asStateFlow()
@@ -901,20 +923,45 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
     val filteredLibraryApps = combine(
         sortedAllApps,
         _searchQuery,
-        _selectedCategory
-    ) { apps: List<AppModel>, query: String, category: String ->
-        // 過濾掉被凍結的應用與私密空間應用 (確保私密應用不進入普通庫)
+        _selectedCategory,
+        _appLaunchCounts
+    ) { apps: List<AppModel>, query: String, category: String, launchCounts: Map<String, Int> ->
         val activeApps = apps.filter { !it.isFrozen && !it.isPrivate }
-        
+        val pm = getApplication<Application>().packageManager
+
         activeApps.filter { app ->
             val matchesQuery =
                 if (query.isEmpty()) true else app.label.contains(query, ignoreCase = true)
-            
-            // 核心修正：除了 "Hidden Apps" 分類外，其餘視圖（包括所有分類與搜尋）皆應排除隱藏應用
+
             val matchesCategory = when (category) {
                 "Hidden Apps" -> app.isHidden
                 "All" -> !app.isHidden
-                else -> app.displayCategory == category && !app.isHidden
+                IosCategoryMapper.CAT_SUGGESTIONS -> {
+                    val suggestions = activeApps.filter { !it.isHidden }
+                        .sortedByDescending { launchCounts[it.packageName] ?: 0 }
+                        .take(4)
+                        .map { it.uniqueId }
+                    !app.isHidden && app.uniqueId in suggestions
+                }
+                IosCategoryMapper.CAT_RECENTLY_ADDED -> {
+                    val recents = activeApps.filter { !it.isHidden }
+                        .take(4)
+                        .map { it.uniqueId }
+                    !app.isHidden && app.uniqueId in recents
+                }
+                else -> {
+                    if (app.isHidden) {
+                        false
+                    } else {
+                        val mappedCategory = if (app.displayCategory.isNotBlank() && app.displayCategory != "Other" && app.displayCategory != "其他") {
+                            app.displayCategory
+                        } else {
+                            val appInfo = try { pm.getApplicationInfo(app.packageName, 0) } catch (e: Exception) { null }
+                            IosCategoryMapper.mapToIosCategory(appInfo, app.packageName, app.label)
+                        }
+                        mappedCategory == category || app.displayCategory == category
+                    }
+                }
             }
             matchesQuery && matchesCategory
         }
@@ -1150,7 +1197,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
                 _dockOffset.value = sharedPreferences.getFloat(key, 0f)
             }
             "liquid_glass_blur" -> _liquidGlassBlur.value = sharedPreferences.getFloat(key, 0f)
-            "drawer_background_alpha" -> _drawerBackgroundAlpha.value = sharedPreferences.getFloat(key, 0.78f)
+            "smart_library_sorting" -> _smartLibrarySorting.value = sharedPreferences.getBoolean(key, true)
+            "drawer_background_alpha" -> _drawerBackgroundAlpha.value = sharedPreferences.getFloat(key, 0.25f)
             "drawer_vertical_spacing" -> _drawerVerticalSpacing.value = sharedPreferences.getFloat(key, 16f)
             "drawer_search_bar_position" -> {
                 _drawerSearchBarPosition.value = try {

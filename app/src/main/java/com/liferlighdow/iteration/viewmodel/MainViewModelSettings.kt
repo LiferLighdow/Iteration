@@ -479,6 +479,11 @@ fun MainViewModel.setDrawerStyle(style: DrawerStyle) {
     prefs.edit().putString("drawer_style", style.name).apply()
 }
 
+fun MainViewModel.setSmartLibrarySorting(enabled: Boolean) {
+    _smartLibrarySorting.value = enabled
+    prefs.edit().putBoolean("smart_library_sorting", enabled).apply()
+}
+
 fun MainViewModel.setShowAppLibrary(enabled: Boolean) {
     val mode = if (enabled) AppCollectionMode.APP_LIBRARY else AppCollectionMode.NONE
     setAppCollectionMode(mode)

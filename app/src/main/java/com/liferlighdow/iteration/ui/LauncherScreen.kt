@@ -1285,6 +1285,7 @@ fun LauncherScreen(
             drawerSearchBarPosition = drawerSearchBarPosition,
             drawerStyle = drawerStyle,
             userRows = userRows,
+            iconSize = iconSize,
             viewModel = viewModel
         )
     }

@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.viewmodel.MainViewModel
+import com.liferlighdow.iteration.data.AppCollectionMode
 import com.liferlighdow.iteration.utils.ActionMode
 import com.liferlighdow.iteration.viewmodel.exportConfigToFile
 import com.liferlighdow.iteration.viewmodel.importConfigFromFile
@@ -52,6 +53,7 @@ fun SettingsMainScreen(
     onNavigateToHideApps: () -> Unit,
     onNavigateToRenameApps: () -> Unit,
     onNavigateToAppLibrary: () -> Unit,
+    onNavigateToAppCollection: () -> Unit = onNavigateToAppLibrary,
     onNavigateToIconTheme: () -> Unit,
     onNavigateToWallpaper: () -> Unit,
     onNavigateToDock: () -> Unit,
@@ -142,7 +144,14 @@ fun SettingsMainScreen(
     val tertiaryColor = MaterialTheme.colorScheme.tertiary
     val errorColor = MaterialTheme.colorScheme.error
 
-    val allSettingsItems = remember(primaryColor, secondaryColor, tertiaryColor, errorColor) {
+    val appCollectionMode by viewModel.appCollectionMode.collectAsState()
+    val currentCollectionModeLabel = when (appCollectionMode) {
+        AppCollectionMode.NONE -> stringResource(R.string.app_collection_mode_none)
+        AppCollectionMode.APP_LIBRARY -> stringResource(R.string.app_collection_mode_library)
+        AppCollectionMode.APP_DRAWER -> stringResource(R.string.app_collection_mode_drawer)
+    }
+
+    val allSettingsItems = remember(primaryColor, secondaryColor, tertiaryColor, errorColor, currentCollectionModeLabel) {
         listOf(
             // --- 核心類別 ---
             SettingsMetadata(context.getString(R.string.icon_theme_title), context.getString(R.string.settings_icon_theme_desc), Icons.Default.Palette, primaryColor, onNavigateToIconTheme),
@@ -151,7 +160,7 @@ fun SettingsMainScreen(
             SettingsMetadata(context.getString(R.string.widget_maker_title), context.getString(R.string.widget_maker_desc), Icons.Default.Widgets, primaryColor, onNavigateToWidgetMaker),
             SettingsMetadata(context.getString(R.string.liquid_glass_title), context.getString(R.string.settings_liquid_glass_desc), Icons.Default.BlurOn, secondaryColor, onNavigateToLiquidGlass, isLiquidGlass = true),
             SettingsMetadata(context.getString(R.string.settings_home_screen), context.getString(R.string.settings_home_screen_desc), Icons.Default.Dashboard, primaryColor, onNavigateToDock),
-            SettingsMetadata(context.getString(R.string.settings_library), context.getString(R.string.settings_library_desc), Icons.Default.Apps, secondaryColor, onNavigateToAppLibrary),
+            SettingsMetadata(context.getString(R.string.settings_app_collection_title), context.getString(R.string.app_collection_mode_current, currentCollectionModeLabel), Icons.Default.Apps, secondaryColor, onNavigateToAppCollection),
             SettingsMetadata(context.getString(R.string.settings_gestures), context.getString(R.string.settings_gestures_desc), Icons.Default.TouchApp, tertiaryColor, onNavigateToGestures),
             SettingsMetadata(context.getString(R.string.settings_search), context.getString(R.string.settings_search_desc), Icons.Default.Search, primaryColor, onNavigateToSearch),
             SettingsMetadata(context.getString(R.string.settings_permissions), context.getString(R.string.settings_permissions_desc), Icons.Default.Security, secondaryColor, onNavigateToPermissions),

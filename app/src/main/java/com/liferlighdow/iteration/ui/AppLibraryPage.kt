@@ -7,6 +7,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import com.liferlighdow.iteration.utils.IosCategoryMapper
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -157,15 +158,59 @@ fun AppLibraryPage(
         }
     }
 
+    val smartLibrarySorting by viewModel.smartLibrarySorting.collectAsState()
+    val appLaunchCounts by viewModel.appLaunchCounts.collectAsState()
+    val context = LocalContext.current
+
     // 分類目錄邏輯
     val normalApps = remember(allApps) { allApps.filter { !it.isHidden && !it.isFrozen && !it.isPrivate } }
     val hiddenApps = remember(allApps) { allApps.filter { it.isHidden && !it.isFrozen && !it.isPrivate } }
-    val categories = remember(normalApps, userCategories) {
-        val grouped = normalApps.groupBy { it.displayCategory }
+    val categories = remember(normalApps, userCategories, smartLibrarySorting, appLaunchCounts) {
+        val pm = context.packageManager
+        val userCatSet = userCategories.toSet()
+
+        val mappedApps = normalApps.map { app ->
+            val mappedCategory = if (app.displayCategory.isNotBlank() && app.displayCategory != "Other" && app.displayCategory != "其他") {
+                app.displayCategory
+            } else {
+                val appInfo = try { pm.getApplicationInfo(app.packageName, 0) } catch (e: Exception) { null }
+                IosCategoryMapper.mapToIosCategory(appInfo, app.packageName, app.label)
+            }
+            app to mappedCategory
+        }
+
+        val grouped = mappedApps.groupBy({ it.second }, { it.first })
         val result = mutableListOf<Pair<String, List<AppModel>>>()
-        userCategories.forEach { name -> grouped[name]?.let { result.add(name to it) } }
-        val handledNames = userCategories.toSet()
-        grouped.forEach { (name, apps) -> if (!handledNames.contains(name)) result.add(name to apps) }
+
+        if (smartLibrarySorting) {
+            // 頂部固定 1：建議 Suggestions (取最常用前 4 個)
+            val suggestedList = normalApps.sortedByDescending { appLaunchCounts[it.packageName] ?: 0 }.take(4)
+            if (suggestedList.isNotEmpty()) {
+                result.add(IosCategoryMapper.CAT_SUGGESTIONS to suggestedList)
+            }
+
+            // 頂部固定 2：最近加入 Recently Added (取前 4 個)
+            val recentList = normalApps.take(4)
+            if (recentList.isNotEmpty()) {
+                result.add(IosCategoryMapper.CAT_RECENTLY_ADDED to recentList)
+            }
+
+            // 動態使用頻率排序資料夾
+            val dynamicCategories = grouped.map { (catName, apps) ->
+                val score = apps.sumOf { appLaunchCounts[it.packageName] ?: 0 }
+                Triple(catName, apps, score)
+            }.sortedByDescending { it.third }
+
+            dynamicCategories.forEach { (catName, apps, _) ->
+                if (catName != IosCategoryMapper.CAT_SUGGESTIONS && catName != IosCategoryMapper.CAT_RECENTLY_ADDED) {
+                    result.add(catName to apps)
+                }
+            }
+        } else {
+            userCategories.forEach { name -> grouped[name]?.let { result.add(name to it) } }
+            grouped.forEach { (name, apps) -> if (!userCatSet.contains(name)) result.add(name to apps) }
+        }
+
         result
     }
     
@@ -767,8 +812,12 @@ fun AppLibraryFolder(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val context = LocalContext.current
+            val displayName = remember(name, context) {
+                IosCategoryMapper.getCategoryDisplayName(context, name)
+            }
             Text(
-                text = name,
+                text = displayName,
                 style = MaterialTheme.typography.labelMedium.withGlassShadow(),
                 color = Color.White,
                 textAlign = TextAlign.Center
