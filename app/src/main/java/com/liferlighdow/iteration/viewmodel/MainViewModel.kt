@@ -416,7 +416,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
     )
     val drawerStyle = _drawerStyle.asStateFlow()
 
-    internal val _smartLibrarySorting = MutableStateFlow(prefs.getBoolean("smart_library_sorting", true))
+    internal val _smartLibrarySorting = MutableStateFlow(prefs.getBoolean("smart_library_sorting", false))
     val smartLibrarySorting = _smartLibrarySorting.asStateFlow()
 
     internal val _appLaunchCounts = MutableStateFlow<Map<String, Int>>(
@@ -1197,7 +1197,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
                 _dockOffset.value = sharedPreferences.getFloat(key, 0f)
             }
             "liquid_glass_blur" -> _liquidGlassBlur.value = sharedPreferences.getFloat(key, 0f)
-            "smart_library_sorting" -> _smartLibrarySorting.value = sharedPreferences.getBoolean(key, true)
+            "smart_library_sorting" -> _smartLibrarySorting.value = sharedPreferences.getBoolean(key, false)
             "drawer_background_alpha" -> _drawerBackgroundAlpha.value = sharedPreferences.getFloat(key, 0.25f)
             "drawer_vertical_spacing" -> _drawerVerticalSpacing.value = sharedPreferences.getFloat(key, 16f)
             "drawer_search_bar_position" -> {

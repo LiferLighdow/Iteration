@@ -46,7 +46,7 @@ data class LauncherSettings(
     val showMinusOne: Boolean = true,
     val showAppLibrary: Boolean = true,
     val appCollectionMode: AppCollectionMode = AppCollectionMode.APP_LIBRARY,
-    val smartLibrarySorting: Boolean = true,
+    val smartLibrarySorting: Boolean = false,
     val drawerBackgroundAlpha: Float = 0.25f,
     val drawerVerticalSpacing: Float = 10f,
     val drawerSearchBarPosition: DrawerSearchBarPosition = DrawerSearchBarPosition.TOP,
