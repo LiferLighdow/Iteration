@@ -483,8 +483,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
     val liquidGlassComponentConfigs = _liquidGlassComponentConfigs.asStateFlow()
 
     internal val _homeMenuOptions = MutableStateFlow(
-        prefs.getStringSet("home_menu_options", setOf("delete_home", "uninstall", "shortcuts", "freeze"))
-            ?: setOf("delete_home", "uninstall", "shortcuts", "freeze")
+        prefs.getStringSet("home_menu_options", setOf("uninstall", "edit", "shortcuts", "freeze", "hide", "favorite", "app_info"))
+            ?: setOf("uninstall", "edit", "shortcuts", "freeze", "hide", "favorite", "app_info")
     )
     val homeMenuOptions = _homeMenuOptions.asStateFlow()
 

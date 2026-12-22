@@ -1452,48 +1452,13 @@ private fun AppGridItem(
                 HorizontalDivider()
             }
 
-            if (menuOptions.contains("delete_home") && !isDesktopLocked) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.menu_delete_home)) },
-                    leadingIcon = { Icon(Icons.Default.Delete, null) },
-                    onClick = {
-                        viewModel.removeAppFromHomeWithAnimation(app.uniqueId)
-                        onContextMenuDismiss()
-                    }
-                )
-            }
-            if (menuOptions.contains("edit")) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(if (app.isFolder) R.string.rename else R.string.menu_edit)) },
-                    leadingIcon = { Icon(Icons.Default.Edit, null) },
-                    onClick = {
-                        if (app.isFolder) onAppClick() else onEditApp()
-                        onContextMenuDismiss()
-                    }
-                )
-            }
             if (!app.isFolder) {
-                if (menuOptions.contains("uninstall") && !app.isSystem && !isDesktopLocked) {
+                if (menuOptions.contains("uninstall") && !isDesktopLocked) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.menu_uninstall)) },
                         leadingIcon = { Icon(Icons.Default.DeleteForever, null) },
                         onClick = {
-                            if (app.isPWA) {
-                                showNativeUninstallDialog(mContext, app.label) {
-                                    viewModel.deletePWA(app)
-                                }
-                                onContextMenuDismiss()
-                                return@DropdownMenuItem
-                            }
-                            try {
-                                val intent = Intent(Intent.ACTION_DELETE).apply {
-                                    data = Uri.fromParts("package", app.packageName, null)
-                                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                                }
-                                mContext.startActivity(intent)
-                            } catch (e: Exception) {
-                                Log.e("Iteration", "Uninstall failed", e)
-                            }
+                            onDeleteClick(app)
                             onContextMenuDismiss()
                         }
                     )

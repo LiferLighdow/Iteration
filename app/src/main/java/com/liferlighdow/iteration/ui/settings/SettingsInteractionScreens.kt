@@ -592,9 +592,8 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
                     if (showAppMenuDialog) {
                         var tempSelected by remember(menuOptions) { mutableStateOf(menuOptions.toMutableSet()) }
                         val availableOptions = listOf(
-                            "delete_home" to R.string.menu_delete_home,
-                            "edit" to R.string.menu_edit,
                             "uninstall" to R.string.menu_uninstall,
+                            "edit" to R.string.menu_edit,
                             "shortcuts" to R.string.menu_shortcuts,
                             "freeze" to R.string.menu_freeze,
                             "hide" to R.string.menu_hide,

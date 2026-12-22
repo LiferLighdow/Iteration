@@ -208,9 +208,13 @@ fun MainViewModel.loadCustomCategories() {
     val saved = prefs.getString("custom_categories_json", null)
     customCategories.clear()
     if (saved != null) {
-        val json = JSONObject(saved)
-        json.keys().forEach { key: String ->
-            customCategories[key] = json.getString(key)
+        try {
+            val json = JSONObject(saved)
+            json.keys().forEach { key: String ->
+                customCategories[key] = json.getString(key)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 }
@@ -572,9 +576,13 @@ fun MainViewModel.loadCategoryRenames() {
     val saved = prefs.getString("category_renames_json", null)
     categoryRenames.clear()
     if (saved != null) {
-        val json = JSONObject(saved)
-        json.keys().forEach { key: String ->
-            categoryRenames[key] = json.getString(key)
+        try {
+            val json = JSONObject(saved)
+            json.keys().forEach { key: String ->
+                categoryRenames[key] = json.getString(key)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 }

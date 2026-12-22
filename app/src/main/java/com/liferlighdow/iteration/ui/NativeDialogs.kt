@@ -11,6 +11,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -39,48 +41,59 @@ fun showNativeUninstallDialog(
     
     dialog.show()
 
-    // 強制設定按鈕顏色為 Google 藍色
     val googleBlue = context.getColor(R.color.google_blue)
     dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(googleBlue)
     dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(googleBlue)
 }
 
+data class DialogOption(
+    val title: String,
+    val description: String,
+    val icon: ImageVector,
+    val tint: Color = Color.Unspecified,
+    val containerColor: Color = Color.Unspecified,
+    val onClick: () -> Unit
+)
+
 /**
- * Material 3 設計的精美對話框：詢問從桌面上移除或是解除安裝
+ * 通用的精美二選一卡片式對話框
  */
 @Composable
-fun RemoveOrUninstallDialog(
-    appName: String,
+fun TwoOptionCardDialog(
+    title: String,
+    message: String,
     onDismiss: () -> Unit,
-    onRemoveFromDesktop: () -> Unit,
-    onUninstall: () -> Unit
+    option1: DialogOption,
+    option2: DialogOption
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = appName,
+                text = title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
         },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = stringResource(R.string.remove_or_uninstall_msg),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(16.dp))
+                if (message.isNotEmpty()) {
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
 
-                // Option 1: Remove from Desktop
+                // Option 1
                 Surface(
                     onClick = {
-                        onRemoveFromDesktop()
+                        option1.onClick()
                         onDismiss()
                     },
                     shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    color = if (option1.containerColor == Color.Unspecified) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f) else option1.containerColor,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -88,36 +101,39 @@ fun RemoveOrUninstallDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Home,
+                            imageVector = option1.icon,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = if (option1.tint == Color.Unspecified) MaterialTheme.colorScheme.primary else option1.tint
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Column {
                             Text(
-                                text = stringResource(R.string.delete_home),
+                                text = option1.title,
                                 style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (option1.tint == Color.Unspecified) MaterialTheme.colorScheme.onSurface else option1.tint
                             )
-                            Text(
-                                text = stringResource(R.string.delete_home_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            if (option1.description.isNotEmpty()) {
+                                Text(
+                                    text = option1.description,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Option 2: Uninstall
+                // Option 2
                 Surface(
                     onClick = {
-                        onUninstall()
+                        option2.onClick()
                         onDismiss()
                     },
                     shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
+                    color = if (option2.containerColor == Color.Unspecified) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f) else option2.containerColor,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -125,23 +141,25 @@ fun RemoveOrUninstallDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Default.DeleteForever,
+                            imageVector = option2.icon,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error
+                            tint = if (option2.tint == Color.Unspecified) MaterialTheme.colorScheme.primary else option2.tint
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Column {
                             Text(
-                                text = stringResource(R.string.menu_uninstall),
+                                text = option2.title,
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.error
+                                color = if (option2.tint == Color.Unspecified) MaterialTheme.colorScheme.onSurface else option2.tint
                             )
-                            Text(
-                                text = stringResource(R.string.uninstall_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            if (option2.description.isNotEmpty()) {
+                                Text(
+                                    text = option2.description,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 }
@@ -154,5 +172,38 @@ fun RemoveOrUninstallDialog(
         },
         shape = RoundedCornerShape(24.dp),
         containerColor = MaterialTheme.colorScheme.surface
+    )
+}
+
+/**
+ * Material 3 設計的精美對話框：詢問從桌面上移除或是解除安裝
+ */
+@Composable
+fun RemoveOrUninstallDialog(
+    appName: String,
+    onDismiss: () -> Unit,
+    onRemoveFromDesktop: () -> Unit,
+    onUninstall: () -> Unit
+) {
+    TwoOptionCardDialog(
+        title = appName,
+        message = stringResource(R.string.remove_or_uninstall_msg),
+        onDismiss = onDismiss,
+        option1 = DialogOption(
+            title = stringResource(R.string.menu_delete_home),
+            description = stringResource(R.string.delete_home_desc),
+            icon = Icons.Default.Home,
+            tint = MaterialTheme.colorScheme.primary,
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            onClick = onRemoveFromDesktop
+        ),
+        option2 = DialogOption(
+            title = stringResource(R.string.menu_uninstall),
+            description = stringResource(R.string.uninstall_desc),
+            icon = Icons.Default.DeleteForever,
+            tint = MaterialTheme.colorScheme.error,
+            containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
+            onClick = onUninstall
+        )
     )
 }

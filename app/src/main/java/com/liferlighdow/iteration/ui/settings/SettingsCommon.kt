@@ -213,7 +213,7 @@ fun SettingSliderItem(
                     Icon(
                         imageVector = Icons.Default.Refresh,
                         contentDescription = "Reset to default",
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )
                 }
