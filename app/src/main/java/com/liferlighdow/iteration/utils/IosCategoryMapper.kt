@@ -24,23 +24,27 @@ object IosCategoryMapper {
     const val CAT_OTHER = "Other"
 
     fun getCategoryDisplayName(context: Context, key: String): String {
-        return when (key) {
-            CAT_SUGGESTIONS -> context.getString(R.string.category_suggestions)
-            CAT_RECENTLY_ADDED -> context.getString(R.string.category_recently_added)
-            CAT_SOCIAL -> context.getString(R.string.category_social)
-            CAT_ENTERTAINMENT -> context.getString(R.string.category_entertainment)
-            CAT_PRODUCTIVITY -> context.getString(R.string.category_productivity)
-            CAT_UTILITIES -> context.getString(R.string.category_utilities)
-            CAT_GAMES -> context.getString(R.string.category_games)
-            CAT_CREATIVITY -> context.getString(R.string.category_creativity)
-            CAT_INFO_READING -> context.getString(R.string.category_info_reading)
-            CAT_HEALTH -> context.getString(R.string.category_health)
-            CAT_SHOPPING -> context.getString(R.string.category_shopping)
-            CAT_TRAVEL -> context.getString(R.string.category_travel)
-            CAT_EDUCATION -> context.getString(R.string.category_education)
-            CAT_OTHER -> context.getString(R.string.category_other)
-            "Hidden Apps" -> context.getString(R.string.settings_hide_apps)
-            else -> key
+        return try {
+            when (key) {
+                CAT_SUGGESTIONS -> context.getString(R.string.category_suggestions)
+                CAT_RECENTLY_ADDED -> context.getString(R.string.category_recently_added)
+                CAT_SOCIAL -> context.getString(R.string.category_social)
+                CAT_ENTERTAINMENT -> context.getString(R.string.category_entertainment)
+                CAT_PRODUCTIVITY -> context.getString(R.string.category_productivity)
+                CAT_UTILITIES -> context.getString(R.string.category_utilities)
+                CAT_GAMES -> context.getString(R.string.category_games)
+                CAT_CREATIVITY -> context.getString(R.string.category_creativity)
+                CAT_INFO_READING -> context.getString(R.string.category_info_reading)
+                CAT_HEALTH -> context.getString(R.string.category_health)
+                CAT_SHOPPING -> context.getString(R.string.category_shopping)
+                CAT_TRAVEL -> context.getString(R.string.category_travel)
+                CAT_EDUCATION -> context.getString(R.string.category_education)
+                CAT_OTHER -> context.getString(R.string.category_other)
+                "Hidden Apps" -> context.getString(R.string.settings_hide_apps)
+                else -> key
+            }
+        } catch (e: Exception) {
+            key
         }
     }
 

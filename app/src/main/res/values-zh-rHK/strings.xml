@@ -772,4 +772,20 @@
     <string name="background_brightness">背景明度: %1$d%%</string>
     <string name="wallpaper_media_picker">相片 / MP4 影片 / GIF</string>
     <string name="wallpaper_media_picker_desc">從相簿選擇圖片、動態 GIF 或 MP4 影片動態桌布</string>
+    <string name="category_suggestions">建議</string>
+    <string name="category_recently_added">最近加入</string>
+    <string name="category_social">社交</string>
+    <string name="category_entertainment">娛樂</string>
+    <string name="category_productivity">生產力工具與財經</string>
+    <string name="category_utilities">工具程式</string>
+    <string name="category_games">遊戲</string>
+    <string name="category_creativity">創造力</string>
+    <string name="category_info_reading">資訊與閱讀</string>
+    <string name="category_health">健康與健身</string>
+    <string name="category_shopping">購物與美食</string>
+    <string name="category_travel">旅遊</string>
+    <string name="category_education">教育</string>
+    <string name="category_other">其他</string>
+    <string name="smart_library_sorting_title">智慧使用頻率排序</string>
+    <string name="smart_library_sorting_desc">根據應用程式開啟頻率動態自動排序資料夾</string>
 </resources>
