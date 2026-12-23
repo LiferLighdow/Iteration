@@ -172,7 +172,7 @@ fun SettingsMainScreen(
             SettingsMetadata(context.getString(R.string.change_icon_shape), "", Icons.Default.Category, primaryColor, onNavigateToIconTheme),
             SettingsMetadata(context.getString(R.string.icon_pack), "", Icons.Default.AutoFixHigh, primaryColor, onNavigateToIconTheme),
             SettingsMetadata(context.getString(R.string.settings_themed_icons), context.getString(R.string.settings_themed_icons_desc), Icons.Default.InvertColors, primaryColor, onNavigateToIconTheme),
-            SettingsMetadata(context.getString(R.string.settings_rename_apps), context.getString(R.string.settings_rename_apps_desc), Icons.Default.Edit, secondaryColor, onNavigateToRenameApps),
+            SettingsMetadata(context.getString(R.string.app_management_center_title), context.getString(R.string.app_management_center_desc), Icons.Default.Edit, secondaryColor, onNavigateToRenameApps),
             
             // --- 桌面與 Dock 子項 ---
             SettingsMetadata(context.getString(R.string.show_minus_one), context.getString(R.string.show_minus_one_desc), Icons.Default.AutoAwesomeMotion, primaryColor, onNavigateToDock),

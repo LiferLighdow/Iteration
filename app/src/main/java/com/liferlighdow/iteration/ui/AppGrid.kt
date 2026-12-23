@@ -90,6 +90,7 @@ import com.liferlighdow.iteration.viewmodel.*
 import com.liferlighdow.iteration.service.NotificationService
 import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.ui.widgets.*
+import com.liferlighdow.iteration.ui.dialogs.AppInfoDialog
 import com.liferlighdow.iteration.ui.dialogs.*
 import com.liferlighdow.iteration.data.AppModel
 import com.liferlighdow.iteration.data.WeatherProvider
@@ -173,6 +174,7 @@ fun AppGrid(
     var photoToPick by remember { mutableStateOf<WidgetModel?>(null) }
     var showCropDialogByUri by remember { mutableStateOf<Uri?>(null) }
     var appToRemoveOrUninstall by remember { mutableStateOf<AppModel?>(null) }
+    var appForInfo by remember { mutableStateOf<AppModel?>(null) }
 
     val photoPickerLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.GetContent()
@@ -588,7 +590,8 @@ fun AppGrid(
                                     },
                                     viewModel = viewModel,
                                     showLabel = showAppLabel,
-                                    onDeleteClick = { targetApp -> appToRemoveOrUninstall = targetApp }
+                                    onDeleteClick = { targetApp -> appToRemoveOrUninstall = targetApp },
+                                    onAppInfoClick = { app -> appForInfo = app }
                                 )
                             }
                         }
@@ -823,6 +826,14 @@ fun AppGrid(
                     }
                 }
             }
+        )
+    }
+
+    if (appForInfo != null) {
+        AppInfoDialog(
+            app = appForInfo!!,
+            viewModel = viewModel,
+            onDismiss = { appForInfo = null }
         )
     }
 }
@@ -1334,6 +1345,7 @@ private fun AppGridItem(
     onAppClick: () -> Unit,
     onEditApp: () -> Unit,
     onDeleteClick: (AppModel) -> Unit,
+    onAppInfoClick: (AppModel) -> Unit,
     notificationCountProvider: () -> Int,
     viewModel: MainViewModel,
     showLabel: Boolean = true
@@ -1478,15 +1490,7 @@ private fun AppGridItem(
                         text = { Text(stringResource(R.string.menu_app_info)) },
                         leadingIcon = { Icon(Icons.Default.Info, null) },
                         onClick = {
-                            try {
-                                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                                    data = Uri.fromParts("package", app.packageName, null)
-                                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                                }
-                                mContext.startActivity(intent)
-                            } catch (e: Exception) {
-                                Log.e("Iteration", "Open App Info failed", e)
-                            }
+                            onAppInfoClick(app)
                             onContextMenuDismiss()
                         }
                     )

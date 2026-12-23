@@ -81,6 +81,7 @@ import com.liferlighdow.iteration.viewmodel.*
 import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.viewmodel.addAppToHome
 import com.liferlighdow.iteration.data.AppModel
+import com.liferlighdow.iteration.ui.dialogs.AppInfoDialog
 import com.liferlighdow.iteration.utils.ActionMode
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -849,6 +850,7 @@ fun LibraryItemWithMenu(
 
     // 用於重新命名的狀態
     var showRenameDialog by remember { mutableStateOf(false) }
+    var showAppInfoDialog by remember { mutableStateOf(false) }
     var renameText by remember { mutableStateOf(app.label) }
 
     val menuOptions by viewModel.homeMenuOptions.collectAsState()
@@ -947,14 +949,7 @@ fun LibraryItemWithMenu(
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.menu_app_info)) },
                 leadingIcon = { Icon(Icons.Default.Info, null) },
-                onClick = {
-                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = Uri.parse("package:${app.packageName}")
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                    }
-                    mContext.startActivity(intent)
-                    dismissMenu()
-                }
+                onClick = { showAppInfoDialog = true; dismissMenu() }
             )
             if (!app.isSystem) {
                 HorizontalDivider()
@@ -1008,6 +1003,14 @@ fun LibraryItemWithMenu(
             dismissButton = {
                 TextButton(onClick = { showRenameDialog = false }) { Text(stringResource(R.string.cancel)) }
             }
+        )
+    }
+
+    if (showAppInfoDialog) {
+        AppInfoDialog(
+            app = app,
+            viewModel = viewModel,
+            onDismiss = { showAppInfoDialog = false }
         )
     }
 }

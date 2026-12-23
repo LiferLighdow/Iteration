@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.data.AppModel
+import com.liferlighdow.iteration.ui.dialogs.AppInfoDialog
 import com.liferlighdow.iteration.utils.IconShape
 import com.liferlighdow.iteration.viewmodel.*
 
@@ -347,19 +348,17 @@ fun RenameAppsScreen(onBack: () -> Unit) {
         else base.filter { it.label.contains(searchQuery, ignoreCase = true) }
     }
 
-    var editingApp by remember { mutableStateOf<AppModel?>(null) }
-    var newLabel by remember { mutableStateOf("") }
+    var selectedAppForInfo by remember { mutableStateOf<AppModel?>(null) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.settings_rename_apps)) },
+                title = { Text(stringResource(R.string.app_management_center_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
-                },
-                actions = {}
+                }
             )
         }
     ) { innerPadding ->
@@ -370,6 +369,7 @@ fun RenameAppsScreen(onBack: () -> Unit) {
                 items(filteredApps, key = { it.uniqueId }) { app ->
                     ListItem(
                         headlineContent = { Text(app.label) },
+                        supportingContent = { Text(app.packageName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) },
                         leadingContent = {
                             val appIcon = viewModel.getIcon(app.uniqueId)
                             if (appIcon != null) {
@@ -388,31 +388,20 @@ fun RenameAppsScreen(onBack: () -> Unit) {
                             }
                         },
                         trailingContent = {
-                            Row {
-                                IconButton(onClick = { viewModel.setCustomLabel(if (app.isPWA) app.uniqueId else app.packageName, "") }) {
-                                    Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.restore_default), tint = MaterialTheme.colorScheme.primary)
-                                }
-                                IconButton(onClick = { editingApp = app; newLabel = app.label }) {
-                                    Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.rename), tint = MaterialTheme.colorScheme.primary)
-                                }
+                            IconButton(onClick = { selectedAppForInfo = app }) {
+                                Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             }
-                        }
+                        },
+                        modifier = Modifier.clickable { selectedAppForInfo = app }
                     )
                 }
             }
         }
-        if (editingApp != null) {
-            AlertDialog(
-                onDismissRequest = { editingApp = null },
-                title = { Text(stringResource(R.string.rename_app_title, editingApp?.label ?: "")) },
-                text = { OutlinedTextField(value = newLabel, onValueChange = { newLabel = it }, label = { Text(stringResource(R.string.new_label_hint)) }, singleLine = true) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        editingApp?.let { viewModel.setCustomLabel(if (it.isPWA) it.uniqueId else it.packageName, newLabel) }
-                        editingApp = null
-                    }) { Text(stringResource(R.string.save)) }
-                },
-                dismissButton = { TextButton(onClick = { editingApp = null }) { Text(stringResource(R.string.cancel)) } }
+        if (selectedAppForInfo != null) {
+            AppInfoDialog(
+                app = selectedAppForInfo!!,
+                viewModel = viewModel,
+                onDismiss = { selectedAppForInfo = null }
             )
         }
     }

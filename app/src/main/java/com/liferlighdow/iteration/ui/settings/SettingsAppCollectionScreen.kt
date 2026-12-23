@@ -358,8 +358,52 @@ fun SettingsAppCollectionScreen(
                             } else {
                                 userCategories.forEachIndexed { index, category ->
                                     val displayName = IosCategoryMapper.getCategoryDisplayName(context, category)
+                                    val pm = context.packageManager
+                                    val normalApps = remember(allApps) { allApps.filter { !it.isHidden && !it.isFrozen && !it.isPrivate } }
+                                    val categoryAppsCount = remember(normalApps, category) {
+                                        normalApps.count { app ->
+                                            if (app.displayCategory == category) return@count true
+                                            val mapped = if (app.displayCategory.isNotBlank() && app.displayCategory != "Other" && app.displayCategory != "其他" && app.displayCategory != "其他類別") {
+                                                app.displayCategory
+                                            } else {
+                                                val appInfo = try { pm.getApplicationInfo(app.packageName, 0) } catch (e: Exception) { null }
+                                                IosCategoryMapper.mapToIosCategory(appInfo, app.packageName, app.label)
+                                            }
+                                            mapped == category
+                                        }
+                                    }
+                                    val hasApps = categoryAppsCount > 0
+                                    val textColor = if (hasApps) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+
+                                    val isBuiltIn = category in listOf(
+                                        IosCategoryMapper.CAT_SOCIAL,
+                                        IosCategoryMapper.CAT_ENTERTAINMENT,
+                                        IosCategoryMapper.CAT_PRODUCTIVITY,
+                                        IosCategoryMapper.CAT_UTILITIES,
+                                        IosCategoryMapper.CAT_GAMES,
+                                        IosCategoryMapper.CAT_CREATIVITY,
+                                        IosCategoryMapper.CAT_INFO_READING,
+                                        IosCategoryMapper.CAT_HEALTH,
+                                        IosCategoryMapper.CAT_SHOPPING,
+                                        IosCategoryMapper.CAT_TRAVEL,
+                                        IosCategoryMapper.CAT_EDUCATION,
+                                        IosCategoryMapper.CAT_OTHER
+                                    )
                                     ListItem(
-                                        headlineContent = { Text(displayName) },
+                                        headlineContent = {
+                                            Text(
+                                                text = displayName,
+                                                color = textColor,
+                                                fontWeight = if (hasApps) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Normal
+                                            )
+                                        },
+                                        supportingContent = {
+                                            Text(
+                                                text = if (hasApps) "$categoryAppsCount apps" else stringResource(R.string.empty_category),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = if (hasApps) MaterialTheme.colorScheme.primary.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+                                            )
+                                        },
                                         trailingContent = {
                                             Row {
                                                 IconButton(onClick = { categoryToManage = category; renameInput = category }) {
@@ -377,8 +421,10 @@ fun SettingsAppCollectionScreen(
                                                 ) {
                                                     Icon(Icons.Default.ArrowDownward, contentDescription = stringResource(R.string.move_down), tint = if (index < userCategories.size - 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
                                                 }
-                                                IconButton(onClick = { viewModel.deleteUserCategory(category) }) {
-                                                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.remove_from_list), tint = MaterialTheme.colorScheme.error)
+                                                if (!isBuiltIn) {
+                                                    IconButton(onClick = { viewModel.deleteUserCategory(category) }) {
+                                                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.remove_from_list), tint = MaterialTheme.colorScheme.error)
+                                                    }
                                                 }
                                             }
                                         },

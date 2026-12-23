@@ -103,6 +103,12 @@
     <string name="greenify_desc">Prevent selected apps from running in the background to save resources.</string>
     <string name="settings_rename_apps">Rename Apps</string>
     <string name="settings_rename_apps_desc">Customize app labels on home screen</string>
+    <string name="app_management_center_title">App Management Center</string>
+    <string name="app_management_center_desc">Manage app labels, info, hide and freeze status</string>
+    <string name="app_info_version">Version</string>
+    <string name="app_info_package">Package Name</string>
+    <string name="app_info_install_time">Installed Time</string>
+    <string name="app_info_system_settings">System App Info</string>
     <string name="settings_change_icon">Change Apps Icon</string>
     <string name="settings_change_icon_desc">Customize app icons with your images</string>
     <string name="settings_library">App Library Settings</string>
@@ -825,4 +831,5 @@
     <string name="category_other">Other</string>
     <string name="smart_library_sorting_title">Show Suggestions &amp; Recently Added</string>
     <string name="smart_library_sorting_desc">Display Suggestions and Recently Added folders at the top of App Library</string>
+    <string name="empty_category">Empty</string>
 </resources>

@@ -95,6 +95,12 @@
     <string name="greenify_desc">限制所選應用在背景執行，以節省系統資源。</string>
     <string name="settings_rename_apps">重新命名應用程式</string>
     <string name="settings_rename_apps_desc">自訂主畫面上的應用程式標籤</string>
+    <string name="app_management_center_title">應用管理中心</string>
+    <string name="app_management_center_desc">管理應用程式標籤、詳細資訊、隱藏與凍結狀態</string>
+    <string name="app_info_version">版本</string>
+    <string name="app_info_package">套件名稱</string>
+    <string name="app_info_install_time">安裝時間</string>
+    <string name="app_info_system_settings">系統應用程式資訊</string>
     <string name="settings_change_icon">更改應用程式圖示</string>
     <string name="settings_change_icon_desc">使用您的圖片自訂應用程式圖示</string>
     <string name="settings_library">應用程式庫設定</string>
@@ -828,4 +834,5 @@
     <string name="category_other">其他</string>
     <string name="smart_library_sorting_title">顯示「建議」與「最近加入」</string>
     <string name="smart_library_sorting_desc">在應用程式庫頂部顯示「建議」與「最近加入」資料夾</string>
+    <string name="empty_category">無應用程式</string>
 </resources>

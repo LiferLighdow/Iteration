@@ -952,22 +952,11 @@ fun AdvancedSettingsScreen(onBack: () -> Unit) {
                     val pagerSnapThreshold by viewModel.pagerSnapThreshold.collectAsState()
                     val pagerDampingRatio by viewModel.pagerDampingRatio.collectAsState()
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            stringResource(R.string.pager_settings_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        TextButton(onClick = { viewModel.resetPagerAnimationSettings() }) {
-                            Icon(Icons.Default.Restore, null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text(stringResource(R.string.restore_default))
-                        }
-                    }
+                    Text(
+                        stringResource(R.string.pager_settings_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                     Spacer(modifier = Modifier.height(16.dp))
 
                     // Snap Threshold
@@ -1019,25 +1008,11 @@ fun AdvancedSettingsScreen(onBack: () -> Unit) {
                     // --- Desktop Long Press Duration ---
                     val desktopLongPressTimeout by viewModel.desktopLongPressTimeout.collectAsState()
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            stringResource(R.string.desktop_long_press_duration_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        TextButton(
-                            onClick = { viewModel.setDesktopLongPressTimeout(500L) },
-                            enabled = desktopLongPressTimeout != 500L
-                        ) {
-                            Icon(Icons.Default.Restore, null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text(stringResource(R.string.restore_default))
-                        }
-                    }
+                    Text(
+                        stringResource(R.string.desktop_long_press_duration_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                     Text(
                         stringResource(R.string.desktop_long_press_duration_desc),
                         style = MaterialTheme.typography.bodySmall,
