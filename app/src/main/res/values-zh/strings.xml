@@ -807,6 +807,6 @@
     <string name="category_travel">旅游</string>
     <string name="category_education">教育</string>
     <string name="category_other">其他</string>
-    <string name="smart_library_sorting_title">智能使用频率排序</string>
-    <string name="smart_library_sorting_desc">根据应用程序开启频率动态自动排序文件夹</string>
+    <string name="smart_library_sorting_title">显示“建议”与“最近添加”</string>
+    <string name="smart_library_sorting_desc">在应用程序库顶部显示“建议”与“最近添加”文件夹</string>
 </resources>

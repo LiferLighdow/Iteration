@@ -182,33 +182,31 @@ fun AppLibraryPage(
         val grouped = mappedApps.groupBy({ it.second }, { it.first })
         val result = mutableListOf<Pair<String, List<AppModel>>>()
 
+        // 1. 若開關開啟，在最頂部加入「建議」與「最近加入」
         if (smartLibrarySorting) {
-            // 頂部固定 1：建議 Suggestions (取最常用前 4 個)
             val suggestedList = normalApps.sortedByDescending { appLaunchCounts[it.packageName] ?: 0 }.take(4)
             if (suggestedList.isNotEmpty()) {
                 result.add(IosCategoryMapper.CAT_SUGGESTIONS to suggestedList)
             }
 
-            // 頂部固定 2：最近加入 Recently Added (取前 4 個)
             val recentList = normalApps.take(4)
             if (recentList.isNotEmpty()) {
                 result.add(IosCategoryMapper.CAT_RECENTLY_ADDED to recentList)
             }
+        }
 
-            // 動態使用頻率排序資料夾
-            val dynamicCategories = grouped.map { (catName, apps) ->
-                val score = apps.sumOf { appLaunchCounts[it.packageName] ?: 0 }
-                Triple(catName, apps, score)
-            }.sortedByDescending { it.third }
-
-            dynamicCategories.forEach { (catName, apps, _) ->
-                if (catName != IosCategoryMapper.CAT_SUGGESTIONS && catName != IosCategoryMapper.CAT_RECENTLY_ADDED) {
-                    result.add(catName to apps)
-                }
+        // 2. 所有資料夾順序嚴格 100% 遵照使用者在設定中排好的 userCategories 順序！
+        userCategories.forEach { name ->
+            if (name != IosCategoryMapper.CAT_SUGGESTIONS && name != IosCategoryMapper.CAT_RECENTLY_ADDED) {
+                grouped[name]?.let { result.add(name to it) }
             }
-        } else {
-            userCategories.forEach { name -> grouped[name]?.let { result.add(name to it) } }
-            grouped.forEach { (name, apps) -> if (!userCatSet.contains(name)) result.add(name to apps) }
+        }
+
+        // 3. 補齊尚未列於 userCategories 的其他現有資料夾
+        grouped.forEach { (name, apps) ->
+            if (!userCatSet.contains(name) && name != IosCategoryMapper.CAT_SUGGESTIONS && name != IosCategoryMapper.CAT_RECENTLY_ADDED) {
+                result.add(name to apps)
+            }
         }
 
         result
@@ -558,6 +556,19 @@ fun AppLibraryPage(
                 }
             } else {
                 val haptic = LocalHapticFeedback.current
+                val folderList = remember(categories, suggestedApps, showHiddenFolder, hiddenApps, smartLibrarySorting) {
+                    val list = mutableListOf<Pair<String, List<AppModel>>>()
+                    if (!smartLibrarySorting && suggestedApps.isNotEmpty()) {
+                        list.add("Suggestions" to suggestedApps.take(4))
+                    }
+                    list.addAll(categories)
+                    if (showHiddenFolder) {
+                        list.add("Hidden Apps" to hiddenApps)
+                    }
+                    val seenKeys = mutableSetOf<String>()
+                    list.filter { seenKeys.add(it.first) }
+                }
+
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
                     modifier = Modifier.fillMaxSize(),
@@ -565,11 +576,6 @@ fun AppLibraryPage(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(bottom = 32.dp)
                 ) {
-                    val folderList = mutableListOf<Pair<String, List<AppModel>>>()
-                    if (suggestedApps.isNotEmpty()) folderList.add("Suggestions" to suggestedApps.take(4))
-                    folderList.addAll(categories)
-
-                    if (showHiddenFolder) folderList.add("Hidden Apps" to hiddenApps)
 
                     // 優化點：加入穩定的 key，提升列表重組效能
                     items(folderList, key = { it.first }) { (name, apps) ->

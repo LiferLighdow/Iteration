@@ -823,6 +823,6 @@
     <string name="category_travel">Travel</string>
     <string name="category_education">Education</string>
     <string name="category_other">Other</string>
-    <string name="smart_library_sorting_title">Smart Frequency Sorting</string>
-    <string name="smart_library_sorting_desc">Dynamically rank App Library folders by launch frequency</string>
+    <string name="smart_library_sorting_title">Show Suggestions &amp; Recently Added</string>
+    <string name="smart_library_sorting_desc">Display Suggestions and Recently Added folders at the top of App Library</string>
 </resources>

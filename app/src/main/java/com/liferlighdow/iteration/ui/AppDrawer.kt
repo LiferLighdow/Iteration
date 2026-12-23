@@ -20,11 +20,12 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -55,7 +56,7 @@ import com.liferlighdow.iteration.data.DrawerStyle
 import com.liferlighdow.iteration.data.LiquidGlassComponent
 import com.liferlighdow.iteration.utils.CjkStrokeHelper
 import com.liferlighdow.iteration.viewmodel.MainViewModel
-import com.liferlighdow.iteration.viewmodel.getIcon
+import com.liferlighdow.iteration.viewmodel.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -665,65 +666,218 @@ private fun DrawerAppItem(
     onAppClick: (Offset) -> Unit,
     onAppLongClick: () -> Unit
 ) {
+    val mContext = androidx.compose.ui.platform.LocalContext.current
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    var showMenu by remember { mutableStateOf(false) }
+    var itemPosition by remember { mutableStateOf(Offset.Zero) }
+
+    var showRenameDialog by remember { mutableStateOf(false) }
+    var renameText by remember { mutableStateOf(app.label) }
+
+    val menuOptions by viewModel.homeMenuOptions.collectAsState()
+
+    val shortcuts = remember(showMenu) {
+        if (showMenu && menuOptions.contains("shortcuts") && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N_MR1) {
+            viewModel.getAppShortcuts(app.packageName, app.userId)
+        } else emptyList()
+    }
+
     val appIcon = remember(app.uniqueId, iconSignal) {
         viewModel.getIcon(app.uniqueId)
     }
 
     val currentShape = com.liferlighdow.iteration.ui.components.getAppIconShape(iconCornerRadius, iconSize)
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .combinedClickable(
-                onClick = { onAppClick(Offset.Zero) },
-                onLongClick = onAppLongClick
-            )
-            .padding(vertical = 4.dp)
-    ) {
-        Box(
+    Box(modifier = Modifier.onGloballyPositioned { itemPosition = it.positionInRoot() }) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-                .size(iconSize)
-                .clip(currentShape),
-            contentAlignment = Alignment.Center
-        ) {
-            if (appIcon != null) {
-                Image(
-                    bitmap = appIcon,
-                    contentDescription = app.label,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize()
-                )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = app.label.take(1),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .pointerInput(app.uniqueId) {
+                    detectTapGestures(
+                        onPress = {
+                            viewModel.setPressedItemId(app.uniqueId)
+                            try { awaitRelease() } finally { viewModel.setPressedItemId(null) }
+                        },
+                        onTap = { onAppClick(itemPosition) },
+                        onLongPress = {
+                            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                            viewModel.setActiveContextMenuId(app.uniqueId)
+                            showMenu = true
+                            onAppLongClick()
+                        }
                     )
                 }
+                .padding(vertical = 4.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(iconSize)
+                    .clip(currentShape),
+                contentAlignment = Alignment.Center
+            ) {
+                if (appIcon != null) {
+                    Image(
+                        bitmap = appIcon,
+                        contentDescription = app.label,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = app.label.take(1),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                }
             }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+            val textColor = if (isDarkTheme) Color.White else MaterialTheme.colorScheme.onSurface
+
+            Text(
+                text = app.label,
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
+                color = textColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
 
-        Spacer(modifier = Modifier.height(6.dp))
+        val dismissMenu = {
+            showMenu = false
+            viewModel.clearFocusState()
+        }
 
-        val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-        val textColor = if (isDarkTheme) Color.White else MaterialTheme.colorScheme.onSurface
+        DropdownMenu(
+            expanded = showMenu,
+            onDismissRequest = dismissMenu,
+            shape = RoundedCornerShape(20.dp)
+        ) {
+            val actionMode by viewModel.actionMode.collectAsState()
+            if (menuOptions.contains("freeze") && (actionMode == com.liferlighdow.iteration.utils.ActionMode.SHIZUKU || actionMode == com.liferlighdow.iteration.utils.ActionMode.ROOT)) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(if (app.isFrozen) R.string.unfreeze else R.string.freeze)) },
+                    leadingIcon = { Icon(Icons.Default.AcUnit, null) },
+                    onClick = { viewModel.toggleFreezeApp(app, mContext); dismissMenu() }
+                )
+                HorizontalDivider()
+            }
 
-        Text(
-            text = app.label,
-            style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
-            color = textColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N_MR1 && shortcuts.isNotEmpty()) {
+                shortcuts.forEach { shortcut ->
+                    DropdownMenuItem(
+                        text = {
+                            @Suppress("NewApi")
+                            Text(shortcut.shortLabel?.toString() ?: shortcut.longLabel?.toString() ?: "")
+                        },
+                        leadingIcon = {
+                            val icon = viewModel.getShortcutIcon(shortcut)
+                            if (icon != null) {
+                                Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(24.dp))
+                            }
+                        },
+                        onClick = {
+                            @Suppress("NewApi")
+                            viewModel.launchShortcut(app.packageName, shortcut.id, app.userId)
+                            dismissMenu()
+                        }
+                    )
+                }
+                HorizontalDivider()
+            }
+
+            if (!app.isPrivate) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.menu_add_to_home)) },
+                    leadingIcon = { Icon(Icons.Default.Add, null) },
+                    onClick = { viewModel.addAppToHome(app.uniqueId); dismissMenu() }
+                )
+            }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.rename)) },
+                leadingIcon = { Icon(Icons.Default.Edit, null) },
+                onClick = { showRenameDialog = true; dismissMenu() }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(if (app.isHidden) R.string.unhide else R.string.hide)) },
+                leadingIcon = { Icon(if (app.isHidden) Icons.Default.Visibility else Icons.Default.VisibilityOff, null) },
+                onClick = { viewModel.toggleHiddenApp(app.packageName); dismissMenu() }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_app_info)) },
+                leadingIcon = { Icon(Icons.Default.Info, null) },
+                onClick = {
+                    val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = android.net.Uri.parse("package:${app.packageName}")
+                        flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                    }
+                    mContext.startActivity(intent)
+                    dismissMenu()
+                }
+            )
+            if (!app.isSystem) {
+                HorizontalDivider()
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.menu_uninstall)) },
+                    leadingIcon = { Icon(Icons.Default.Delete, null) },
+                    onClick = {
+                        if (app.isPWA) {
+                            showNativeUninstallDialog(mContext, app.label) {
+                                viewModel.deletePWA(app)
+                            }
+                            dismissMenu()
+                            return@DropdownMenuItem
+                        }
+                        try {
+                            val intent = android.content.Intent(android.content.Intent.ACTION_DELETE).apply {
+                                data = android.net.Uri.fromParts("package", app.packageName, null)
+                                flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                            }
+                            mContext.startActivity(intent)
+                        } catch (e: Exception) {
+                            android.util.Log.e("Iteration", "Uninstall failed", e)
+                        }
+                        dismissMenu()
+                    }
+                )
+            }
+        }
+    }
+
+    if (showRenameDialog) {
+        AlertDialog(
+            onDismissRequest = { showRenameDialog = false },
+            title = { Text(stringResource(R.string.rename_app)) },
+            text = {
+                OutlinedTextField(
+                    value = renameText,
+                    onValueChange = { renameText = it },
+                    label = { Text(stringResource(R.string.new_label_hint)) },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    viewModel.setCustomLabel(if (app.isPWA) app.uniqueId else app.packageName, renameText)
+                    showRenameDialog = false
+                }) { Text(stringResource(R.string.save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRenameDialog = false }) { Text(stringResource(R.string.cancel)) }
+            }
         )
     }
 }

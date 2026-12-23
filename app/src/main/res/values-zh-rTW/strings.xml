@@ -826,6 +826,6 @@
     <string name="category_travel">旅遊</string>
     <string name="category_education">教育</string>
     <string name="category_other">其他</string>
-    <string name="smart_library_sorting_title">智慧使用頻率排序</string>
-    <string name="smart_library_sorting_desc">根據應用程式開啟頻率動態自動排序資料夾</string>
+    <string name="smart_library_sorting_title">顯示「建議」與「最近加入」</string>
+    <string name="smart_library_sorting_desc">在應用程式庫頂部顯示「建議」與「最近加入」資料夾</string>
 </resources>

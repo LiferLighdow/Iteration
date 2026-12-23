@@ -346,24 +346,9 @@ fun SettingsAppCollectionScreen(
                         Spacer(modifier = Modifier.height(16.dp))
 
                         val context = LocalContext.current
-                        val activeCategories = remember(userCategories, allApps) {
-                            val pm = context.packageManager
-                            val normalApps = allApps.filter { !it.isHidden && !it.isFrozen && !it.isPrivate }
-                            userCategories.filter { cat ->
-                                normalApps.any { app ->
-                                    val appCat = if (app.displayCategory.isNotBlank() && app.displayCategory != "Other" && app.displayCategory != "其他" && app.displayCategory != "其他類別") {
-                                        app.displayCategory
-                                    } else {
-                                        val appInfo = try { pm.getApplicationInfo(app.packageName, 0) } catch (e: Exception) { null }
-                                        IosCategoryMapper.mapToIosCategory(appInfo, app.packageName, app.label)
-                                    }
-                                    appCat == cat || app.displayCategory == cat
-                                }
-                            }
-                        }
 
                         SettingsSection(title = stringResource(R.string.managed_folders_ordered)) {
-                            if (activeCategories.isEmpty()) {
+                            if (userCategories.isEmpty()) {
                                 Text(
                                     stringResource(R.string.no_folders_managed),
                                     style = MaterialTheme.typography.bodySmall,
@@ -371,7 +356,7 @@ fun SettingsAppCollectionScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             } else {
-                                activeCategories.forEachIndexed { index, category ->
+                                userCategories.forEachIndexed { index, category ->
                                     val displayName = IosCategoryMapper.getCategoryDisplayName(context, category)
                                     ListItem(
                                         headlineContent = { Text(displayName) },
@@ -387,10 +372,10 @@ fun SettingsAppCollectionScreen(
                                                     Icon(Icons.Default.ArrowUpward, contentDescription = stringResource(R.string.move_up), tint = if (index > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
                                                 }
                                                 IconButton(
-                                                    enabled = index < activeCategories.size - 1,
+                                                    enabled = index < userCategories.size - 1,
                                                     onClick = { viewModel.moveUserCategory(index, index + 1) }
                                                 ) {
-                                                    Icon(Icons.Default.ArrowDownward, contentDescription = stringResource(R.string.move_down), tint = if (index < activeCategories.size - 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
+                                                    Icon(Icons.Default.ArrowDownward, contentDescription = stringResource(R.string.move_down), tint = if (index < userCategories.size - 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
                                                 }
                                                 IconButton(onClick = { viewModel.deleteUserCategory(category) }) {
                                                     Icon(Icons.Default.Close, contentDescription = stringResource(R.string.remove_from_list), tint = MaterialTheme.colorScheme.error)
@@ -444,8 +429,19 @@ fun SettingsAppCollectionScreen(
         // --- 管理分類與成員 App Dialog ---
         val currentCategory = categoryToManage
         if (currentCategory != null) {
+            val context = LocalContext.current
             val categoryApps = remember(allApps, currentCategory) {
-                allApps.filter { it.displayCategory == currentCategory }
+                val pm = context.packageManager
+                val normalApps = allApps.filter { !it.isHidden && !it.isFrozen && !it.isPrivate }
+                normalApps.filter { app ->
+                    val mappedCategory = if (app.displayCategory.isNotBlank() && app.displayCategory != "Other" && app.displayCategory != "其他" && app.displayCategory != "其他類別") {
+                        app.displayCategory
+                    } else {
+                        val appInfo = try { pm.getApplicationInfo(app.packageName, 0) } catch (e: Exception) { null }
+                        IosCategoryMapper.mapToIosCategory(appInfo, app.packageName, app.label)
+                    }
+                    mappedCategory == currentCategory || app.displayCategory == currentCategory
+                }
             }
             val iconSignal by viewModel.iconUpdateSignal.collectAsState()
 
@@ -458,25 +454,50 @@ fun SettingsAppCollectionScreen(
                             .fillMaxWidth()
                             .heightIn(max = 420.dp)
                     ) {
-                        OutlinedTextField(
-                            value = renameInput,
-                            onValueChange = { renameInput = it },
-                            label = { Text(stringResource(R.string.category_name_label)) },
-                            singleLine = true,
-                            trailingIcon = {
-                                IconButton(
-                                    onClick = {
-                                        if (renameInput.isNotBlank() && renameInput != currentCategory) {
-                                            viewModel.renameCategory(currentCategory, renameInput.trim())
-                                            categoryToManage = renameInput.trim()
-                                        }
-                                    }
-                                ) {
-                                    Icon(Icons.Default.Check, contentDescription = stringResource(R.string.confirm), tint = MaterialTheme.colorScheme.primary)
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth()
+                        val isBuiltIn = currentCategory in listOf(
+                            IosCategoryMapper.CAT_SOCIAL,
+                            IosCategoryMapper.CAT_ENTERTAINMENT,
+                            IosCategoryMapper.CAT_PRODUCTIVITY,
+                            IosCategoryMapper.CAT_UTILITIES,
+                            IosCategoryMapper.CAT_GAMES,
+                            IosCategoryMapper.CAT_CREATIVITY,
+                            IosCategoryMapper.CAT_INFO_READING,
+                            IosCategoryMapper.CAT_HEALTH,
+                            IosCategoryMapper.CAT_SHOPPING,
+                            IosCategoryMapper.CAT_TRAVEL,
+                            IosCategoryMapper.CAT_EDUCATION,
+                            IosCategoryMapper.CAT_OTHER
                         )
+
+                        if (isBuiltIn) {
+                            Text(
+                                text = IosCategoryMapper.getCategoryDisplayName(context, currentCategory),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(vertical = 4.dp)
+                            )
+                        } else {
+                            OutlinedTextField(
+                                value = renameInput,
+                                onValueChange = { renameInput = it },
+                                label = { Text(stringResource(R.string.category_name_label)) },
+                                singleLine = true,
+                                trailingIcon = {
+                                    IconButton(
+                                        onClick = {
+                                            if (renameInput.isNotBlank() && renameInput != currentCategory) {
+                                                viewModel.renameCategory(currentCategory, renameInput.trim())
+                                                categoryToManage = renameInput.trim()
+                                            }
+                                        }
+                                    ) {
+                                        Icon(Icons.Default.Check, contentDescription = stringResource(R.string.confirm), tint = MaterialTheme.colorScheme.primary)
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
 
                         Spacer(modifier = Modifier.height(16.dp))
 
