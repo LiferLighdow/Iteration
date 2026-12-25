@@ -38,7 +38,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.ui.unit.Dp
-import com.kyant.backdrop.Backdrop
+import com.styropyr0.prismal.PrismalBackdrop
 import com.liferlighdow.iteration.utils.IconShape
 import com.liferlighdow.iteration.utils.ActionMode
 import com.liferlighdow.iteration.viewmodel.*
@@ -54,7 +54,7 @@ fun Dock(
     iconSize: Dp,
     horizontalPadding: Dp = 12.dp,
     isLiquidGlass: Boolean = false,
-    backdrop: Backdrop,
+    backdrop: PrismalBackdrop,
     dockStyle: DockStyle = DockStyle.MODERN,
     dockCornerRadius: Float = 42f,
     iconCornerRadius: Float = 0.25f,
@@ -326,7 +326,7 @@ fun Dock(
 @Composable
 fun SearchPill(
     isLiquidGlass: Boolean,
-    backdrop: Backdrop?,
+    backdrop: PrismalBackdrop?,
     blurRadius: Float,
     refractionHeight: Float,
     refractionAmount: Float,

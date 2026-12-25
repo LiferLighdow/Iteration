@@ -22,7 +22,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.kyant.backdrop.Backdrop
+import com.styropyr0.prismal.PrismalBackdrop
 import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.data.WidgetModel
 import com.liferlighdow.iteration.data.WidgetType
@@ -77,7 +77,7 @@ fun StackWidget(
     widget: WidgetModel,
     viewModel: MainViewModel,
     modifier: Modifier = Modifier,
-    backdrop: Backdrop? = null,
+    backdrop: PrismalBackdrop? = null,
     isMinusOnePage: Boolean = false,
     onLongClick: (() -> Unit)? = null,
     onTap: (() -> Unit)? = null

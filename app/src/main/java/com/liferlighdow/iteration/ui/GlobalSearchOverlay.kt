@@ -38,7 +38,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.kyant.backdrop.Backdrop
+import com.styropyr0.prismal.PrismalBackdrop
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.liferlighdow.iteration.ui.search.*
 import com.liferlighdow.iteration.utils.IconShape
@@ -67,7 +67,7 @@ fun GlobalSearchOverlay(
     iconCornerRadius: Float,
     isLiquidGlassEnabled: Boolean,
     isLiquidGlassGlobalSearchEnabled: Boolean,
-    backdrop: Backdrop?,
+    backdrop: PrismalBackdrop?,
     blurRadius: Float,
     refractionHeight: Float,
     refractionAmount: Float,
@@ -108,16 +108,19 @@ fun GlobalSearchOverlay(
     var showPrivateManager by remember { mutableStateOf(false) }
     var appToUnfreeze by remember { mutableStateOf<AppModel?>(null) }
 
-    // 自動清除焦點邏輯：當鍵盤放下時，主動清除搜尋框焦點
+    // 僅在鍵盤從「顯示」轉為「隱藏」時清除搜尋框焦點，避免開啟瞬間誤觸發 clearFocus()
     val isKeyboardVisible = WindowInsets.ime.getBottom(density) > 0
-    LaunchedEffect(isKeyboardVisible) {
-        if (!isKeyboardVisible && isVisible) {
+    var wasKeyboardVisible by remember { mutableStateOf(false) }
+    LaunchedEffect(isKeyboardVisible, isVisible) {
+        if (wasKeyboardVisible && !isKeyboardVisible && isVisible) {
             focusManager.clearFocus()
         }
+        wasKeyboardVisible = isKeyboardVisible
     }
 
     LaunchedEffect(isVisible) {
         if (!isVisible) {
+            keyboardController?.hide()
             searchViewModel.clear()
             focusManager.clearFocus(force = true)
         } else {
@@ -173,6 +176,7 @@ fun GlobalSearchOverlay(
                 onQueryChange = { searchViewModel.setQuery(it) },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp).graphicsLayer { translationY = (effectiveProgress - 1f) * 50f },
                 isGlass = true,
+                enabled = isVisible,
                 backdrop = backdrop,
                 focusRequester = focusRequester
             )

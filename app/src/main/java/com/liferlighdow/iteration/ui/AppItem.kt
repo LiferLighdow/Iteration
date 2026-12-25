@@ -40,7 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kyant.backdrop.Backdrop
+import com.styropyr0.prismal.PrismalBackdrop
 import com.liferlighdow.iteration.ui.components.getAppIconShape
 import com.liferlighdow.iteration.utils.IconShape
 import com.liferlighdow.iteration.viewmodel.MainViewModel
@@ -63,7 +63,7 @@ fun AppItem(
     showLabel: Boolean = true,
     iconSize: Dp = 62.dp,
     isLiquidGlass: Boolean = false,
-    backdrop: Backdrop? = null,
+    backdrop: PrismalBackdrop? = null,
     iconCornerRadius: Float = 0.25f,
     libraryCornerRadius: Float = 0.25f,
     blurRadius: Float = 0f,
@@ -377,7 +377,7 @@ fun FolderIconContent(
     app: AppModel,
     iconSize: Dp,
     isLiquidGlass: Boolean,
-    backdrop: Backdrop?,
+    backdrop: PrismalBackdrop?,
     iconCornerRadius: Float,
     libraryCornerRadius: Float,
     blurRadius: Float,

@@ -233,11 +233,25 @@ fun MainViewModel.exportConfig(): String {
             dockOpacity = _dockOpacity.value,
 
             dockCornerRadius = _dockCornerRadius.value,
+            dockOffset = _dockOffset.value,
             iconCacheSize = _iconCacheSize.value,
             updateCheckInterval = _updateCheckInterval.value,
             isDesktopLocked = _isDesktopLocked.value,
             isFreeGridEnabled = _isFreeGridEnabled.value,
             isMaterialYouEnabled = _isMaterialYouEnabled.value,
+            dynamicCalendarEnabled = _isDynamicCalendarEnabled.value,
+            dynamicClockEnabled = _isDynamicClockEnabled.value,
+            legacyIconUniform = _isLegacyIconUniformEnabled.value,
+            nightlyCleanupEnabled = _isNightlyCleanupEnabled.value,
+            provisionedBlurEnabled = _isProvisionedBlurEnabled.value,
+            provisionedBlurDock = _isProvisionedBlurDockEnabled.value,
+            provisionedBlurFolder = _isProvisionedBlurFolderEnabled.value,
+            provisionedBlurSearch = _isProvisionedBlurSearchEnabled.value,
+            provisionedBlurWidgets = _isProvisionedBlurWidgetsEnabled.value,
+            provisionedBlurButton = _isProvisionedBlurButtonEnabled.value,
+            provisionedBlurAppIcon = _isProvisionedBlurAppIconEnabled.value,
+            builtinIconSelectedPackages = _builtinIconSelectedPackages.value.filterNotNull().toSet(),
+            liquidGlassComponentConfigs = _liquidGlassComponentConfigs.value,
             pagerSnapThreshold = _pagerSnapThreshold.value,
             pagerDampingRatio = _pagerDampingRatio.value,
             useVNaviForPwa = _useVNaviForPwa.value,
@@ -251,7 +265,12 @@ fun MainViewModel.exportConfig(): String {
                 blur = _liquidGlassBlur.value,
                 refractionHeight = _liquidGlassRefractionHeight.value,
                 refractionAmount = _liquidGlassRefractionAmount.value,
-                chromaticAberration = _liquidGlassChromaticAberration.value
+                chromaticAberration = _liquidGlassChromaticAberration.value,
+                colorAdjustmentEnabled = _liquidGlassColorAdjustmentEnabled.value,
+                hue = _liquidGlassHue.value,
+                saturation = _liquidGlassSaturation.value,
+                brightness = _liquidGlassBrightness.value,
+                alpha = _liquidGlassAlpha.value
             ),
             gestures = GestureSettings(
                 doubleTapAction = _doubleTapAction.value,
@@ -279,6 +298,9 @@ fun MainViewModel.exportConfig(): String {
                 useOriginalBg = _customIconUseOriginalBg.value,
                 useDominantColor = _customIconUseDominantColor.value,
                 useDominantFgColor = _customIconUseDominantFgColor.value,
+                hue = _customIconHue.value,
+                saturation = _customIconSaturation.value,
+                brightness = _customIconBrightness.value,
                 fgHue = _customIconFgHue.value,
                 fgSaturation = _customIconFgSaturation.value,
                 fgBrightness = _customIconFgBrightness.value,
@@ -407,11 +429,25 @@ fun MainViewModel.applyConfig(config: LauncherConfig) {
         putFloat("dock_opacity", settings.dockOpacity)
 
         putFloat("dock_corner_radius", settings.dockCornerRadius)
+        putFloat("dock_offset", settings.dockOffset)
         putInt("icon_cache_size", settings.iconCacheSize)
         putInt("update_check_interval", settings.updateCheckInterval)
         putBoolean("is_desktop_locked", settings.isDesktopLocked)
         putBoolean("is_free_grid_enabled", settings.isFreeGridEnabled)
         putBoolean("material_you_enabled", settings.isMaterialYouEnabled)
+        putBoolean("dynamic_calendar_enabled", settings.dynamicCalendarEnabled)
+        putBoolean("dynamic_clock_enabled", settings.dynamicClockEnabled)
+        putBoolean("legacy_icon_uniform", settings.legacyIconUniform)
+        putBoolean("nightly_cleanup_enabled", settings.nightlyCleanupEnabled)
+        putBoolean("provisioned_blur_enabled", settings.provisionedBlurEnabled)
+        putBoolean("provisioned_blur_dock", settings.provisionedBlurDock)
+        putBoolean("provisioned_blur_folder", settings.provisionedBlurFolder)
+        putBoolean("provisioned_blur_search", settings.provisionedBlurSearch)
+        putBoolean("provisioned_blur_widgets", settings.provisionedBlurWidgets)
+        putBoolean("provisioned_blur_button", settings.provisionedBlurButton)
+        putBoolean("provisioned_blur_app_icon", settings.provisionedBlurAppIcon)
+        putStringSet("builtin_icon_selected_packages", settings.builtinIconSelectedPackages)
+        putString("liquid_glass_component_configs", kotlinx.serialization.json.Json.encodeToString(kotlinx.serialization.serializer(), settings.liquidGlassComponentConfigs))
         putFloat("pager_snap_threshold", settings.pagerSnapThreshold)
         putFloat("pager_damping_ratio", settings.pagerDampingRatio)
         putBoolean("use_vnavi_for_pwa", settings.useVNaviForPwa)
@@ -430,6 +466,11 @@ fun MainViewModel.applyConfig(config: LauncherConfig) {
         putFloat("liquid_glass_refraction_height", settings.glassParams.refractionHeight)
         putFloat("liquid_glass_refraction_amount", settings.glassParams.refractionAmount)
         putBoolean("liquid_glass_chromatic_aberration", settings.glassParams.chromaticAberration)
+        putBoolean("liquid_glass_color_adjustment_enabled", settings.glassParams.colorAdjustmentEnabled)
+        putFloat("liquid_glass_hue", settings.glassParams.hue)
+        putFloat("liquid_glass_saturation", settings.glassParams.saturation)
+        putFloat("liquid_glass_brightness", settings.glassParams.brightness)
+        putFloat("liquid_glass_alpha", settings.glassParams.alpha)
         
         putString("double_tap_action", settings.gestures.doubleTapAction.name)
         putString("swipe_up_action", settings.gestures.swipeUpAction.name)
@@ -460,6 +501,13 @@ fun MainViewModel.applyConfig(config: LauncherConfig) {
         putBoolean("custom_icon_use_original", settings.customIconSettings.useOriginal)
         putBoolean("custom_icon_use_original_bg", settings.customIconSettings.useOriginalBg)
         putBoolean("custom_icon_use_dominant_color", settings.customIconSettings.useDominantColor)
+        putBoolean("custom_icon_use_dominant_fg_color", settings.customIconSettings.useDominantFgColor)
+        putFloat("custom_icon_hue", settings.customIconSettings.hue)
+        putFloat("custom_icon_saturation", settings.customIconSettings.saturation)
+        putFloat("custom_icon_brightness", settings.customIconSettings.brightness)
+        putFloat("custom_icon_fg_hue", settings.customIconSettings.fgHue)
+        putFloat("custom_icon_fg_saturation", settings.customIconSettings.fgSaturation)
+        putFloat("custom_icon_fg_brightness", settings.customIconSettings.fgBrightness)
         putString("custom_icon_pack_package", settings.customIconSettings.iconPackPackage)
         
         putString("emoji_wallpaper_text", settings.emojiWallpaperText)
@@ -499,11 +547,25 @@ fun MainViewModel.applyConfig(config: LauncherConfig) {
     _dockOpacity.value = settings.dockOpacity
 
     _dockCornerRadius.value = settings.dockCornerRadius
+    _dockOffset.value = settings.dockOffset
     _iconCacheSize.value = settings.iconCacheSize
     _updateCheckInterval.value = settings.updateCheckInterval
     _isDesktopLocked.value = settings.isDesktopLocked
     _isFreeGridEnabled.value = settings.isFreeGridEnabled
     _isMaterialYouEnabled.value = settings.isMaterialYouEnabled
+    _isDynamicCalendarEnabled.value = settings.dynamicCalendarEnabled
+    _isDynamicClockEnabled.value = settings.dynamicClockEnabled
+    _isLegacyIconUniformEnabled.value = settings.legacyIconUniform
+    _isNightlyCleanupEnabled.value = settings.nightlyCleanupEnabled
+    _isProvisionedBlurEnabled.value = settings.provisionedBlurEnabled
+    _isProvisionedBlurDockEnabled.value = settings.provisionedBlurDock
+    _isProvisionedBlurFolderEnabled.value = settings.provisionedBlurFolder
+    _isProvisionedBlurSearchEnabled.value = settings.provisionedBlurSearch
+    _isProvisionedBlurWidgetsEnabled.value = settings.provisionedBlurWidgets
+    _isProvisionedBlurButtonEnabled.value = settings.provisionedBlurButton
+    _isProvisionedBlurAppIconEnabled.value = settings.provisionedBlurAppIcon
+    _builtinIconSelectedPackages.value = settings.builtinIconSelectedPackages
+    _liquidGlassComponentConfigs.value = settings.liquidGlassComponentConfigs
     _pagerSnapThreshold.value = settings.pagerSnapThreshold
     _pagerDampingRatio.value = settings.pagerDampingRatio
     _useVNaviForPwa.value = settings.useVNaviForPwa
@@ -512,6 +574,11 @@ fun MainViewModel.applyConfig(config: LauncherConfig) {
     _liquidGlassRefractionHeight.value = settings.glassParams.refractionHeight
     _liquidGlassRefractionAmount.value = settings.glassParams.refractionAmount
     _liquidGlassChromaticAberration.value = settings.glassParams.chromaticAberration
+    _liquidGlassColorAdjustmentEnabled.value = settings.glassParams.colorAdjustmentEnabled
+    _liquidGlassHue.value = settings.glassParams.hue
+    _liquidGlassSaturation.value = settings.glassParams.saturation
+    _liquidGlassBrightness.value = settings.glassParams.brightness
+    _liquidGlassAlpha.value = settings.glassParams.alpha
 
     _doubleTapAction.value = settings.gestures.doubleTapAction
     _swipeUpAction.value = settings.gestures.swipeUpAction
@@ -538,6 +605,12 @@ fun MainViewModel.applyConfig(config: LauncherConfig) {
     _customIconUseOriginalBg.value = settings.customIconSettings.useOriginalBg
     _customIconUseDominantColor.value = settings.customIconSettings.useDominantColor
     _customIconUseDominantFgColor.value = settings.customIconSettings.useDominantFgColor
+    _customIconHue.value = settings.customIconSettings.hue
+    _customIconSaturation.value = settings.customIconSettings.saturation
+    _customIconBrightness.value = settings.customIconSettings.brightness
+    _customIconFgHue.value = settings.customIconSettings.fgHue
+    _customIconFgSaturation.value = settings.customIconSettings.fgSaturation
+    _customIconFgBrightness.value = settings.customIconSettings.fgBrightness
     _customIconFgHue.value = settings.customIconSettings.fgHue
     _customIconFgSaturation.value = settings.customIconSettings.fgSaturation
     _customIconFgBrightness.value = settings.customIconSettings.fgBrightness

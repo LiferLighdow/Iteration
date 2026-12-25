@@ -27,8 +27,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kyant.backdrop.backdrops.layerBackdrop
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.styropyr0.prismal.sources.prismalGlassLayer
+import com.styropyr0.prismal.sources.rememberPrismalGlassLayer
 import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.ui.*
 import com.liferlighdow.iteration.data.*
@@ -415,7 +415,7 @@ fun EffectEditorBase(
     onAlphaChange: (Float) -> Unit
 ) {
     val rawWallpaper by viewModel.rawWallpaper.collectAsState()
-    val backdrop = rememberLayerBackdrop()
+    val backdrop = rememberPrismalGlassLayer()
     var glassOffset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
 
     LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -433,7 +433,7 @@ fun EffectEditorBase(
                         bitmap = rawWallpaper!!,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize().layerBackdrop(backdrop)
+                        modifier = Modifier.fillMaxSize().prismalGlassLayer(backdrop)
                     )
                 } else {
                     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant))

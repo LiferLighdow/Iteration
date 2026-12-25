@@ -73,7 +73,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kyant.backdrop.Backdrop
+import com.styropyr0.prismal.PrismalBackdrop
 import com.liferlighdow.iteration.utils.IconShape
 import com.liferlighdow.iteration.viewmodel.MainViewModel
 import com.liferlighdow.iteration.data.*
@@ -90,7 +90,7 @@ fun AppLibraryPage(
     allApps: List<AppModel>,
     isLiquidGlass: Boolean = false,
     isSearchLiquidGlass: Boolean = false,
-    backdrop: Backdrop? = null,
+    backdrop: PrismalBackdrop? = null,
     iconCornerRadius: Float = 0.25f,
     libraryCornerRadius: Float = 0.25f,
     blurRadius: Float = 0f,
@@ -119,16 +119,28 @@ fun AppLibraryPage(
     val focusManager = LocalFocusManager.current
     val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val dummyFocusRequester = remember { FocusRequester() }
+    val searchFocusRequester = remember { FocusRequester() }
+    var allowSearchFocus by remember { mutableStateOf(false) }
     val mContext = LocalContext.current
 
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(isPageVisible) {
         if (!isPageVisible) {
+            allowSearchFocus = false
             keyboardController?.hide()
             focusManager.clearFocus(force = true)
             viewModel.setLibrarySearchFocused(false)
             viewModel.setSearchQuery("")
+        }
+    }
+
+    LaunchedEffect(allowSearchFocus) {
+        if (allowSearchFocus) {
+            try {
+                searchFocusRequester.requestFocus()
+                keyboardController?.show()
+            } catch (_: Exception) {}
         }
     }
 
@@ -152,6 +164,7 @@ fun AppLibraryPage(
         if (selectedCategory != null && selectedCategory != "All") {
             viewModel.setSelectedCategory("All")
         } else {
+            allowSearchFocus = false
             keyboardController?.hide()
             focusManager.clearFocus(force = true)
             viewModel.setSearchQuery("")
@@ -235,67 +248,93 @@ fun AppLibraryPage(
                 Spacer(modifier = Modifier.width(4.dp))
             }
 
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { viewModel.setSearchQuery(it) },
-                enabled = isPageVisible,
-                modifier = Modifier
-                    .weight(1f)
-                    .onFocusChanged { 
-                        if (it.isFocused) {
-                            viewModel.setLibrarySearchFocused(true)
-                        }
-                    }
-                    .liquidGlass(
-                        enabled = isSearchLiquidGlass,
-                        backdrop = backdrop,
-                        cornerRadius = 28.dp,
-                        blurRadius = blurRadius,
-                        refractionHeight = refractionHeight,
-                        refractionAmount = refractionAmount,
-                        chromaticAberration = chromaticAberration,
-                        component = LiquidGlassComponent.SEARCH
-                    ),
-                placeholder = {
-                    Text(
-                        if (selectedCategory != null && selectedCategory != "All") "Search in $selectedCategory" else stringResource(
-                            R.string.library_hint),
-                        color = Color.White.copy(alpha = 0.6f)
-                    )
-                },
-                leadingIcon = { Icon(Icons.Default.Search, null, tint = Color.White) },
-                trailingIcon = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { viewModel.setSearchQuery("") }) { Icon(Icons.Default.Close, null, tint = Color.White) }
-                        }
-                        if (isHiddenUnlocked && (selectedCategory == null || selectedCategory == "All")) {
-                            IconButton(onClick = { isHiddenUnlocked = false }) {
-                                Icon(Icons.Default.Lock, contentDescription = stringResource(R.string.lock_hidden_apps), tint = Color.White)
+            Box(modifier = Modifier.weight(1f)) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { viewModel.setSearchQuery(it) },
+                    enabled = isPageVisible && allowSearchFocus,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(searchFocusRequester)
+                        .onFocusChanged {
+                            if (it.isFocused) {
+                                if (allowSearchFocus) {
+                                    viewModel.setLibrarySearchFocused(true)
+                                } else {
+                                    keyboardController?.hide()
+                                    focusManager.clearFocus(force = true)
+                                }
                             }
                         }
-                    }
-                },
-                shape = RoundedCornerShape(28.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White,
-                    disabledTextColor = Color.White,
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    disabledContainerColor = Color.Transparent,
-                    focusedBorderColor = Color.Transparent,
-                    unfocusedBorderColor = Color.Transparent,
-                    disabledBorderColor = Color.Transparent,
-                    disabledLeadingIconColor = Color.White,
-                    disabledTrailingIconColor = Color.White,
-                    disabledPlaceholderColor = Color.White.copy(alpha = 0.6f)
-                ),
-                singleLine = true
-            )
+                        .liquidGlass(
+                            enabled = isSearchLiquidGlass,
+                            backdrop = backdrop,
+                            cornerRadius = 28.dp,
+                            blurRadius = blurRadius,
+                            refractionHeight = refractionHeight,
+                            refractionAmount = refractionAmount,
+                            chromaticAberration = chromaticAberration,
+                            component = LiquidGlassComponent.SEARCH
+                        ),
+                    placeholder = {
+                        Text(
+                            if (selectedCategory != null && selectedCategory != "All") "Search in $selectedCategory" else stringResource(
+                                R.string.library_hint),
+                            color = Color.White.copy(alpha = 0.6f)
+                        )
+                    },
+                    leadingIcon = { Icon(Icons.Default.Search, null, tint = Color.White) },
+                    trailingIcon = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { viewModel.setSearchQuery("") }) { Icon(Icons.Default.Close, null, tint = Color.White) }
+                            }
+                            if (isHiddenUnlocked && (selectedCategory == null || selectedCategory == "All")) {
+                                IconButton(onClick = { isHiddenUnlocked = false }) {
+                                    Icon(Icons.Default.Lock, contentDescription = stringResource(R.string.lock_hidden_apps), tint = Color.White)
+                                }
+                            }
+                        }
+                    },
+                    shape = RoundedCornerShape(28.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White,
+                        disabledTextColor = Color.White,
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        disabledContainerColor = Color.Transparent,
+                        focusedBorderColor = Color.Transparent,
+                        unfocusedBorderColor = Color.Transparent,
+                        disabledBorderColor = Color.Transparent,
+                        disabledLeadingIconColor = Color.White,
+                        disabledTrailingIconColor = Color.White,
+                        disabledPlaceholderColor = Color.White.copy(alpha = 0.6f)
+                    ),
+                    singleLine = true
+                )
+
+                // 防止 Android 8 在滑入 App Library 時自動把焦點交給搜尋欄而誤觸發搜尋模式
+                if (isPageVisible && !allowSearchFocus && !isSearchFocused) {
+                    val trailingReserve = if (isHiddenUnlocked && (selectedCategory == null || selectedCategory == "All")) 48.dp else 0.dp
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .padding(end = trailingReserve)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null
+                            ) {
+                                allowSearchFocus = true
+                                viewModel.setLibrarySearchFocused(true)
+                            }
+                    )
+                }
+            }
 
             if (isSearchFocused || searchQuery.isNotEmpty()) {
                 TextButton(onClick = {
+                    allowSearchFocus = false
                     // 1. 先隱藏鍵盤
                     keyboardController?.hide()
                     // 2. 強制將焦點奪走到 dummy collector，徹底殺死 TextField 游標
@@ -642,7 +681,7 @@ fun AppLibraryFolder(
     name: String,
     apps: List<AppModel>,
     isLiquidGlass: Boolean = false,
-    backdrop: Backdrop? = null,
+    backdrop: PrismalBackdrop? = null,
     iconCornerRadius: Float = 0.25f,
     libraryCornerRadius: Float = 0.25f,
     blurRadius: Float = 0f,

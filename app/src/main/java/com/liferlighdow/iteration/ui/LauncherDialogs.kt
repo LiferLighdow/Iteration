@@ -23,7 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.core.graphics.drawable.toBitmap
-import com.kyant.backdrop.backdrops.LayerBackdrop
+import com.styropyr0.prismal.sources.PrismalGlassLayer
 import com.liferlighdow.iteration.utils.IconShape
 import com.liferlighdow.iteration.viewmodel.*
 import com.liferlighdow.iteration.R
@@ -69,7 +69,7 @@ fun LauncherOverlays(
     isDefaultLauncher: Boolean,
     isEditMode: Boolean,
     iconCornerRadius: Float,
-    backdrop: LayerBackdrop,
+    backdrop: PrismalGlassLayer,
     blurRadius: Float,
     refractionHeight: Float,
     refractionAmount: Float,

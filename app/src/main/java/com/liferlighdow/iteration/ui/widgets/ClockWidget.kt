@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.kyant.backdrop.Backdrop
+import com.styropyr0.prismal.PrismalBackdrop
 import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.data.WidgetDisplayMode
 import com.liferlighdow.iteration.ui.glassFallbackColor
@@ -30,7 +30,7 @@ import java.util.Calendar
 fun DigitalClockWidget(
     displayMode: WidgetDisplayMode,
     modifier: Modifier = Modifier,
-    backdrop: Backdrop? = null,
+    backdrop: PrismalBackdrop? = null,
     isMinusOnePage: Boolean = false,
     drawFrame: Boolean = true
 ) {
@@ -100,7 +100,7 @@ fun DigitalClockWidget(
 fun AnalogClockWidget(
     displayMode: WidgetDisplayMode,
     modifier: Modifier = Modifier,
-    backdrop: Backdrop? = null,
+    backdrop: PrismalBackdrop? = null,
     isMinusOnePage: Boolean = false,
     drawFrame: Boolean = true
 ) {

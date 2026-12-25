@@ -48,7 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kyant.backdrop.Backdrop
+import com.styropyr0.prismal.PrismalBackdrop
 import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.data.AppModel
 import com.liferlighdow.iteration.data.DrawerSearchBarPosition
@@ -70,7 +70,7 @@ fun AppDrawerOverlay(
     onAppLongClick: (AppModel) -> Unit = {},
     iconCornerRadius: Float = 0.25f,
     isLiquidGlassEnabled: Boolean = false,
-    backdrop: Backdrop? = null,
+    backdrop: PrismalBackdrop? = null,
     blurRadius: Float = 20f,
     refractionHeight: Float = 24f,
     refractionAmount: Float = 48f,

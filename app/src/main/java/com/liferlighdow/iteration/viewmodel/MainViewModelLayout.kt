@@ -12,6 +12,17 @@ import kotlinx.coroutines.launch
  * MainViewModel 的擴充檔案，專門處理桌面佈局、拖放與資料夾邏輯
  */
 
+internal fun AppModel.isEmptySlot(): Boolean =
+    packageName.isEmpty() && !isFolder && !isWidget && !isShortcut && !isPWA
+
+internal fun createEmptySlot(slotIndex: Int): AppModel =
+    AppModel(label = "", packageName = "", uniqueId = "empty_slot_$slotIndex")
+
+internal fun MainViewModel.freeGridTotalSlots(columns: Int = 4): Int {
+    val rows = if (_desktopRows.value > 0) _desktopRows.value else (pageSize / columns).coerceAtLeast(5)
+    return columns * rows
+}
+
 fun MainViewModel.prepareForDrag() {
     dragBackupPages = _pages.value
 }
@@ -31,23 +42,27 @@ fun MainViewModel.handleAppDrop(
 
     // 1. 自由網格模式 (Free Grid) 處理邏輯
     if (_isFreeGridEnabled.value) {
-        val targetPageIdx = targetPageIndex.coerceIn(0, (currentPages.size - 1).coerceAtLeast(0))
-        if (currentPages.isEmpty()) currentPages.add(mutableListOf())
+        val totalSlots = freeGridTotalSlots()
+        val targetPageIdx = targetPageIndex.coerceAtLeast(0)
+        // 若拖曳過程中曾新增分頁（dragBackupPages 尚未包含），在此補齊分頁避免覆蓋刪除新頁面
+        while (currentPages.size <= targetPageIdx) {
+            currentPages.add(MutableList(totalSlots) { idx -> createEmptySlot(idx) })
+        }
         val page = currentPages[targetPageIdx]
-
-        val columns = 4
-        val rows = if (_desktopRows.value > 0) _desktopRows.value else (pageSize / 4).coerceAtLeast(6)
-        val totalSlots = columns * rows
         while (page.size < totalSlots) {
-            page.add(AppModel(label = "", packageName = "", uniqueId = "empty_slot_${System.currentTimeMillis()}_${page.size}"))
+            page.add(createEmptySlot(page.size))
         }
 
         if (isFromLibrary) {
             val baseApp = _allApps.value.find { it.uniqueId == fromId } ?: return
             if (baseApp.isPrivate) return
             val item = baseApp.copy(uniqueId = "${fromId}@${System.currentTimeMillis()}")
-            val dropIdx = targetSlotIndex?.coerceIn(0, page.size - 1) ?: page.indexOfFirst { it.packageName.isEmpty() && !it.isFolder && !it.isWidget }
-            if (dropIdx != -1 && dropIdx < page.size) {
+            val preferredIdx = targetSlotIndex?.coerceIn(0, page.size - 1)
+            val dropIdx = when {
+                preferredIdx != null && page[preferredIdx].isEmptySlot() -> preferredIdx
+                else -> page.indexOfFirst { it.isEmptySlot() }
+            }
+            if (dropIdx != -1) {
                 page[dropIdx] = item
             } else {
                 page.add(item)
@@ -55,6 +70,7 @@ fun MainViewModel.handleAppDrop(
         } else {
             var fromPageIdx = -1
             var fromSlotIdx = -1
+            var fromFolderPageIdx = -1
             var movingItem: AppModel? = null
 
             outer@ for (pIdx in currentPages.indices) {
@@ -73,8 +89,9 @@ fun MainViewModel.handleAppDrop(
                         if (fIdx != -1) {
                             val mutableFolderItems = folder.folderItems.toMutableList()
                             movingItem = mutableFolderItems.removeAt(fIdx)
+                            fromFolderPageIdx = pIdx
                             if (mutableFolderItems.isEmpty()) {
-                                p[i] = AppModel(label = "", packageName = "", uniqueId = "empty_slot_${System.currentTimeMillis()}_$i")
+                                p[i] = createEmptySlot(i)
                             } else if (mutableFolderItems.size == 1) {
                                 p[i] = mutableFolderItems[0]
                             } else {
@@ -87,40 +104,59 @@ fun MainViewModel.handleAppDrop(
             }
 
             val item = movingItem ?: return
+            if (fromPageIdx != -1) {
+                val sourcePage = currentPages[fromPageIdx]
+                while (sourcePage.size < totalSlots) {
+                    sourcePage.add(createEmptySlot(sourcePage.size))
+                }
+            }
+
             val dropSlotIdx = targetSlotIndex?.coerceIn(0, page.size - 1)
                 ?: if (fromPageIdx == targetPageIdx && fromSlotIdx != -1) {
                     fromSlotIdx
                 } else {
-                    val emptyIdx = page.indexOfFirst { it.packageName.isEmpty() && !it.isFolder && !it.isWidget }
+                    val emptyIdx = page.indexOfFirst { it.isEmptySlot() }
                     if (emptyIdx != -1) emptyIdx else 0
                 }
 
+            // 拖放到自己的原本位置：不做任何變更，防止誤刪或誤合併自己
+            if (fromPageIdx == targetPageIdx && fromSlotIdx == dropSlotIdx) {
+                return
+            }
+
             if (isFolderMerge) {
                 val targetApp = page[dropSlotIdx]
-                if (targetApp.packageName.isNotEmpty() || targetApp.isFolder) {
+                val canMerge = !targetApp.isEmptySlot() && !item.isWidget && !targetApp.isWidget && !targetApp.isPWA && !item.isFolder
+                if (canMerge) {
                     if (targetApp.isFolder) {
                         page[dropSlotIdx] = targetApp.copy(folderItems = targetApp.folderItems + item)
-                    } else if (!targetApp.isWidget && !targetApp.isPWA) {
+                    } else {
                         val defaultFolderName = getApplication<Application>().getString(R.string.folder_default_name)
-                        val newFolder = AppModel(
+                        page[dropSlotIdx] = AppModel(
                             label = defaultFolderName,
                             isFolder = true,
                             folderItems = listOf(targetApp, item),
                             uniqueId = "folder_${System.currentTimeMillis()}"
                         )
-                        page[dropSlotIdx] = newFolder
                     }
                     if (fromPageIdx != -1 && fromSlotIdx != -1) {
-                        currentPages[fromPageIdx][fromSlotIdx] = AppModel(label = "", packageName = "", uniqueId = "empty_slot_${System.currentTimeMillis()}_$fromSlotIdx")
+                        currentPages[fromPageIdx][fromSlotIdx] = createEmptySlot(fromSlotIdx)
                     }
+                } else if (fromFolderPageIdx != -1) {
+                    // 從資料夾拖出但無法合併（例如目標是 Widget / PWA / 空白）：放到最近空位，不覆蓋目標
+                    val safeIdx = if (page[dropSlotIdx].isEmptySlot()) dropSlotIdx else page.indexOfFirst { it.isEmptySlot() }
+                    if (safeIdx != -1) page[safeIdx] = item else page.add(item)
                 }
             } else {
+                val targetApp = page[dropSlotIdx]
                 if (fromPageIdx != -1 && fromSlotIdx != -1) {
-                    val targetApp = page[dropSlotIdx]
+                    // 同頁或跨頁交換：不覆蓋任何圖示
                     currentPages[fromPageIdx][fromSlotIdx] = targetApp
                     page[dropSlotIdx] = item
                 } else {
-                    page[dropSlotIdx] = item
+                    // 從資料夾拖出：若目標格已有圖示則改放到最近空位，避免覆蓋刪除原有圖示
+                    val safeIdx = if (targetApp.isEmptySlot()) dropSlotIdx else page.indexOfFirst { it.isEmptySlot() }
+                    if (safeIdx != -1) page[safeIdx] = item else page.add(item)
                 }
             }
         }
@@ -369,9 +405,21 @@ fun MainViewModel.calculateUsedSlots(items: List<AppModel>): Int {
 }
 
 fun MainViewModel.addEmptyPage() {
+    val newPage: MutableList<AppModel> = if (_isFreeGridEnabled.value) {
+        val totalSlots = freeGridTotalSlots()
+        MutableList(totalSlots) { idx -> createEmptySlot(idx) }
+    } else {
+        mutableListOf()
+    }
     val currentPages = _pages.value.map { it.toMutableList() }.toMutableList()
-    currentPages.add(mutableListOf())
+    currentPages.add(newPage)
     _pages.value = currentPages
+    // 同步更新 dragBackupPages，避免放下圖示時把拖曳期間新增的空白頁覆蓋掉
+    dragBackupPages = dragBackupPages?.let { backup ->
+        backup.map { it.toMutableList() }.toMutableList().apply {
+            add(newPage.toMutableList())
+        }
+    }
     saveLayout()
 }
 
@@ -389,8 +437,13 @@ fun MainViewModel.cleanupEmptyPages(exceptPageIndex: Int) {
     
     // 從後往前遍歷，避免索引錯亂
     for (i in currentPages.indices.reversed()) {
-        // 如果分頁是空的，且不是使用者正停留的分頁，且總頁數大於 1
-        if (currentPages[i].isEmpty() && i != exceptPageIndex && currentPages.size > 1) {
+        // 如果分頁是空的（自由網格模式下為全部是空白插槽），且不是使用者正停留的分頁，且總頁數大於 1
+        val isPageEmpty = if (_isFreeGridEnabled.value) {
+            currentPages[i].all { it.isEmptySlot() }
+        } else {
+            currentPages[i].isEmpty()
+        }
+        if (isPageEmpty && i != exceptPageIndex && currentPages.size > 1) {
             currentPages.removeAt(i)
             changed = true
         }
@@ -404,13 +457,11 @@ fun MainViewModel.cleanupEmptyPages(exceptPageIndex: Int) {
 
 fun MainViewModel.reorganizeAllPages(pages: MutableList<MutableList<AppModel>>) {
     if (_isFreeGridEnabled.value) {
-        val columns = 4
-        val rows = if (_desktopRows.value > 0) _desktopRows.value else (pageSize / 4).coerceAtLeast(6)
-        val totalSlots = columns * rows
+        val totalSlots = freeGridTotalSlots()
         val paddedPages = pages.map { page ->
             val mutablePage = page.toMutableList()
             while (mutablePage.size < totalSlots) {
-                mutablePage.add(AppModel(label = "", packageName = "", uniqueId = "empty_slot_${System.currentTimeMillis()}_${mutablePage.size}"))
+                mutablePage.add(createEmptySlot(mutablePage.size))
             }
             mutablePage
         }.toMutableList()
@@ -588,7 +639,7 @@ fun MainViewModel.removeAppFromHome(uniqueId: String) {
         val index = page.indexOfFirst { it.uniqueId == uniqueId }
         if (index != -1) {
             if (_isFreeGridEnabled.value) {
-                page[index] = AppModel(label = "", packageName = "", uniqueId = "empty_slot_${System.currentTimeMillis()}_$index")
+                page[index] = createEmptySlot(index)
             } else {
                 page.removeAt(index)
             }
@@ -631,7 +682,11 @@ fun MainViewModel.removeAppFromFolder(folderId: String, appUniqueId: String, kee
                 if (removedIdx != -1) {
                     updatedItems.removeAt(removedIdx)
                     if (updatedItems.isEmpty()) {
-                        page.removeAt(i)
+                        if (_isFreeGridEnabled.value) {
+                            page[i] = createEmptySlot(i)
+                        } else {
+                            page.removeAt(i)
+                        }
                     } else if (updatedItems.size == 1 && !keepFolder) {
                         page[i] = updatedItems[0]
                     } else {

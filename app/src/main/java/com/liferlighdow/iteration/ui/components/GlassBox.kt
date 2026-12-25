@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kyant.backdrop.Backdrop
+import com.styropyr0.prismal.PrismalBackdrop
 import com.liferlighdow.iteration.data.*
 import com.liferlighdow.iteration.ui.glassFallbackColor
 import com.liferlighdow.iteration.ui.liquidGlass
@@ -25,7 +25,7 @@ import com.liferlighdow.iteration.viewmodel.MainViewModel
 fun GlassBox(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    backdrop: Backdrop? = null,
+    backdrop: PrismalBackdrop? = null,
     cornerRadius: Dp = 24.dp,
     fallbackAlpha: Float = 0.2f,
     component: LiquidGlassComponent = LiquidGlassComponent.WIDGET,

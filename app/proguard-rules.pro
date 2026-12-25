@@ -42,9 +42,7 @@
 -keepattributes Signature
 -keepattributes *Annotation*
 
-# 9. Backdrop 庫規則 (避免 R8 過度優化致效能下降或崩潰)
--keep class com.kyant.backdrop.** { *; }
--dontwarn com.kyant.backdrop.**
+# 9. PrismalAGSL 採用 R8 Full Mode 自動裁剪未使用的元件，不添加寬鬆的 -keep 規則以維持 APK 體積
 
 # 10. Shizuku/Sui 規則 (修正 Release 版本中反射失敗的問題)
 -keep class dev.rikka.shizuku.** { *; }

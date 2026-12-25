@@ -59,8 +59,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
-import com.kyant.backdrop.backdrops.layerBackdrop
+import com.styropyr0.prismal.sources.rememberPrismalGlassLayer
+import com.styropyr0.prismal.sources.prismalGlassLayer
 import com.liferlighdow.iteration.ui.components.VideoWallpaperPlayer
 import com.liferlighdow.iteration.ui.components.GifWallpaperPlayer
 import com.liferlighdow.iteration.utils.GestureAction
@@ -88,7 +88,7 @@ fun LauncherScreen(
     val wallpaperSignal by viewModel.wallpaperUpdateSignal.collectAsState()
 
     // 唯一的採樣器，確保座標對齊
-    val backdrop = rememberLayerBackdrop()
+    val backdrop = rememberPrismalGlassLayer()
     val haptic = LocalHapticFeedback.current
 
     // 當訊號改變時，強制重新加載
@@ -421,8 +421,7 @@ fun LauncherScreen(
     val librarySearchQuery by viewModel.searchQuery.collectAsState()
     val libraryCategory by viewModel.selectedCategory.collectAsState()
     val isLibrarySearchFocused by viewModel.isLibrarySearchFocused.collectAsState()
-    val isImeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-    val isLibraryInSearchMode = isAppLibraryPage && (isLibrarySearchFocused || isImeVisible || librarySearchQuery.isNotEmpty() || (libraryCategory != null && libraryCategory != "All"))
+    val isLibraryInSearchMode = isAppLibraryPage && !showGlobalSearch && (isLibrarySearchFocused || librarySearchQuery.isNotEmpty() || (libraryCategory != null && libraryCategory != "All"))
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val density = LocalDensity.current
@@ -432,6 +431,8 @@ fun LauncherScreen(
         // --- 修正後的拖拽邊緣切頁邏輯 ---
         var lastEdgeTriggerTime by remember { mutableLongStateOf(0L) }
         var pageSwitchCooldownUntil by remember { mutableLongStateOf(0L) }
+        val currentDesktopStartIndex by rememberUpdatedState(desktopStartIndex)
+        val currentDesktopPageCount by rememberUpdatedState(desktopPageCount)
 
         LaunchedEffect(draggingApp != null) {
             if (draggingApp == null) return@LaunchedEffect
@@ -452,21 +453,30 @@ fun LauncherScreen(
                     if (lastEdgeTriggerTime == 0L) {
                         lastEdgeTriggerTime = currentTime
                     } else if (currentTime - lastEdgeTriggerTime > 180) {
-                        // 觸發翻頁或新增
+                        // 觸發翻頁或新增（使用 rememberUpdatedState 避免閉包讀取舊頁數）
                         val currentPage = pagerState.currentPage
+                        val lastDesktopPage = currentDesktopStartIndex + currentDesktopPageCount - 1
                         var didSwitch = false
                         if (isAtRightEdge) {
-                            if (currentPage < desktopStartIndex + desktopPageCount - 1) {
+                            if (currentPage < lastDesktopPage) {
                                 pagerState.animateScrollToPage(currentPage + 1)
                                 didSwitch = true
-                            } else if (currentPage == desktopStartIndex + desktopPageCount - 1) {
+                            } else if (currentPage == lastDesktopPage) {
                                 viewModel.addEmptyPage()
-                                delay(100) // 等待列表更新
-                                pagerState.animateScrollToPage(currentPage + 1)
-                                didSwitch = true
+                                // 等待 Compose 狀態更新與 Pager pageCount 反映新頁面
+                                val targetPage = currentPage + 1
+                                var waited = 0
+                                while (pagerState.pageCount <= targetPage && waited < 500) {
+                                    delay(25)
+                                    waited += 25
+                                }
+                                if (pagerState.pageCount > targetPage) {
+                                    pagerState.animateScrollToPage(targetPage)
+                                    didSwitch = true
+                                }
                             }
                         } else if (isAtLeftEdge) {
-                            if (currentPage > desktopStartIndex) {
+                            if (currentPage > currentDesktopStartIndex) {
                                 pagerState.animateScrollToPage(currentPage - 1)
                                 didSwitch = true
                             }
@@ -504,7 +514,7 @@ fun LauncherScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .layerBackdrop(backdrop)
+                .prismalGlassLayer(backdrop)
         ) {
             // 底層：動態桌布 (VIDEO/GIF) 或 靜態桌布圖片
             when {

@@ -55,33 +55,43 @@ fun IterationSearchBar(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     isGlass: Boolean = false,
-    backdrop: com.kyant.backdrop.Backdrop? = null,
+    enabled: Boolean = true,
+    backdrop: com.styropyr0.prismal.PrismalBackdrop? = null,
     focusRequester: FocusRequester? = null
 ) {
     val content = @Composable {
+        val primaryTint = if (isGlass) Color.White else MaterialTheme.colorScheme.onSurface
+        val hintTint = (if (isGlass) Color.White else MaterialTheme.colorScheme.onSurfaceVariant).copy(alpha = 0.6f)
+        val iconTint = if (isGlass) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
         TextField(
             value = query,
             onValueChange = onQueryChange,
+            enabled = enabled,
             modifier = Modifier.fillMaxWidth().then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
-            placeholder = { Text(placeholder, color = (if (isGlass) Color.White else MaterialTheme.colorScheme.onSurfaceVariant).copy(alpha = 0.6f)) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = if (isGlass) Color.White else MaterialTheme.colorScheme.onSurfaceVariant) },
+            placeholder = { Text(placeholder, color = hintTint) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = iconTint) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
                     IconButton(onClick = { onQueryChange("") }) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.clear), tint = if (isGlass) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.clear), tint = iconTint)
                     }
                 }
             },
             singleLine = true,
             shape = RoundedCornerShape(28.dp),
             colors = TextFieldDefaults.colors(
-                focusedTextColor = if (isGlass) Color.White else MaterialTheme.colorScheme.onSurface,
-                unfocusedTextColor = if (isGlass) Color.White else MaterialTheme.colorScheme.onSurface,
+                focusedTextColor = primaryTint,
+                unfocusedTextColor = primaryTint,
+                disabledTextColor = primaryTint,
                 focusedContainerColor = Color.Transparent,
                 unfocusedContainerColor = Color.Transparent,
                 disabledContainerColor = Color.Transparent,
                 focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent,
+                disabledIndicatorColor = Color.Transparent,
+                disabledLeadingIconColor = iconTint,
+                disabledTrailingIconColor = iconTint,
+                disabledPlaceholderColor = hintTint,
             )
         )
     }

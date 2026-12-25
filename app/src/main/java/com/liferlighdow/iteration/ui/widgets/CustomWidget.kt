@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import com.kyant.backdrop.Backdrop
+import com.styropyr0.prismal.PrismalBackdrop
 import com.liferlighdow.iteration.data.CustomComponent
 import com.liferlighdow.iteration.data.CustomShapeType
 import com.liferlighdow.iteration.data.WidgetActionType
@@ -53,7 +53,7 @@ val TriangleShape = GenericShape { size, _ ->
 fun CustomWidget(
     widget: WidgetModel,
     modifier: Modifier = Modifier,
-    backdrop: Backdrop? = null,
+    backdrop: PrismalBackdrop? = null,
     isMinusOnePage: Boolean = false,
     onLongClick: (() -> Unit)? = null,
     drawFrame: Boolean = true,

@@ -1,7 +1,7 @@
 Iteration is a high-performance, minimalist Android launcher built from the ground up using Jetpack Compose. It bridges the gap between fluid, intuitive UI patterns and the robust flexibility of the Android ecosystem.
 
 Key Features:
-• Immersive Edge-to-Edge Design with Liquid Glass Effects (Backdrop)
+• Immersive Edge-to-Edge Design with Liquid Glass Effects (PrismalAGSL)
 • Universal Search for Apps, Contacts, Calendar, Files, and Calculator
 • Premium Built-in Widgets (Info Hub, Music, Notes, RSS, Weather, Photo)
 • Full Multi-User, Parallel Space, and Work Profile Support

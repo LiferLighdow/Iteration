@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kyant.backdrop.Backdrop
+import com.styropyr0.prismal.PrismalBackdrop
 import com.liferlighdow.iteration.data.WidgetDisplayMode
 import com.liferlighdow.iteration.ui.components.GlassBox
 import com.liferlighdow.iteration.ui.glassFallbackColor
@@ -24,7 +24,7 @@ fun WidgetContainer(
     modifier: Modifier = Modifier,
     aspectRatio: Float = 1f, // 預設 2x2 為 1.0, 4x2 為 2.0
     containerColor: Color? = null, // COLOR 模式下的自定義背景色
-    backdrop: Backdrop? = null,
+    backdrop: PrismalBackdrop? = null,
     isMinusOnePage: Boolean = false,
     drawFrame: Boolean = true, // 用於 StackWidget 內部時可設為 false
     content: @Composable BoxScope.() -> Unit

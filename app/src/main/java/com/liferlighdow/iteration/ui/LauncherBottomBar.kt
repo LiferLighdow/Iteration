@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kyant.backdrop.backdrops.LayerBackdrop
+import com.styropyr0.prismal.sources.PrismalGlassLayer
 import com.liferlighdow.iteration.utils.IconShape
 import com.liferlighdow.iteration.data.AppModel
 import com.liferlighdow.iteration.viewmodel.MainViewModel
@@ -27,7 +27,7 @@ fun LauncherBottomBar(
     // 配置
     isLiquidGlassEnabled: Boolean,
     isLiquidGlassDockEnabled: Boolean,
-    backdrop: LayerBackdrop,
+    backdrop: PrismalGlassLayer,
     iconSize: Dp,
     iconCornerRadius: Float,
     dockStyle: DockStyle,

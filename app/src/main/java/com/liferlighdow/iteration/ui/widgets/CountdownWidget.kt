@@ -22,7 +22,7 @@ fun CountdownWidget(
     widget: WidgetModel,
     displayMode: WidgetDisplayMode,
     modifier: Modifier = Modifier,
-    backdrop: com.kyant.backdrop.Backdrop? = null,
+    backdrop: com.styropyr0.prismal.PrismalBackdrop? = null,
     isMinusOnePage: Boolean = false,
     drawFrame: Boolean = true
 ) {

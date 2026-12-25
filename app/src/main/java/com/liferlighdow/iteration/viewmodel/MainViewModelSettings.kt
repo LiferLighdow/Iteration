@@ -501,17 +501,16 @@ fun MainViewModel.setFreeGridEnabled(enabled: Boolean) {
     val currentPages = _pages.value.map { it.toMutableList() }.toMutableList()
     if (enabled) {
         // 轉為自由網格模式：補滿固定插槽 (Placeholder)
-        val columns = 4
-        val rows = if (_desktopRows.value > 0) _desktopRows.value else (pageSize / 4).coerceAtLeast(6)
-        val totalSlots = columns * rows
+        val totalSlots = freeGridTotalSlots()
         
         val freeGridPages = currentPages.map { page ->
-            val realItems = page.filter { it.packageName.isNotEmpty() || it.isFolder || it.isWidget || it.isShortcut }
+            val realItems = page.filter { !it.isEmptySlot() }
             val fixedPage = MutableList(totalSlots) { idx ->
-                AppModel(label = "", packageName = "", uniqueId = "empty_slot_${System.currentTimeMillis()}_$idx")
+                createEmptySlot(idx)
             }
             realItems.forEachIndexed { idx, item ->
                 if (idx < totalSlots) fixedPage[idx] = item
+                else fixedPage.add(item)
             }
             fixedPage
         }.toMutableList()
@@ -519,7 +518,7 @@ fun MainViewModel.setFreeGridEnabled(enabled: Boolean) {
     } else {
         // 轉為自動補位模式：移除空白插槽並重新排版
         val compactPages = currentPages.map { page ->
-            page.filter { it.packageName.isNotEmpty() || it.isFolder || it.isWidget || it.isShortcut }.toMutableList()
+            page.filter { !it.isEmptySlot() }.toMutableList()
         }.toMutableList()
         reorganizeAllPages(compactPages)
     }

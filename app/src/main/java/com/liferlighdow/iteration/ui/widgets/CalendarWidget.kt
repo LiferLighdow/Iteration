@@ -26,7 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kyant.backdrop.Backdrop
+import com.styropyr0.prismal.PrismalBackdrop
 import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.data.CalendarEvent
 import com.liferlighdow.iteration.data.WidgetDisplayMode
@@ -45,7 +45,7 @@ fun CalendarWidget(
     widget: WidgetModel,
     displayMode: WidgetDisplayMode,
     modifier: Modifier = Modifier,
-    backdrop: Backdrop? = null,
+    backdrop: PrismalBackdrop? = null,
     isMinusOnePage: Boolean = false,
     drawFrame: Boolean = true
 ) {
@@ -62,7 +62,7 @@ fun CalendarWidget(
 fun StandardCalendarWidget(
     displayMode: WidgetDisplayMode,
     modifier: Modifier = Modifier,
-    backdrop: Backdrop? = null,
+    backdrop: PrismalBackdrop? = null,
     isMinusOnePage: Boolean = false,
     drawFrame: Boolean = true
 ) {
@@ -140,7 +140,7 @@ fun StandardCalendarWidget(
 fun WideCalendarWidget(
     displayMode: WidgetDisplayMode,
     modifier: Modifier = Modifier,
-    backdrop: Backdrop? = null,
+    backdrop: PrismalBackdrop? = null,
     isMinusOnePage: Boolean = false,
     drawFrame: Boolean = true
 ) {

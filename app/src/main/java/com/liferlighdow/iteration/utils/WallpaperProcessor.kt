@@ -166,21 +166,7 @@ class WallpaperProcessor(private val context: Application) {
             options.inPreferredConfig = Bitmap.Config.ARGB_8888
             
             val bitmap = BitmapFactory.decodeFile(file.absolutePath, options) ?: return null
-            val result = processBitmap(bitmap)
-            
-            // 如果生成的原始 bitmap 大於螢幕解析度，且在處理過程中產生了新的 scaled 副本，
-            // 則可以安全地回收這個巨大的原始 bitmap 以節省 RAM。
-            if (bitmap.width > reqW || bitmap.height > reqH) {
-                // 檢查 result.raw 是否是由 bitmap 轉換而來且解析度已改變
-                // 在 processBitmap 中，result.raw 是 scaled.asImageBitmap()
-                // 如果 scaled != bitmap，則回收 bitmap
-                // 注意：這裡我們使用 ImageBitmap.asAndroidBitmap() 來比較 (需要 import)
-                if (result.raw.asAndroidBitmap() != bitmap) {
-                    bitmap.recycle()
-                }
-            }
-            
-            result
+            processBitmap(bitmap)
         } catch (e: Exception) {
             e.printStackTrace()
             null
@@ -204,11 +190,7 @@ class WallpaperProcessor(private val context: Application) {
             targetWidth = (maxDimension * aspectRatio).toInt().coerceAtLeast(1)
         }
 
-        val scaled = Bitmap.createScaledBitmap(bitmap, targetWidth, targetHeight, true)
-        if (scaled != bitmap) {
-            bitmap.recycle()
-        }
-        return scaled
+        return Bitmap.createScaledBitmap(bitmap, targetWidth, targetHeight, true)
     }
 
     private fun calculateInSampleSize(options: BitmapFactory.Options, reqWidth: Int, reqHeight: Int): Int {
@@ -265,14 +247,10 @@ class WallpaperProcessor(private val context: Application) {
         val targetH = (screenH * 0.75f).toInt()
         val scaled = Bitmap.createScaledBitmap(cropped, targetW, targetH, true)
 
-        // 如果裁剪後的圖片與縮放後的圖片不是同一個對象，且不再需要，則回收裁剪後的臨時圖片
+        // 僅回收此函式內部新建的臨時 cropped Bitmap；不回收外部傳入的 rawBitmap，
+        // 避免回收 WallpaperManager 快取的 BitmapDrawable 實例而在 Android 8 觸發 SIGABRT。
         if (cropped != scaled && cropped != rawBitmap) {
             cropped.recycle()
-        }
-        
-        // 如果原始圖片與 scaled 不相同，且不等於 cropped，則回收 rawBitmap 以釋放龐大的 Native Heap
-        if (rawBitmap != scaled && rawBitmap != cropped) {
-            rawBitmap.recycle()
         }
 
         // 計算頂部區域亮度 (Status Bar 所在位置)

@@ -82,7 +82,7 @@ import android.net.Uri
 import android.provider.Settings
 import android.util.Log
 import androidx.compose.ui.unit.Dp
-import com.kyant.backdrop.Backdrop
+import com.styropyr0.prismal.PrismalBackdrop
 import com.liferlighdow.iteration.utils.IconShape
 import com.liferlighdow.iteration.utils.ActionMode
 import com.liferlighdow.iteration.viewmodel.MainViewModel
@@ -123,7 +123,7 @@ fun AppGrid(
     viewModel: MainViewModel,
     pageOffsetProvider: () -> Float = { 0f },
     isLiquidGlass: Boolean = false,
-    backdrop: Backdrop? = null,
+    backdrop: PrismalBackdrop? = null,
     iconCornerRadius: Float = 0.25f,
     blurRadius: Float = 0f,
     refractionHeight: Float = 24f,
@@ -194,7 +194,7 @@ fun AppGrid(
         val totalSlots = columns * rows
         if (isFreeGridEnabled) {
             while (list.size < totalSlots) {
-                list.add(AppModel(label = "", packageName = "", uniqueId = "empty_slot_${System.currentTimeMillis()}_${list.size}"))
+                list.add(AppModel(label = "", packageName = "", uniqueId = "empty_slot_pad_${list.size}"))
             }
         }
 
@@ -217,7 +217,25 @@ fun AppGrid(
     val layoutItems = remember(displayApps, columns, rows, isFreeGridEnabled) {
         val grid = Array(rows) { BooleanArray(columns) { false } }
         val result = mutableListOf<Triple<AppModel, Int, Int>>() // app, row, col
-        
+
+        fun canPlace(r: Int, c: Int, w: Int, h: Int): Boolean {
+            if (r < 0 || c < 0 || r + h > rows || c + w > columns) return false
+            for (tr in r until r + h) {
+                for (tc in c until c + w) {
+                    if (grid[tr][tc]) return false
+                }
+            }
+            return true
+        }
+
+        fun occupy(r: Int, c: Int, w: Int, h: Int) {
+            for (tr in r until (r + h).coerceAtMost(rows)) {
+                for (tc in c until (c + w).coerceAtMost(columns)) {
+                    grid[tr][tc] = true
+                }
+            }
+        }
+
         displayApps.forEachIndexed { index, app ->
             val w: Int
             val h: Int
@@ -248,44 +266,30 @@ fun AppGrid(
                 w = 1; h = 1
             }
 
-            if (isFreeGridEnabled && !app.isWidget) {
-                val targetRow = (index / columns).coerceIn(0, rows - 1)
-                val targetCol = (index % columns).coerceIn(0, columns - 1)
-                for (tr in targetRow until (targetRow + h).coerceAtMost(rows)) {
-                    for (tc in targetCol until (targetCol + w).coerceAtMost(columns)) {
-                        grid[tr][tc] = true
-                    }
-                }
-                result.add(Triple(app, targetRow, targetCol))
-            } else {
-                var foundRow = -1
-                var foundCol = -1
-                outer@for (r in 0 until rows) {
-                    for (c in 0 until columns) {
-                        var canFit = true
-                        if (r + h > rows || c + w > columns) {
-                            canFit = false
-                        } else {
-                            for (tr in r until r + h) {
-                                for (tc in c until c + w) {
-                                    if (grid[tr][tc]) {
-                                        canFit = false
-                                        break
-                                    }
-                                }
-                                if (!canFit) break
+            if (isFreeGridEnabled) {
+                val preferredRow = (index / columns).coerceIn(0, rows - 1)
+                val preferredCol = (index % columns).coerceIn(0, columns - 1)
+                if (canPlace(preferredRow, preferredCol, w, h)) {
+                    occupy(preferredRow, preferredCol, w, h)
+                    result.add(Triple(app, preferredRow, preferredCol))
+                } else if (app.packageName.isNotEmpty() || app.isFolder || app.isWidget || app.isShortcut || app.isPWA) {
+                    // 僅對實際項目尋找不重疊的最近可用位置；空白插槽不強行繪製在 Widget 上
+                    outer@ for (r in 0 until rows) {
+                        for (c in 0 until columns) {
+                            if (canPlace(r, c, w, h)) {
+                                occupy(r, c, w, h)
+                                result.add(Triple(app, r, c))
+                                break@outer
                             }
                         }
-
-                        if (canFit) {
-                            foundRow = r
-                            foundCol = c
-                            for (tr in r until r + h) {
-                                for (tc in c until c + w) {
-                                    grid[tr][tc] = true
-                                }
-                            }
-                            result.add(Triple(app, foundRow, foundCol))
+                    }
+                }
+            } else {
+                outer@ for (r in 0 until rows) {
+                    for (c in 0 until columns) {
+                        if (canPlace(r, c, w, h)) {
+                            occupy(r, c, w, h)
+                            result.add(Triple(app, r, c))
                             break@outer
                         }
                     }
@@ -844,7 +848,7 @@ fun WidgetGridItem(
     app: AppModel,
     draggingUniqueId: String?,
     isEditMode: Boolean,
-    backdrop: Backdrop?,
+    backdrop: PrismalBackdrop?,
     viewModel: MainViewModel,
     labelFontSize: androidx.compose.ui.unit.TextUnit = 12.sp,
     showLabel: Boolean = true,
@@ -1330,7 +1334,7 @@ private fun AppGridItem(
     app: AppModel,
     iconSize: Dp,
     isLiquidGlass: Boolean,
-    backdrop: Backdrop?,
+    backdrop: PrismalBackdrop?,
     iconCornerRadius: Float,
     blurRadius: Float,
     refractionHeight: Float,

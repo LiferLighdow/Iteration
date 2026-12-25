@@ -31,7 +31,7 @@
 ---
 
 **Iteration** packs desktop customization, real-time glassmorphism, a scientific global search, built-in widgets, PWA creation, and Shizuku/Root app freezing into a **< 5 MB APK**—with **zero** legacy XML layouts.
-> Supports **Android 6 (API 23)** to **Android 17 (API 37)**. Optimized for modern devices.
+> Supports **Android 7.1 (API 25)** to **Android 17 (API 37)**. Optimized for modern devices.
 
 ---
 
@@ -70,7 +70,7 @@
 
 - **Immersive Edge-to-Edge**: Treats your wallpaper as the primary canvas with full transparency support.
 - **Bouncy Paging & Jiggle Mode**: Custom spring physics (`DampingRatioLowBouncy`) and iOS-style edit mode with context-aware removal/uninstall badges.
-- **Liquid Glass Engine**: Powered by the **Backdrop** library across Dock, Folders, App Library, Search Bars, and Widgets. Adjustable blur radius (0–50), refraction height/amount, and chromatic aberration.
+- **Liquid Glass Engine**: Powered by the **PrismalAGSL** library across Dock, Folders, App Library, Search Bars, and Widgets, with automatic 3-tier rendering pipelines (Legacy API 25–30 / RenderEffect API 31–32 / AGSL Liquid Glass API 33+). Adjustable blur radius (0–50), refraction height/amount, and chromatic aberration.
 - **3 Dock Styles**: Modern (Floating), Classic (Full Width), and **3D Platform Dock** with trapezoidal perspective, dynamic icon reflections matching your icon shape, and glass edge highlights.
 - **Flexible Layouts**: 4x5, 4x6, or Auto (Adaptive). Toggleable Minus One (Widget) page and App Library.
 - **Icon Customization**: Built-in presets (Standard, Black, White, Glass), full HSV + Alpha color picker, hybrid original/custom toggles, and **Icon Pack Studio (IPS)** dynamic parsing.

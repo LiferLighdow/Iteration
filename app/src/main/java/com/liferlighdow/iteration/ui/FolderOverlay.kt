@@ -37,7 +37,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.geometry.Offset
-import com.kyant.backdrop.Backdrop
+import com.styropyr0.prismal.PrismalBackdrop
 import com.liferlighdow.iteration.utils.ActionMode
 import com.liferlighdow.iteration.utils.IconShape
 import com.liferlighdow.iteration.viewmodel.MainViewModel
@@ -54,7 +54,7 @@ fun FolderOverlay(
     allAppsFlat: List<AppModel>,
     isEditMode: Boolean,
     viewModel: MainViewModel,
-    backdrop: Backdrop?,
+    backdrop: PrismalBackdrop?,
     iconCornerRadius: Float,
     blurRadius: Float,
     refractionHeight: Float,

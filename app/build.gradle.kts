@@ -10,10 +10,10 @@ android {
 
     defaultConfig {
         applicationId = "com.liferlighdow.iteration"
-        minSdk = 23
+        minSdk = 25
         targetSdk = 37
-        versionCode = 125
-        versionName = "7.1.5"
+        versionCode = 126
+        versionName = "7.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -95,7 +95,7 @@ dependencies {
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
     implementation(libs.dhizuku.api)
-    implementation(libs.backdrop)
+    implementation(libs.prismal)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.work.runtime)
 

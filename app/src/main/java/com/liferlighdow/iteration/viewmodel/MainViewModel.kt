@@ -1248,7 +1248,126 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
             }
             "auto_add_apps_to_home" -> _autoAddAppsToHome.value = sharedPreferences.getBoolean(key, true)
             "show_status_bar" -> _showStatusBar.value = sharedPreferences.getBoolean(key, true)
-            "show_nav_handle" -> _showNavigationBar.value = sharedPreferences.getBoolean(key, true)
+            "show_navigation_bar", "show_nav_handle" -> _showNavigationBar.value = sharedPreferences.getBoolean("show_navigation_bar", sharedPreferences.getBoolean("show_nav_handle", true))
+            "amoled_black" -> _isAmoledBlack.value = sharedPreferences.getBoolean(key, false)
+            "material_you_enabled" -> _isMaterialYouEnabled.value = sharedPreferences.getBoolean(key, true)
+            "is_free_grid_enabled" -> _isFreeGridEnabled.value = sharedPreferences.getBoolean(key, false)
+            "library_shape" -> {
+                try {
+                    _libraryShape.value = IconShape.valueOf(sharedPreferences.getString(key, "DEFAULT") ?: "DEFAULT")
+                } catch (_: Exception) {}
+            }
+            "icon_size_px" -> _iconSizePx.value = sharedPreferences.getInt(key, -1)
+            "liquid_glass_color_adjustment_enabled" -> _liquidGlassColorAdjustmentEnabled.value = sharedPreferences.getBoolean(key, false)
+            "liquid_glass_hue" -> _liquidGlassHue.value = sharedPreferences.getFloat(key, 0f)
+            "liquid_glass_saturation" -> _liquidGlassSaturation.value = sharedPreferences.getFloat(key, 1f)
+            "liquid_glass_brightness" -> _liquidGlassBrightness.value = sharedPreferences.getFloat(key, 1f)
+            "liquid_glass_alpha" -> _liquidGlassAlpha.value = sharedPreferences.getFloat(key, 0.3f)
+            "liquid_glass_component_configs" -> {
+                val jsonStr = sharedPreferences.getString(key, null)
+                if (jsonStr != null) {
+                    try {
+                        _liquidGlassComponentConfigs.value = kotlinx.serialization.json.Json.decodeFromString(jsonStr)
+                    } catch (_: Exception) {}
+                }
+            }
+            "custom_icon_hue" -> {
+                _customIconHue.value = sharedPreferences.getFloat(key, 0f)
+                loadApps()
+            }
+            "custom_icon_saturation" -> {
+                _customIconSaturation.value = sharedPreferences.getFloat(key, 1f)
+                loadApps()
+            }
+            "custom_icon_brightness" -> {
+                _customIconBrightness.value = sharedPreferences.getFloat(key, 1f)
+                loadApps()
+            }
+            "custom_icon_fg_hue" -> {
+                _customIconFgHue.value = sharedPreferences.getFloat(key, 0f)
+                loadApps()
+            }
+            "custom_icon_fg_saturation" -> {
+                _customIconFgSaturation.value = sharedPreferences.getFloat(key, 1f)
+                loadApps()
+            }
+            "custom_icon_fg_brightness" -> {
+                _customIconFgBrightness.value = sharedPreferences.getFloat(key, 1f)
+                loadApps()
+            }
+            "custom_icon_use_dominant_fg_color" -> {
+                _customIconUseDominantFgColor.value = sharedPreferences.getBoolean(key, false)
+                loadApps()
+            }
+            "builtin_icon_selected_packages" -> {
+                _builtinIconSelectedPackages.value = sharedPreferences.getStringSet(key, emptySet()) ?: emptySet()
+                iconCache.evictAll()
+                loadApps()
+            }
+            "home_menu_options" -> {
+                _homeMenuOptions.value = sharedPreferences.getStringSet(key, emptySet()) ?: emptySet()
+            }
+            "search_engine_url" -> _searchEngineUrl.value = sharedPreferences.getString(key, "https://www.google.com/search?q=") ?: "https://www.google.com/search?q="
+            "search_keywords_enabled" -> _searchKeywordsEnabled.value = sharedPreferences.getBoolean(key, true)
+            "search_calculator_enabled" -> _searchCalculatorEnabled.value = sharedPreferences.getBoolean(key, true)
+            "search_unit_conv_enabled" -> _searchUnitConvEnabled.value = sharedPreferences.getBoolean(key, true)
+            "search_currency_conv_enabled" -> _searchCurrencyConvEnabled.value = sharedPreferences.getBoolean(key, true)
+            "search_files_enabled" -> _searchFilesEnabled.value = sharedPreferences.getBoolean(key, true)
+            "search_quick_settings_enabled" -> _searchQuickSettingsEnabled.value = sharedPreferences.getBoolean(key, true)
+            "use_vnavi_for_pwa" -> _useVNaviForPwa.value = sharedPreferences.getBoolean(key, true)
+            "action_mode" -> {
+                try {
+                    _actionMode.value = ActionMode.valueOf(sharedPreferences.getString(key, ActionMode.ACCESSIBILITY.name) ?: ActionMode.ACCESSIBILITY.name)
+                } catch (_: Exception) {}
+            }
+            "double_tap_action" -> {
+                try {
+                    _doubleTapAction.value = GestureAction.valueOf(sharedPreferences.getString(key, GestureAction.NONE.name) ?: GestureAction.NONE.name)
+                } catch (_: Exception) {}
+            }
+            "double_tap_app" -> _doubleTapApp.value = sharedPreferences.getString(key, "") ?: ""
+            "swipe_up_action" -> {
+                try {
+                    _swipeUpAction.value = GestureAction.valueOf(sharedPreferences.getString(key, GestureAction.NONE.name) ?: GestureAction.NONE.name)
+                } catch (_: Exception) {}
+            }
+            "swipe_up_app" -> _swipeUpApp.value = sharedPreferences.getString(key, "") ?: ""
+            "swipe_down_action" -> {
+                try {
+                    _swipeDownAction.value = GestureAction.valueOf(sharedPreferences.getString(key, GestureAction.NONE.name) ?: GestureAction.NONE.name)
+                } catch (_: Exception) {}
+            }
+            "swipe_down_app" -> _swipeDownApp.value = sharedPreferences.getString(key, "") ?: ""
+            "swipe_down_left_action" -> {
+                try {
+                    _swipeDownLeftAction.value = GestureAction.valueOf(sharedPreferences.getString(key, GestureAction.NONE.name) ?: GestureAction.NONE.name)
+                } catch (_: Exception) {}
+            }
+            "swipe_down_left_app" -> _swipeDownLeftApp.value = sharedPreferences.getString(key, "") ?: ""
+            "swipe_down_right_action" -> {
+                try {
+                    _swipeDownRightAction.value = GestureAction.valueOf(sharedPreferences.getString(key, GestureAction.NONE.name) ?: GestureAction.NONE.name)
+                } catch (_: Exception) {}
+            }
+            "swipe_down_right_app" -> _swipeDownRightApp.value = sharedPreferences.getString(key, "") ?: ""
+            "long_press_action" -> {
+                try {
+                    _longPressAction.value = GestureAction.valueOf(sharedPreferences.getString(key, GestureAction.NONE.name) ?: GestureAction.NONE.name)
+                } catch (_: Exception) {}
+            }
+            "long_press_app" -> _longPressApp.value = sharedPreferences.getString(key, "") ?: ""
+            "two_finger_swipe_up_action" -> {
+                try {
+                    _twoFingerSwipeUpAction.value = GestureAction.valueOf(sharedPreferences.getString(key, GestureAction.NONE.name) ?: GestureAction.NONE.name)
+                } catch (_: Exception) {}
+            }
+            "two_finger_swipe_up_app" -> _twoFingerSwipeUpApp.value = sharedPreferences.getString(key, "") ?: ""
+            "two_finger_swipe_down_action" -> {
+                try {
+                    _twoFingerSwipeDownAction.value = GestureAction.valueOf(sharedPreferences.getString(key, GestureAction.NONE.name) ?: GestureAction.NONE.name)
+                } catch (_: Exception) {}
+            }
+            "two_finger_swipe_down_app" -> _twoFingerSwipeDownApp.value = sharedPreferences.getString(key, "") ?: ""
             "theme_mode" -> {
                 try {
                     _themeMode.value = ThemeMode.valueOf(sharedPreferences.getString(key, "FOLLOW_SYSTEM") ?: "FOLLOW_SYSTEM")
@@ -1420,6 +1539,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
     override fun onCleared() {
         super.onCleared()
         prefs?.unregisterOnSharedPreferenceChangeListener(this)
+        prefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
         // 取消註冊，避免內存洩漏
         launcherApps.unregisterCallback(packageCallback)
         getApplication<Application>().unregisterReceiver(refreshReceiver)

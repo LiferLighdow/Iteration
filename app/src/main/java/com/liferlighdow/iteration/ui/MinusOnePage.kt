@@ -50,7 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.zIndex
-import com.kyant.backdrop.Backdrop
+import com.styropyr0.prismal.PrismalBackdrop
 import com.liferlighdow.iteration.data.*
 import com.liferlighdow.iteration.viewmodel.MainViewModel
 import com.liferlighdow.iteration.viewmodel.*
@@ -70,7 +70,7 @@ import com.liferlighdow.iteration.utils.IconShape
 fun MinusOnePage(
     widgets: List<WidgetModel>,
     viewModel: MainViewModel,
-    backdrop: Backdrop? = null,
+    backdrop: PrismalBackdrop? = null,
     isEditMode: Boolean = false,
     onAddClick: () -> Unit,
     onRemoveWidget: (String) -> Unit,
