@@ -832,4 +832,7 @@
     <string name="smart_library_sorting_title">Show Suggestions &amp; Recently Added</string>
     <string name="smart_library_sorting_desc">Display Suggestions and Recently Added folders at the top of App Library</string>
     <string name="empty_category">Empty</string>
+    <string name="all_apps_category_title">All Apps Category Overview</string>
+    <string name="all_apps_category_desc">View and reassign the category for each app</string>
+    <string name="auto_category">Automatic (Smart Mapping)</string>
 </resources>

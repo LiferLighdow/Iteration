@@ -1,9 +1,6 @@
 package com.liferlighdow.iteration
 
-import android.content.pm.ActivityInfo
-import android.os.Build
 import android.os.Bundle
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.ComponentActivity
@@ -26,9 +23,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.ime
-import androidx.compose.ui.platform.LocalDensity
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.liferlighdow.iteration.ui.*
 import com.liferlighdow.iteration.ui.settings.*
 import com.liferlighdow.iteration.viewmodel.MainViewModel
@@ -99,120 +96,112 @@ fun SettingsNavigation() {
     val context = LocalContext.current
     val intent = (context as? android.app.Activity)?.intent
     val startPage = intent?.getStringExtra("start_page")
-    
-    var currentPage by remember { 
-        mutableStateOf(
-            if (startPage == "WALLPAPER") SettingsPage.WALLPAPER else SettingsPage.MAIN 
-        ) 
-    }
+    val startDestination = if (startPage == "WALLPAPER") SettingsPage.WALLPAPER.name else SettingsPage.MAIN.name
+
+    val navController = rememberNavController()
     var workshopWidgetId by remember { mutableStateOf<String?>(null) }
     var selectedAppPackage by remember { mutableStateOf<String?>(null) }
     
     val mainListState = androidx.compose.foundation.lazy.rememberLazyListState()
 
-    BackHandler(enabled = currentPage != SettingsPage.MAIN) {
-        when (currentPage) {
-            SettingsPage.CHANGE_ICON -> currentPage = SettingsPage.ICON_THEME
-            SettingsPage.GLOBAL_SEARCH_MANUAL -> currentPage = SettingsPage.MANUALS
-            SettingsPage.ICON_ENGINE_MANUAL -> currentPage = SettingsPage.MANUALS
-            SettingsPage.DOCK_MANUAL -> currentPage = SettingsPage.MANUALS
-            SettingsPage.WIDGET_WORKSHOP -> currentPage = SettingsPage.WIDGET_MAKER
-            SettingsPage.SEARCH_ENGINE -> currentPage = SettingsPage.SEARCH
-            SettingsPage.APP_OPS_DETAIL -> currentPage = SettingsPage.APP_OPS_LIST
-            SettingsPage.APP_OPS_LIST -> currentPage = SettingsPage.MAIN
-            else -> currentPage = SettingsPage.MAIN
+    NavHost(navController = navController, startDestination = startDestination) {
+        composable(SettingsPage.MAIN.name) {
+            SettingsMainScreen(
+                listState = mainListState,
+                onBack = { (context as? android.app.Activity)?.finish() },
+                onNavigateToHideApps = { navController.navigate(SettingsPage.HIDE_APPS.name) },
+                onNavigateToRenameApps = { navController.navigate(SettingsPage.RENAME_APPS.name) },
+                onNavigateToAppLibrary = { navController.navigate(SettingsPage.APP_COLLECTION.name) },
+                onNavigateToAppCollection = { navController.navigate(SettingsPage.APP_COLLECTION.name) },
+                onNavigateToIconTheme = { navController.navigate(SettingsPage.ICON_THEME.name) },
+                onNavigateToWallpaper = { navController.navigate(SettingsPage.WALLPAPER.name) },
+                onNavigateToDock = { navController.navigate(SettingsPage.DOCK.name) },
+                onNavigateToLiquidGlass = { navController.navigate(SettingsPage.LIQUID_GLASS.name) },
+                onNavigateToGestures = { navController.navigate(SettingsPage.GESTURES.name) },
+                onNavigateToSearch = { navController.navigate(SettingsPage.SEARCH.name) },
+                onNavigateToPermissions = { navController.navigate(SettingsPage.PERMISSIONS.name) },
+                onNavigateToAppOps = { navController.navigate(SettingsPage.APP_OPS_LIST.name) },
+                onNavigateToManuals = { navController.navigate(SettingsPage.MANUALS.name) },
+                onNavigateToLanguage = { navController.navigate(SettingsPage.LANGUAGE.name) },
+                onNavigateToAdvanced = { navController.navigate(SettingsPage.ADVANCED.name) },
+                onNavigateToPwaMaker = { navController.navigate(SettingsPage.PWA_MANAGE.name) },
+                onNavigateToWidgetMaker = { navController.navigate(SettingsPage.WIDGET_MAKER.name) },
+                onNavigateToGreenify = { navController.navigate(SettingsPage.GREENIFY.name) }
+            )
+        }
+        composable(SettingsPage.WALLPAPER.name) { SettingsWallpaperScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.HIDE_APPS.name) { HideAppsScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.GREENIFY.name) { GreenifyScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.RENAME_APPS.name) { RenameAppsScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.CHANGE_ICON.name) { ChangeIconScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.APP_COLLECTION.name) { SettingsAppCollectionScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.APP_LIBRARY.name) { AppLibrarySettingsScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.ICON_THEME.name) {
+            IconThemeScreen(
+                onBack = { navController.popBackStack() },
+                onNavigateToChangeIcon = { navController.navigate(SettingsPage.CHANGE_ICON.name) }
+            )
+        }
+        composable(SettingsPage.DOCK.name) { DesktopSettingsScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.LIQUID_GLASS.name) { LiquidGlassSettingsScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.GESTURES.name) { GesturesSettingsScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.SEARCH.name) {
+            SearchSettingsScreen(
+                onBack = { navController.popBackStack() },
+                onNavigateToSearchEngine = { navController.navigate(SettingsPage.SEARCH_ENGINE.name) }
+            )
+        }
+        composable(SettingsPage.SEARCH_ENGINE.name) { SearchEngineSettingsScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.PERMISSIONS.name) { PermissionsSettingsScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.APP_OPS_LIST.name) {
+            AppOpsListScreen(
+                onBack = { navController.popBackStack() },
+                onSelectApp = { pkg ->
+                    selectedAppPackage = pkg
+                    navController.navigate(SettingsPage.APP_OPS_DETAIL.name)
+                }
+            )
+        }
+        composable(SettingsPage.APP_OPS_DETAIL.name) {
+            AppOpsDetailScreen(
+                packageName = selectedAppPackage ?: "",
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable(SettingsPage.MANUALS.name) {
+            ManualsScreen(
+                onBack = { navController.popBackStack() },
+                onNavigateToGlobalSearchManual = { navController.navigate(SettingsPage.GLOBAL_SEARCH_MANUAL.name) },
+                onNavigateToIconEngineManual = { navController.navigate(SettingsPage.ICON_ENGINE_MANUAL.name) },
+                onNavigateToDockManual = { navController.navigate(SettingsPage.DOCK_MANUAL.name) }
+            )
+        }
+        composable(SettingsPage.GLOBAL_SEARCH_MANUAL.name) { GlobalSearchManualScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.ICON_ENGINE_MANUAL.name) { com.liferlighdow.iteration.ui.IconEngineManualScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.DOCK_MANUAL.name) { com.liferlighdow.iteration.ui.DockStyleManualScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.LANGUAGE.name) { LanguageSettingsScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.ADVANCED.name) { AdvancedSettingsScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.PWA_MANAGE.name) {
+            PwaManageScreen(
+                onBack = { navController.popBackStack() },
+                onNavigateToPwaMaker = { navController.navigate(SettingsPage.PWA_MAKER.name) }
+            )
+        }
+        composable(SettingsPage.PWA_MAKER.name) { PwaMakerScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.WIDGET_MAKER.name) {
+            WidgetMakerScreen(
+                onBack = { navController.popBackStack() },
+                onNavigateToWorkshop = { id: String ->
+                    workshopWidgetId = id
+                    navController.navigate(SettingsPage.WIDGET_WORKSHOP.name)
+                }
+            )
+        }
+        composable(SettingsPage.WIDGET_WORKSHOP.name) {
+            WidgetWorkshopScreen(
+                widgetId = workshopWidgetId ?: "",
+                onBack = { navController.popBackStack() }
+            )
         }
     }
-
-    when (currentPage) {
-        SettingsPage.MAIN -> SettingsMainScreen(
-            listState = mainListState,
-            onBack = { (context as? android.app.Activity)?.finish() },
-            onNavigateToHideApps = { currentPage = SettingsPage.HIDE_APPS },
-            onNavigateToRenameApps = { currentPage = SettingsPage.RENAME_APPS },
-            onNavigateToAppLibrary = { currentPage = SettingsPage.APP_COLLECTION },
-            onNavigateToAppCollection = { currentPage = SettingsPage.APP_COLLECTION },
-            onNavigateToIconTheme = { currentPage = SettingsPage.ICON_THEME },
-            onNavigateToWallpaper = { currentPage = SettingsPage.WALLPAPER },
-            onNavigateToDock = { currentPage = SettingsPage.DOCK },
-            onNavigateToLiquidGlass = { currentPage = SettingsPage.LIQUID_GLASS },
-            onNavigateToGestures = { currentPage = SettingsPage.GESTURES },
-            onNavigateToSearch = { currentPage = SettingsPage.SEARCH },
-            onNavigateToPermissions = { currentPage = SettingsPage.PERMISSIONS },
-            onNavigateToAppOps = { currentPage = SettingsPage.APP_OPS_LIST },
-            onNavigateToManuals = { currentPage = SettingsPage.MANUALS },
-            onNavigateToLanguage = { currentPage = SettingsPage.LANGUAGE },
-            onNavigateToAdvanced = { currentPage = SettingsPage.ADVANCED },
-            onNavigateToPwaMaker = { currentPage = SettingsPage.PWA_MANAGE },
-            onNavigateToWidgetMaker = { currentPage = SettingsPage.WIDGET_MAKER },
-            onNavigateToGreenify = { currentPage = SettingsPage.GREENIFY }
-        )
-        SettingsPage.WALLPAPER -> SettingsWallpaperScreen(onBack = { currentPage = SettingsPage.MAIN })
-        SettingsPage.HIDE_APPS -> HideAppsScreen(onBack = { currentPage = SettingsPage.MAIN })
-        SettingsPage.GREENIFY -> GreenifyScreen(onBack = { currentPage = SettingsPage.MAIN })
-        SettingsPage.RENAME_APPS -> RenameAppsScreen(onBack = { currentPage = SettingsPage.MAIN })
-        SettingsPage.CHANGE_ICON -> ChangeIconScreen(onBack = { currentPage = SettingsPage.ICON_THEME })
-        SettingsPage.APP_COLLECTION -> SettingsAppCollectionScreen(
-            onBack = { currentPage = SettingsPage.MAIN }
-        )
-        SettingsPage.APP_LIBRARY -> AppLibrarySettingsScreen(onBack = { currentPage = SettingsPage.APP_COLLECTION })
-        SettingsPage.ICON_THEME -> IconThemeScreen(
-            onBack = { currentPage = SettingsPage.MAIN },
-            onNavigateToChangeIcon = { currentPage = SettingsPage.CHANGE_ICON }
-        )
-        SettingsPage.DOCK -> DesktopSettingsScreen(onBack = { currentPage = SettingsPage.MAIN })
-        SettingsPage.LIQUID_GLASS -> LiquidGlassSettingsScreen(onBack = { currentPage = SettingsPage.MAIN })
-        SettingsPage.GESTURES -> GesturesSettingsScreen(onBack = { currentPage = SettingsPage.MAIN })
-        SettingsPage.SEARCH -> SearchSettingsScreen(
-            onBack = { currentPage = SettingsPage.MAIN },
-            onNavigateToSearchEngine = { currentPage = SettingsPage.SEARCH_ENGINE }
-        )
-        SettingsPage.SEARCH_ENGINE -> SearchEngineSettingsScreen(onBack = { currentPage = SettingsPage.SEARCH })
-        SettingsPage.PERMISSIONS -> PermissionsSettingsScreen(onBack = { currentPage = SettingsPage.MAIN })
-        SettingsPage.APP_OPS_LIST -> AppOpsListScreen(
-            onBack = { currentPage = SettingsPage.MAIN },
-            onSelectApp = { pkg ->
-                selectedAppPackage = pkg
-                currentPage = SettingsPage.APP_OPS_DETAIL
-            }
-        )
-        SettingsPage.APP_OPS_DETAIL -> AppOpsDetailScreen(
-            packageName = selectedAppPackage ?: "",
-            onBack = { currentPage = SettingsPage.APP_OPS_LIST }
-        )
-        SettingsPage.MANUALS -> ManualsScreen(
-            onBack = { currentPage = SettingsPage.MAIN },
-            onNavigateToGlobalSearchManual = { currentPage = SettingsPage.GLOBAL_SEARCH_MANUAL },
-            onNavigateToIconEngineManual = { currentPage = SettingsPage.ICON_ENGINE_MANUAL },
-            onNavigateToDockManual = { currentPage = SettingsPage.DOCK_MANUAL }
-        )
-        SettingsPage.GLOBAL_SEARCH_MANUAL -> GlobalSearchManualScreen(onBack = {
-            currentPage = SettingsPage.MANUALS
-        })
-        SettingsPage.ICON_ENGINE_MANUAL -> com.liferlighdow.iteration.ui.IconEngineManualScreen(onBack = {
-            currentPage = SettingsPage.MANUALS
-        })
-        SettingsPage.DOCK_MANUAL -> com.liferlighdow.iteration.ui.DockStyleManualScreen(onBack = {
-            currentPage = SettingsPage.MANUALS
-        })
-        SettingsPage.LANGUAGE -> LanguageSettingsScreen(onBack = { currentPage = SettingsPage.MAIN })
-        SettingsPage.ADVANCED -> AdvancedSettingsScreen(onBack = { currentPage = SettingsPage.MAIN })
-        SettingsPage.PWA_MANAGE -> PwaManageScreen(
-            onBack = { currentPage = SettingsPage.MAIN },
-            onNavigateToPwaMaker = { currentPage = SettingsPage.PWA_MAKER }
-        )
-        SettingsPage.PWA_MAKER -> PwaMakerScreen(onBack = { currentPage = SettingsPage.PWA_MANAGE })
-        SettingsPage.WIDGET_MAKER -> WidgetMakerScreen(
-            onBack = { currentPage = SettingsPage.MAIN },
-            onNavigateToWorkshop = { id: String ->
-                workshopWidgetId = id
-                currentPage = SettingsPage.WIDGET_WORKSHOP 
-            }
-        )
-        SettingsPage.WIDGET_WORKSHOP -> WidgetWorkshopScreen(
-            widgetId = workshopWidgetId ?: "",
-            onBack = { currentPage = SettingsPage.WIDGET_MAKER }
-        )
-    }
 }
-

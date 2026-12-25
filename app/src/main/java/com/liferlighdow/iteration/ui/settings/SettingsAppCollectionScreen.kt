@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.data.AppCollectionMode
@@ -68,6 +69,7 @@ fun SettingsAppCollectionScreen(
     var expandedDrawerStyle by remember { mutableStateOf(false) }
 
     var showAddCategoryDialog by remember { mutableStateOf(false) }
+    var showAllAppsDialog by remember { mutableStateOf(false) }
     var newCategoryName by remember { mutableStateOf("") }
     var categoryToManage by remember { mutableStateOf<String?>(null) }
     var appToMoveCategory by remember { mutableStateOf<AppModel?>(null) }
@@ -342,6 +344,17 @@ fun SettingsAppCollectionScreen(
                                 onDecrement = { viewModel.setLibraryCornerRadius((libraryCornerRadius - 0.05f).coerceAtLeast(0.0f)) }
                             )
                         }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        ListItem(
+                            headlineContent = { Text(stringResource(R.string.all_apps_category_title)) },
+                            supportingContent = { Text(stringResource(R.string.all_apps_category_desc)) },
+                            leadingContent = { Icon(Icons.Default.Apps, null, tint = MaterialTheme.colorScheme.primary) },
+                            trailingContent = { Icon(Icons.Default.ChevronRight, null) },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            modifier = Modifier.clickable { showAllAppsDialog = true }
+                        )
 
                         Spacer(modifier = Modifier.height(16.dp))
 
@@ -648,5 +661,159 @@ fun SettingsAppCollectionScreen(
                 }
             )
         }
+
+        if (showAllAppsDialog) {
+            AllAppsCategoryDialog(onDismiss = { showAllAppsDialog = false })
+        }
+    }
+}
+
+@Composable
+fun AllAppsCategoryDialog(
+    onDismiss: () -> Unit
+) {
+    val viewModel: MainViewModel = viewModel()
+    val allApps by viewModel.allApps.collectAsState()
+    val userCategories by viewModel.userCategories.collectAsState()
+    val iconCornerRadius by viewModel.iconCornerRadius.collectAsState()
+    val shape = RoundedCornerShape(40.dp * iconCornerRadius)
+    var searchQuery by remember { mutableStateOf("") }
+    val context = LocalContext.current
+
+    val filteredApps = remember(allApps, searchQuery) {
+        val base = allApps.filter { !it.isFrozen && !it.isPrivate }
+        if (searchQuery.isEmpty()) base
+        else base.filter { it.label.contains(searchQuery, ignoreCase = true) }
+    }
+
+    var appToChangeCategory by remember { mutableStateOf<AppModel?>(null) }
+
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 6.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.85f)
+                .padding(16.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(20.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.all_apps_category_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = { Text(stringResource(R.string.search_hint)) },
+                    leadingIcon = { Icon(Icons.Default.Search, null) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                ) {
+                    items(filteredApps, key = { it.uniqueId }) { app ->
+                        val pm = context.packageManager
+                        val currentCat = if (app.displayCategory.isNotBlank() && app.displayCategory != "Other" && app.displayCategory != "其他" && app.displayCategory != "其他類別") {
+                            app.displayCategory
+                        } else {
+                            val appInfo = try { pm.getApplicationInfo(app.packageName, 0) } catch (e: Exception) { null }
+                            IosCategoryMapper.mapToIosCategory(appInfo, app.packageName, app.label)
+                        }
+                        val catDisplayName = IosCategoryMapper.getCategoryDisplayName(context, currentCat)
+
+                        ListItem(
+                            headlineContent = { Text(app.label) },
+                            supportingContent = { Text(catDisplayName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) },
+                            leadingContent = {
+                                val appIcon = viewModel.getIcon(app.uniqueId)
+                                if (appIcon != null) {
+                                    Image(
+                                        bitmap = appIcon,
+                                        contentDescription = null,
+                                        modifier = Modifier
+                                            .size(36.dp)
+                                            .clip(shape)
+                                            .border(0.5.dp, Color.Black.copy(alpha = 0.1f), shape)
+                                    )
+                                }
+                            },
+                            trailingContent = {
+                                TextButton(onClick = { appToChangeCategory = app }) {
+                                    Text(stringResource(R.string.manage))
+                                }
+                            },
+                            modifier = Modifier.clickable { appToChangeCategory = app },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+                Button(
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Text(stringResource(R.string.done))
+                }
+            }
+        }
+    }
+
+    val targetApp = appToChangeCategory
+    if (targetApp != null) {
+        val categoriesList = remember(userCategories) {
+            userCategories.distinct()
+        }
+
+        AlertDialog(
+            onDismissRequest = { appToChangeCategory = null },
+            title = { Text(stringResource(R.string.select_category_for, targetApp.label)) },
+            text = {
+                LazyColumn(modifier = Modifier.heightIn(max = 280.dp)) {
+                    item {
+                        ListItem(
+                            headlineContent = { Text(stringResource(R.string.auto_category)) },
+                            leadingContent = { Icon(Icons.Default.AutoAwesome, null, tint = MaterialTheme.colorScheme.primary) },
+                            modifier = Modifier.clickable {
+                                viewModel.setAppCategory(targetApp.uniqueId, "")
+                                appToChangeCategory = null
+                            }
+                        )
+                        HorizontalDivider()
+                    }
+                    items(categoriesList) { cat ->
+                        val dispName = IosCategoryMapper.getCategoryDisplayName(context, cat)
+                        ListItem(
+                            headlineContent = { Text(dispName) },
+                            leadingContent = { Icon(Icons.Default.Folder, null, tint = MaterialTheme.colorScheme.primary) },
+                            modifier = Modifier.clickable {
+                                viewModel.setAppCategory(targetApp.uniqueId, cat)
+                                appToChangeCategory = null
+                            }
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { appToChangeCategory = null }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
     }
 }

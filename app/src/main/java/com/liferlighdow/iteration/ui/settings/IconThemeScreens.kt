@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -30,9 +31,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -42,7 +43,6 @@ import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.data.AppModel
 import com.liferlighdow.iteration.utils.IconPackInfo
 import com.liferlighdow.iteration.utils.IconProcessor
-import com.liferlighdow.iteration.utils.IconShape
 import com.liferlighdow.iteration.utils.IconStyle
 import com.liferlighdow.iteration.viewmodel.*
 import kotlinx.coroutines.Dispatchers
@@ -115,7 +115,7 @@ fun IconThemeScreen(onBack: () -> Unit, onNavigateToChangeIcon: () -> Unit) {
                         contentAlignment = Alignment.Center
                     ) {
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                            val previewIcons = listOf(Icons.Default.Call, Icons.Default.Chat, Icons.Default.CameraAlt, Icons.Default.Settings)
+                            val previewIcons = listOf(Icons.Default.Call, Icons.AutoMirrored.Filled.Chat, Icons.Default.CameraAlt, Icons.Default.Settings)
                             previewIcons.forEach { icon ->
                                 Box(
                                     modifier = Modifier
@@ -123,8 +123,8 @@ fun IconThemeScreen(onBack: () -> Unit, onNavigateToChangeIcon: () -> Unit) {
                                         .clip(RoundedCornerShape(56.dp * iconCornerRadius))
                                         .background(MaterialTheme.colorScheme.primaryContainer)
                                         .border(
-                                            0.5.dp, 
-                                            MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), 
+                                            0.5.dp,
+                                            MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
                                             RoundedCornerShape(56.dp * iconCornerRadius)
                                         ),
                                     contentAlignment = Alignment.Center
@@ -189,7 +189,7 @@ fun IconThemeScreen(onBack: () -> Unit, onNavigateToChangeIcon: () -> Unit) {
                         checked = isLegacyIconUniformEnabled,
                         onCheckedChange = { viewModel.setLegacyIconUniformEnabled(it) }
                     )
-                    
+
                     if (currentIconPack.isNotEmpty() && isSystemMonochrome && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                         Text(
                             text = stringResource(R.string.icon_pack_disabled_note),
@@ -219,10 +219,6 @@ fun IconThemeScreen(onBack: () -> Unit, onNavigateToChangeIcon: () -> Unit) {
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent)
                     )
 
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        // 移除 useMonochrome 開關
-                    }
-
                     ListItem(
                         headlineContent = { Text(stringResource(R.string.custom_exclusions)) },
                         supportingContent = { Text(stringResource(R.string.custom_exclusions_desc, excludedApps.size)) },
@@ -231,7 +227,7 @@ fun IconThemeScreen(onBack: () -> Unit, onNavigateToChangeIcon: () -> Unit) {
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         modifier = Modifier.clickable { showExclusionPicker = true }
                     )
-                    
+
                     if (showExclusionPicker) {
                         val allApps by viewModel.allApps.collectAsState()
                         MultiAppExclusionPickerDialog(
@@ -239,7 +235,7 @@ fun IconThemeScreen(onBack: () -> Unit, onNavigateToChangeIcon: () -> Unit) {
                             excludedPackages = excludedApps,
                             viewModel = viewModel,
                             onDismiss = { showExclusionPicker = false },
-                            onToggle = { viewModel.toggleExcludedThemedApp(it) }
+                            onToggle = { pkg -> viewModel.toggleExcludedThemedApp(pkg) }
                         )
                     }
 
@@ -247,7 +243,7 @@ fun IconThemeScreen(onBack: () -> Unit, onNavigateToChangeIcon: () -> Unit) {
 
                     styles.forEach { (style, label) ->
                         var showCustomPicker by remember { mutableStateOf(false) }
-                        
+
                         ListItem(
                             headlineContent = { Text(label) },
                             trailingContent = {
@@ -265,7 +261,7 @@ fun IconThemeScreen(onBack: () -> Unit, onNavigateToChangeIcon: () -> Unit) {
                             },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                             modifier = Modifier.clickable {
-                                viewModel.setIconStyle(style) 
+                                viewModel.setIconStyle(style)
                                 if (style == IconStyle.CUSTOM) showCustomPicker = true
                             }
                         )
@@ -349,7 +345,7 @@ fun IconThemeScreen(onBack: () -> Unit, onNavigateToChangeIcon: () -> Unit) {
             title = { Text(stringResource(R.string.style_compatibility_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val sdk = android.os.Build.VERSION.SDK_INT
+                    val sdk = Build.VERSION.SDK_INT
                     Text(stringResource(R.string.android_version_precision), style = MaterialTheme.typography.bodyMedium)
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
@@ -371,7 +367,7 @@ fun IconThemeScreen(onBack: () -> Unit, onNavigateToChangeIcon: () -> Unit) {
     if (showIconPackPicker) {
         IconPackPickerDialog(
             onDismiss = { showIconPackPicker = false },
-            onPackSelected = { pkg ->
+            onPackSelected = { pkg: String ->
                 viewModel.setIconPack(pkg)
                 showIconPackPicker = false
             }
@@ -381,12 +377,11 @@ fun IconThemeScreen(onBack: () -> Unit, onNavigateToChangeIcon: () -> Unit) {
 
 @Composable
 fun IconPackPickerDialog(
+    onlyLines: Boolean = false,
     onDismiss: () -> Unit,
-    onPackSelected: (String) -> Unit,
-    onlyLines: Boolean = false
+    onPackSelected: (String) -> Unit
 ) {
     val viewModel: MainViewModel = viewModel()
-    // 優化點：異步獲取圖標包列表，並根據需求過濾「線條類」圖標包
     val iconPacks by produceState<List<IconPackInfo>>(initialValue = emptyList()) {
         val all = withContext(Dispatchers.IO) {
             viewModel.getInstalledIconPacks()
@@ -414,7 +409,7 @@ fun IconPackPickerDialog(
             allApps = allApps,
             initialSelection = currentSelected,
             onDismiss = { showBuiltinSetup = false },
-            onConfirm = { selectedPackages ->
+            onConfirm = { selectedPackages: Set<String> ->
                 viewModel.setBuiltinIconSelectedPackages(selectedPackages)
                 onPackSelected(com.liferlighdow.iteration.utils.IconPackManager.BUILTIN_PACKAGE_NAME)
                 showBuiltinSetup = false
@@ -448,8 +443,7 @@ fun IconPackPickerDialog(
                             modifier = Modifier.clickable { onPackSelected("") }
                         )
                     }
-                    
-                    // 新增：系統單色圖層選項 (僅 Android 13+)
+
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !onlyLines) {
                         item {
                             ListItem(
@@ -535,7 +529,7 @@ fun IconCropperDialog(uri: Uri, onDismiss: () -> Unit, onConfirm: (Bitmap) -> Un
                         Box(
                             modifier = Modifier
                                 .size(200.dp)
-                                .onGloballyPositioned { containerWidthPx = it.size.width.toFloat() }
+                                .onGloballyPositioned { layoutCoordinates -> containerWidthPx = layoutCoordinates.size.width.toFloat() }
                                 .clip(RoundedCornerShape(44.dp))
                                 .background(Color.Gray.copy(alpha = 0.1f))
                                 .pointerInput(Unit) {
@@ -633,20 +627,18 @@ fun CustomIconStylePickerDialog(
     val fgHue by viewModel.customIconFgHue.collectAsState()
     val fgSaturation by viewModel.customIconFgSaturation.collectAsState()
     val fgBrightness by viewModel.customIconFgBrightness.collectAsState()
-    
-    // 預覽用的虛擬 AppModel
+
     val context = LocalContext.current
     val previewIcon = remember { context.packageManager.getApplicationIcon(context.packageName) }
-    
-    // 優化點：將耗時的圖標處理移至後台線程，避免阻塞 UI 滑動
+
     val previewBitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(
-        initialValue = null, 
+        initialValue = null,
         bgColor, fgColor, useOriginal, useOriginalBg, useDominantColor, useDominantFgColor, iconCornerRadius, customIconPack, isSystemMonochrome, hue, saturation, brightness, fgHue, fgSaturation, fgBrightness, isLegacyIconUniformEnabled
     ) {
         value = withContext(Dispatchers.Default) {
             val processor = IconProcessor(context)
             val density = context.resources.displayMetrics.density
-            
+
             val sourceIcon = if (customIconPack.isNotEmpty()) {
                 viewModel.iconPackManager.loadIconPack(customIconPack)
                 viewModel.iconPackManager.getIcon(context.packageName, "") ?: previewIcon
@@ -681,7 +673,7 @@ fun CustomIconStylePickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { 
+        title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.custom_style_title), modifier = Modifier.weight(1f))
                 if (previewBitmap != null) {
@@ -697,7 +689,6 @@ fun CustomIconStylePickerDialog(
         },
         text = {
             LazyColumn {
-                // --- 前景設定 (Foreground Settings) ---
                 item {
                     Text(stringResource(R.string.foreground_settings), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     Spacer(modifier = Modifier.height(8.dp))
@@ -751,7 +742,7 @@ fun CustomIconStylePickerDialog(
                             IconPackPickerDialog(
                                 onlyLines = true,
                                 onDismiss = { showCustomIconPackPicker = false },
-                                onPackSelected = { pkg ->
+                                onPackSelected = { pkg: String ->
                                     viewModel.setCustomIconPackPackage(pkg)
                                     showCustomIconPackPicker = false
                                 }
@@ -764,7 +755,6 @@ fun CustomIconStylePickerDialog(
                     Spacer(modifier = Modifier.height(16.dp))
                 }
 
-                // --- 背景設定 (Background Settings) ---
                 item {
                     Text(stringResource(R.string.background_settings), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     Spacer(modifier = Modifier.height(8.dp))
@@ -860,7 +850,6 @@ fun ChangeIconScreen(onBack: () -> Unit) {
     val allApps by viewModel.allApps.collectAsState()
     val iconCornerRadius by viewModel.iconCornerRadius.collectAsState()
 
-    // 與 IconProcessor 邏輯保持一致的 UI 形狀
     val shape = remember(iconCornerRadius) {
         RoundedCornerShape(40.dp * iconCornerRadius)
     }
@@ -911,7 +900,7 @@ fun ChangeIconScreen(onBack: () -> Unit) {
                                     contentDescription = null,
                                     modifier = Modifier
                                         .size(40.dp)
-                                        .clip(shape) // 列表中的 App 圖示
+                                        .clip(shape)
                                 )
                             }
                         },
@@ -933,7 +922,6 @@ fun ChangeIconScreen(onBack: () -> Unit) {
             }
         }
 
-        // --- 1. 選擇圖示來源對話框 ---
         if (showSourceDialog && selectedApp != null) {
             AlertDialog(
                 onDismissRequest = { showSourceDialog = false },
@@ -958,7 +946,6 @@ fun ChangeIconScreen(onBack: () -> Unit) {
             )
         }
 
-        // --- 2. 內建圖示挑選器 ---
         if (showBuiltinPicker && selectedApp != null) {
             val builtinIcons = listOf(
                 "ic_builtin_phone" to stringResource(R.string.builtin_phone),
@@ -989,7 +976,6 @@ fun ChangeIconScreen(onBack: () -> Unit) {
                                 ListItem(
                                     headlineContent = { Text(label) },
                                     leadingContent = {
-                                        // 關鍵修改：挑選清單中的圖示也要裁切且放大 (1.15f)
                                         Surface(
                                             modifier = Modifier.size(40.dp),
                                             shape = shape,
@@ -1008,7 +994,6 @@ fun ChangeIconScreen(onBack: () -> Unit) {
                                     modifier = Modifier.clickable {
                                         val drawable = androidx.core.content.ContextCompat.getDrawable(context, resId)
                                         drawable?.let {
-                                            // 關鍵修改：正確繪製圓角遮罩 (使用 SRC_IN 防止圖標變黑/空白)
                                             val size = 512
                                             val iconScale = 1.15f
                                             val scaledSize = (size * iconScale).toInt()
@@ -1046,7 +1031,6 @@ fun ChangeIconScreen(onBack: () -> Unit) {
                 uri = pickedImageUri!!,
                 onDismiss = { pickedImageUri = null },
                 onConfirm = { croppedBitmap ->
-                    // 關鍵修改：將從藝廊選取的圖片也進行形狀裁切 (使用 SRC_IN)
                     val size = croppedBitmap.width
                     val maskedBitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
                     val canvas = android.graphics.Canvas(maskedBitmap)
@@ -1118,11 +1102,9 @@ fun BuiltinIconPackSetupDialog(
         }.filter { it.second.second.isNotEmpty() }
     }
 
-    // 關鍵修正：支援新格式的初始化邏輯
     var selected by remember(initialSelection) {
         mutableStateOf(
             if (initialSelection.isEmpty()) {
-                // 預設全選，但針對 Store 隻預設選擇第一個樣式 (Modern)
                 categories.flatMap { (catId, pair) ->
                     val (_, apps) = pair
                     val iconName = when(catId) {
@@ -1134,7 +1116,7 @@ fun BuiltinIconPackSetupDialog(
                         "Files" -> "ic_builtin_files"
                         else -> ""
                     }
-                    if (catId == "Store2") emptyList() // 預設不選 Aurora 樣式
+                    if (catId == "Store2") emptyList()
                     else apps.map { "$iconName:${it.packageName}" }
                 }.toSet().toMutableSet()
             } else {
@@ -1183,16 +1165,12 @@ fun BuiltinIconPackSetupDialog(
                                         val mutableSelected = selected.toMutableSet()
 
                                         if (allWithIcon.all { mutableSelected.contains(it) }) {
-                                            // 全部取消
                                             mutableSelected.removeAll(allWithIcon.toSet())
-                                            // 同時移除可能存在的舊格式 (為了保險)
                                             mutableSelected.removeAll(apps.map { it.packageName }.toSet())
                                         } else {
-                                            // 全部勾選
                                             allWithIcon.forEach { key ->
                                                 mutableSelected.add(key)
                                                 val pkg = key.substringAfter(":")
-                                                // 互斥處理
                                                 if (catId == "Store") {
                                                     mutableSelected.remove("ic_builtin_store2:$pkg")
                                                 } else if (catId == "Store2") {
@@ -1219,7 +1197,6 @@ fun BuiltinIconPackSetupDialog(
                                 }
                                 val currentKey = "$currentIconName:${app.packageName}"
 
-                                // 判定是否勾選：支持新舊兩種格式
                                 val isChecked = selected.contains(currentKey) ||
                                               (selected.contains(app.packageName) && (catId != "Store2"))
 
@@ -1233,12 +1210,10 @@ fun BuiltinIconPackSetupDialog(
                                                 val mutableSelected = selected.toMutableSet()
                                                 if (checked) {
                                                     mutableSelected.add(currentKey)
-                                                    // 互斥邏輯：Store 與 Store2 隻能二選一
                                                     if (catId == "Store") {
                                                         mutableSelected.remove("ic_builtin_store2:${app.packageName}")
                                                     } else if (catId == "Store2") {
                                                         mutableSelected.remove("ic_builtin_store:${app.packageName}")
-                                                        mutableSelected.remove(app.packageName) // Store 2 不兼容舊格式
                                                     }
                                                 } else {
                                                     mutableSelected.remove(currentKey)
@@ -1249,14 +1224,14 @@ fun BuiltinIconPackSetupDialog(
                                         )
                                     },
                                     modifier = Modifier.clickable {
+                                        val checked = !isChecked
                                         val mutableSelected = selected.toMutableSet()
-                                        if (!isChecked) {
+                                        if (checked) {
                                             mutableSelected.add(currentKey)
                                             if (catId == "Store") {
                                                 mutableSelected.remove("ic_builtin_store2:${app.packageName}")
                                             } else if (catId == "Store2") {
                                                 mutableSelected.remove("ic_builtin_store:${app.packageName}")
-                                                mutableSelected.remove(app.packageName)
                                             }
                                         } else {
                                             mutableSelected.remove(currentKey)
@@ -1272,12 +1247,17 @@ fun BuiltinIconPackSetupDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-                    Button(
-                        onClick = { onConfirm(selected) },
-                        enabled = categories.isEmpty() || selected.isNotEmpty()
-                    ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = onDismiss) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Button(onClick = {
+                        onConfirm(selected)
+                    }) {
                         Text(stringResource(R.string.confirm))
                     }
                 }

@@ -1,0 +1,465 @@
+package com.liferlighdow.iteration.ui.settings
+
+import android.annotation.SuppressLint
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.liferlighdow.iteration.R
+import com.liferlighdow.iteration.ui.DockStyle
+import com.liferlighdow.iteration.ui.DockTheme
+import com.liferlighdow.iteration.ui.ThemeMode
+import com.liferlighdow.iteration.viewmodel.*
+
+@SuppressLint("LocalContextGetResourceValueCall")
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DesktopSettingsScreen(onBack: () -> Unit) {
+    val viewModel: MainViewModel = viewModel()
+    val context = LocalContext.current
+    val desktopRows by viewModel.desktopRows.collectAsState()
+    val hideAppLabel by viewModel.hideAppLabel.collectAsState()
+    val dockStyle by viewModel.dockStyle.collectAsState()
+    val dockCornerRadius by viewModel.dockCornerRadius.collectAsState()
+    val showMinusOnePage by viewModel.showMinusOnePage.collectAsState()
+    val showAppLibrary by viewModel.showAppLibrary.collectAsState()
+    val isDesktopLocked by viewModel.isDesktopLocked.collectAsState()
+    val isFreeGridEnabled by viewModel.isFreeGridEnabled.collectAsState()
+    val autoAddAppsToHome by viewModel.autoAddAppsToHome.collectAsState()
+    val showStatusBar by viewModel.showStatusBar.collectAsState()
+    val showNavigationBar by viewModel.showNavigationBar.collectAsState()
+    val dockOffset by viewModel.dockOffset.collectAsState()
+    val themeMode by viewModel.themeMode.collectAsState()
+    val isAmoledBlack by viewModel.isAmoledBlack.collectAsState()
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.desktop_settings_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+                .padding(horizontal = 16.dp)
+        ) {
+            item { Spacer(modifier = Modifier.height(16.dp)) }
+
+            // --- Layout & Behavior ---
+            item {
+                SettingsSection(title = stringResource(R.string.layout_settings)) {
+                    SettingSwitchItem(
+                        icon = Icons.Default.AutoAwesomeMotion,
+                        title = stringResource(R.string.show_minus_one),
+                        supportingText = stringResource(R.string.show_minus_one_desc),
+                        checked = showMinusOnePage,
+                        onCheckedChange = { viewModel.setShowMinusOnePage(it) }
+                    )
+                    SettingSwitchItem(
+                        icon = Icons.Default.Lock,
+                        title = stringResource(R.string.lock_desktop),
+                        supportingText = stringResource(R.string.lock_desktop_desc),
+                        checked = isDesktopLocked,
+                        onCheckedChange = { viewModel.setDesktopLocked(it) }
+                    )
+                    SettingSwitchItem(
+                        icon = Icons.Default.GridOn,
+                        title = stringResource(R.string.free_grid_title),
+                        supportingText = stringResource(R.string.free_grid_desc),
+                        checked = isFreeGridEnabled,
+                        onCheckedChange = { viewModel.setFreeGridEnabled(it) }
+                    )
+                    SettingSwitchItem(
+                        icon = Icons.Default.AddBox,
+                        title = stringResource(R.string.settings_auto_add_apps),
+                        supportingText = stringResource(R.string.settings_auto_add_apps_desc),
+                        checked = autoAddAppsToHome,
+                        onCheckedChange = { viewModel.setAutoAddAppsToHome(it) }
+                    )
+
+                    var expandedGrid by remember { mutableStateOf(false) }
+                    val configuration = LocalConfiguration.current
+                    val isLongScreen = configuration.screenHeightDp.toFloat() / configuration.screenWidthDp.toFloat() >= 1.8f
+
+                    val gridOptions = remember(isLongScreen) {
+                        val list = mutableListOf(0 to 0, 5 to 5, 6 to 6)
+                        if (isLongScreen) {
+                            list.add(7 to 7)
+                            list.add(-1 to -1)
+                        }
+                        list
+                    }.map { (value, _) ->
+                        value to when(value) {
+                            0 -> stringResource(R.string.auto_adaptive)
+                            5 -> stringResource(R.string.layout_4x5)
+                            6 -> stringResource(R.string.layout_4x6)
+                            7 -> stringResource(R.string.layout_4x7)
+                            else -> stringResource(R.string.layout_4x6_balanced)
+                        }
+                    }
+                    val currentGridLabel = gridOptions.find { it.first == desktopRows }?.second ?: stringResource(R.string.auto_adaptive)
+
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.layout_rows)) },
+                        supportingContent = { Text(stringResource(R.string.layout_rows_current, currentGridLabel)) },
+                        leadingContent = { Icon(Icons.Default.GridOn, null, tint = MaterialTheme.colorScheme.primary) },
+                        trailingContent = { Icon(Icons.Default.ArrowDropDown, null) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable { expandedGrid = true }
+                    )
+                    DropdownMenu(expanded = expandedGrid, onDismissRequest = { expandedGrid = false }) {
+                        gridOptions.forEach { (value, label) ->
+                            DropdownMenuItem(text = { Text(label) }, onClick = { viewModel.setDesktopRows(value); expandedGrid = false })
+                        }
+                    }
+
+                    val screenRatio = configuration.screenHeightDp.toFloat() / configuration.screenWidthDp.toFloat()
+                    val rowsToCheck = if (desktopRows == 0) (if (screenRatio < 1.8f) 5 else if (screenRatio >= 2.22f) 7 else 6) else desktopRows
+                    val isLayoutForcingHideLabel = if (rowsToCheck >= 7) screenRatio < 2.22f else false
+                    SettingSwitchItem(
+                        icon = Icons.Default.VisibilityOff,
+                        title = stringResource(R.string.hide_app_labels_title),
+                        supportingText = if (isLayoutForcingHideLabel) stringResource(R.string.hide_app_labels_forced_desc) else stringResource(R.string.hide_app_labels_desc),
+                        checked = if (isLayoutForcingHideLabel) true else hideAppLabel,
+                        enabled = !isLayoutForcingHideLabel,
+                        onCheckedChange = { viewModel.setHideAppLabel(it) }
+                    )
+                }
+            }
+
+            // --- System UI ---
+            item {
+                SettingsSection(title = stringResource(R.string.settings_system_ui)) {
+                    SettingSwitchItem(
+                        icon = Icons.Default.Expand,
+                        title = stringResource(R.string.show_status_bar),
+                        supportingText = stringResource(R.string.show_status_bar_desc),
+                        checked = showStatusBar,
+                        onCheckedChange = { viewModel.setShowStatusBar(it) }
+                    )
+                    SettingSwitchItem(
+                        icon = Icons.Default.HorizontalRule,
+                        title = stringResource(R.string.show_nav_handle),
+                        supportingText = stringResource(R.string.show_nav_handle_desc),
+                        checked = showNavigationBar,
+                        onCheckedChange = { viewModel.setShowNavigationBar(it) }
+                    )
+
+                    if (!showNavigationBar) {
+                        SettingSliderItem(
+                            label = stringResource(R.string.dock_offset_label, dockOffset.toInt()),
+                            value = dockOffset,
+                            defaultValue = 0f,
+                            onValueChange = { viewModel.setDockOffset(it) },
+                            valueRange = 0f..20f,
+                            onIncrement = { viewModel.setDockOffset((dockOffset + 1f).coerceAtMost(20f)) },
+                            onDecrement = { viewModel.setDockOffset((dockOffset - 1f).coerceAtLeast(0f)) }
+                        )
+                    }
+                }
+            }
+
+            // --- Theme ---
+            item {
+                SettingsSection(title = stringResource(R.string.settings_theme_mode)) {
+                    var expanded by remember { mutableStateOf(false) }
+                    val options = listOf(
+                        ThemeMode.LIGHT to stringResource(R.string.theme_light),
+                        ThemeMode.DARK to stringResource(R.string.theme_dark),
+                        ThemeMode.FOLLOW_SYSTEM to stringResource(R.string.theme_follow_system)
+                    )
+                    val currentLabel = options.find { it.first == themeMode }?.second ?: stringResource(R.string.theme_follow_system)
+
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.settings_theme_mode)) },
+                        supportingContent = { Text(currentLabel) },
+                        leadingContent = { Icon(Icons.Default.Palette, null, tint = MaterialTheme.colorScheme.primary) },
+                        trailingContent = {
+                            Box {
+                                IconButton(onClick = { expanded = true }) {
+                                    Icon(Icons.Default.ArrowDropDown, null)
+                                }
+                                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                    options.forEach { (mode, label) ->
+                                        DropdownMenuItem(
+                                            text = { Text(label) },
+                                            onClick = {
+                                                viewModel.setThemeMode(mode)
+                                                expanded = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable { expanded = true }
+                    )
+                    SettingSwitchItem(
+                        icon = Icons.Default.Contrast,
+                        title = stringResource(R.string.amoled_black),
+                        supportingText = stringResource(R.string.amoled_black_desc),
+                        checked = isAmoledBlack,
+                        onCheckedChange = { viewModel.setAmoledBlack(it) }
+                    )
+
+                    val isProvisionedBlurEnabled by viewModel.isProvisionedBlurEnabled.collectAsState()
+                    var showProvisionedBlurDialog by remember { mutableStateOf(false) }
+
+                    SettingSwitchItem(
+                        icon = Icons.Default.BlurOn,
+                        title = stringResource(R.string.provisioned_blur),
+                        supportingText = stringResource(R.string.provisioned_blur_desc),
+                        checked = isProvisionedBlurEnabled,
+                        onCheckedChange = { viewModel.setProvisionedBlurEnabled(it) }
+                    )
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.provisioned_blur_dialog_title)) },
+                        supportingContent = { Text(stringResource(R.string.component_configs_title)) },
+                        leadingContent = { Icon(Icons.Default.Tune, null, tint = MaterialTheme.colorScheme.primary) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable { showProvisionedBlurDialog = true }
+                    )
+
+                    if (showProvisionedBlurDialog) {
+                        val dockBlur by viewModel.isProvisionedBlurDockEnabled.collectAsState()
+                        val folderBlur by viewModel.isProvisionedBlurFolderEnabled.collectAsState()
+                        val searchBlur by viewModel.isProvisionedBlurSearchEnabled.collectAsState()
+                        val widgetBlur by viewModel.isProvisionedBlurWidgetsEnabled.collectAsState()
+                        val buttonBlur by viewModel.isProvisionedBlurButtonEnabled.collectAsState()
+                        val iconBlur by viewModel.isProvisionedBlurAppIconEnabled.collectAsState()
+
+                        AlertDialog(
+                            onDismissRequest = { showProvisionedBlurDialog = false },
+                            title = { Text(stringResource(R.string.provisioned_blur_dialog_title)) },
+                            text = {
+                                Column {
+                                    class ComponentItem(val label: String, val checked: Boolean, val onCheckedChange: (Boolean) -> Unit)
+                                    val components = listOf(
+                                        ComponentItem(stringResource(R.string.component_dock), dockBlur) { viewModel.setProvisionedBlurDockEnabled(it) },
+                                        ComponentItem(stringResource(R.string.component_folder), folderBlur) { viewModel.setProvisionedBlurFolderEnabled(it) },
+                                        ComponentItem(stringResource(R.string.component_search), searchBlur) { viewModel.setProvisionedBlurSearchEnabled(it) },
+                                        ComponentItem(stringResource(R.string.component_widget), widgetBlur) { viewModel.setProvisionedBlurWidgetsEnabled(it) },
+                                        ComponentItem(stringResource(R.string.component_button), buttonBlur) { viewModel.setProvisionedBlurButtonEnabled(it) },
+                                        ComponentItem(stringResource(R.string.component_icon), iconBlur) { viewModel.setProvisionedBlurAppIconEnabled(it) }
+                                    )
+                                    components.forEach { item ->
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable { item.onCheckedChange(!item.checked) }
+                                                .padding(vertical = 8.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Checkbox(checked = item.checked, onCheckedChange = item.onCheckedChange)
+                                            Spacer(modifier = Modifier.width(12.dp))
+                                            Text(item.label, style = MaterialTheme.typography.bodyLarge)
+                                        }
+                                    }
+                                }
+                            },
+                            confirmButton = {
+                                Button(onClick = { showProvisionedBlurDialog = false }) {
+                                    Text(stringResource(R.string.apply))
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+
+            // --- Background Overlay ---
+            item {
+                SettingsSection(title = stringResource(R.string.wallpaper_color_overlay)) {
+                    val globalColorOverlay by viewModel.wallpaperColorOverlay.collectAsState()
+                    var showGlobalColorOverlayDialog by remember { mutableStateOf(false) }
+
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.wallpaper_color_overlay)) },
+                        supportingContent = { Text(if (globalColorOverlay != 0) stringResource(R.string.customized) else stringResource(R.string.unknown)) },
+                        leadingContent = { Icon(Icons.Default.FormatColorFill, null, tint = MaterialTheme.colorScheme.primary) },
+                        trailingContent = { Icon(Icons.Default.ChevronRight, null) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable { showGlobalColorOverlayDialog = true }
+                    )
+
+                    if (globalColorOverlay != 0) {
+                        ListItem(
+                            headlineContent = { Text(stringResource(R.string.wallpaper_delete_color_overlay), color = MaterialTheme.colorScheme.error) },
+                            leadingContent = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            modifier = Modifier.clickable {
+                                viewModel.setWallpaperColorOverlay(0)
+                            }
+                        )
+                    }
+
+                    if (showGlobalColorOverlayDialog) {
+                        var tempOverlayColor by remember(globalColorOverlay) { mutableIntStateOf(if (globalColorOverlay != 0) globalColorOverlay else 0x50000000) }
+
+                        AlertDialog(
+                            onDismissRequest = { showGlobalColorOverlayDialog = false },
+                            title = { Text(stringResource(R.string.wallpaper_color_overlay)) },
+                            text = {
+                                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                                    ColorPicker(
+                                        initialColor = tempOverlayColor,
+                                        onColorChanged = { tempOverlayColor = it },
+                                        showAlpha = true
+                                    )
+                                }
+                            },
+                            confirmButton = {
+                                Button(onClick = {
+                                    viewModel.setWallpaperColorOverlay(tempOverlayColor)
+                                    showGlobalColorOverlayDialog = false
+                                }) { Text(stringResource(R.string.save)) }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { showGlobalColorOverlayDialog = false }) { Text(stringResource(R.string.cancel)) }
+                            }
+                        )
+                    }
+                }
+            }
+
+            // --- Bottom Bar ---
+            item {
+                SettingsSection(title = stringResource(R.string.settings_bottom_bar)) {
+                    var expandedStyle by remember { mutableStateOf(false) }
+                    val styleOptions = listOf(
+                        DockStyle.MODERN to stringResource(R.string.dock_style_modern),
+                        DockStyle.CLASSIC to stringResource(R.string.dock_style_classic),
+                        DockStyle.PLATFORM to stringResource(R.string.dock_style_platform),
+                        DockStyle.LITE to stringResource(R.string.dock_style_lite)
+                    )
+                    val currentStyleLabel = styleOptions.find { it.first == dockStyle }?.second ?: stringResource(R.string.dock_style_modern)
+
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.dock_style)) },
+                        supportingContent = { Text(stringResource(R.string.dock_style_current, currentStyleLabel)) },
+                        leadingContent = { Icon(Icons.Default.ViewStream, null, tint = MaterialTheme.colorScheme.primary) },
+                        trailingContent = { Icon(Icons.Default.ArrowDropDown, null) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable { expandedStyle = true }
+                    )
+                    DropdownMenu(expanded = expandedStyle, onDismissRequest = { expandedStyle = false }) {
+                        styleOptions.forEach { (style, label) ->
+                            DropdownMenuItem(text = { Text(label) }, onClick = { viewModel.setDockStyle(style); expandedStyle = false })
+                        }
+                    }
+
+                    if (dockStyle != DockStyle.LITE) {
+                        val dockTheme by viewModel.dockTheme.collectAsState()
+                        val dockCustomColor by viewModel.dockCustomColor.collectAsState()
+                        var expandedTheme by remember { mutableStateOf(false) }
+                        var showCustomColorPicker by remember { mutableStateOf(false) }
+
+                        val themeOptions = listOf(
+                            DockTheme.FOLLOW_SYSTEM to stringResource(R.string.dock_theme_follow_system),
+                            DockTheme.WHITE to stringResource(R.string.dock_theme_white),
+                            DockTheme.DARK to stringResource(R.string.dock_theme_dark),
+                            DockTheme.CUSTOM to stringResource(R.string.dock_theme_custom)
+                        )
+                        val currentThemeLabel = themeOptions.find { it.first == dockTheme }?.second ?: stringResource(R.string.dock_theme_follow_system)
+
+                        ListItem(
+                            headlineContent = { Text(stringResource(R.string.dock_theme)) },
+                            supportingContent = { Text(stringResource(R.string.dock_theme_current, currentThemeLabel)) },
+                            leadingContent = { Icon(Icons.Default.Palette, null, tint = MaterialTheme.colorScheme.primary) },
+                            trailingContent = { Icon(Icons.Default.ArrowDropDown, null) },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            modifier = Modifier.clickable { expandedTheme = true }
+                        )
+                        DropdownMenu(expanded = expandedTheme, onDismissRequest = { expandedTheme = false }) {
+                            themeOptions.forEach { (theme, label) ->
+                                DropdownMenuItem(
+                                    text = { Text(label) },
+                                    onClick = {
+                                        expandedTheme = false
+                                        if (theme == DockTheme.CUSTOM) {
+                                            showCustomColorPicker = true
+                                        } else {
+                                            viewModel.setDockTheme(theme)
+                                        }
+                                    }
+                                )
+                            }
+                        }
+
+                        if (showCustomColorPicker) {
+                            var tempColor by remember(dockCustomColor) { mutableIntStateOf(if (dockCustomColor != 0) dockCustomColor else android.graphics.Color.WHITE) }
+                            AlertDialog(
+                                onDismissRequest = { showCustomColorPicker = false },
+                                title = { Text(stringResource(R.string.dock_theme_custom)) },
+                                text = {
+                                    ColorPicker(
+                                        initialColor = tempColor,
+                                        onColorChanged = { tempColor = it },
+                                        showAlpha = false
+                                    )
+                                },
+                                confirmButton = {
+                                    Button(onClick = {
+                                        viewModel.setDockTheme(DockTheme.CUSTOM)
+                                        viewModel.setDockCustomColor(tempColor)
+                                        showCustomColorPicker = false
+                                    }) { Text(stringResource(R.string.apply)) }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { showCustomColorPicker = false }) { Text(stringResource(R.string.cancel)) }
+                                }
+                            )
+                        }
+
+                        if (dockTheme != DockTheme.FOLLOW_SYSTEM) {
+                            val dockOpacity by viewModel.dockOpacity.collectAsState()
+                            SettingSliderItem(
+                                label = stringResource(R.string.dock_opacity_label, (dockOpacity * 100).toInt()),
+                                value = dockOpacity * 100f,
+                                defaultValue = 30f,
+                                onValueChange = { viewModel.setDockOpacity(it / 100f) },
+                                valueRange = 0f..100f,
+                                onIncrement = { viewModel.setDockOpacity(((dockOpacity * 100f + 5f).coerceAtMost(100f)) / 100f) },
+                                onDecrement = { viewModel.setDockOpacity(((dockOpacity * 100f - 5f).coerceAtLeast(0f)) / 100f) }
+                            )
+                        }
+                    }
+
+                    if (dockStyle == DockStyle.MODERN) {
+                        SettingSliderItem(
+                            label = stringResource(R.string.dock_radius_label, dockCornerRadius.toInt()),
+                            value = dockCornerRadius,
+                            defaultValue = 42f,
+                            onValueChange = { viewModel.setDockCornerRadius(it) },
+                            valueRange = 0f..50f,
+                            onIncrement = { viewModel.setDockCornerRadius((dockCornerRadius + 1f).coerceAtMost(50f)) },
+                            onDecrement = { viewModel.setDockCornerRadius((dockCornerRadius - 1f).coerceAtLeast(0f)) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

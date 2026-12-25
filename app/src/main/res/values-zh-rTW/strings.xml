@@ -835,4 +835,7 @@
     <string name="smart_library_sorting_title">顯示「建議」與「最近加入」</string>
     <string name="smart_library_sorting_desc">在應用程式庫頂部顯示「建議」與「最近加入」資料夾</string>
     <string name="empty_category">無應用程式</string>
+    <string name="all_apps_category_title">所有應用分類總覽</string>
+    <string name="all_apps_category_desc">檢視並自訂每個應用程式的所屬分類</string>
+    <string name="auto_category">自動（智慧映射）</string>
 </resources>

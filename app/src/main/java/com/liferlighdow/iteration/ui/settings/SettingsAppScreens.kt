@@ -18,6 +18,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -715,6 +716,127 @@ fun GreenifyScreen(onBack: () -> Unit) {
             }
             
             item { Spacer(modifier = Modifier.height(32.dp)) }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AllAppsCategoryScreen(onBack: () -> Unit) {
+    val viewModel: MainViewModel = viewModel()
+    val allApps by viewModel.allApps.collectAsState()
+    val userCategories by viewModel.userCategories.collectAsState()
+    val iconCornerRadius by viewModel.iconCornerRadius.collectAsState()
+    val shape = RoundedCornerShape(40.dp * iconCornerRadius)
+    var searchQuery by remember { mutableStateOf("") }
+    val context = LocalContext.current
+
+    val filteredApps = remember(allApps, searchQuery) {
+        val base = allApps.filter { !it.isFrozen && !it.isPrivate }
+        if (searchQuery.isEmpty()) base
+        else base.filter { it.label.contains(searchQuery, ignoreCase = true) }
+    }
+
+    var appToChangeCategory by remember { mutableStateOf<AppModel?>(null) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.all_apps_category_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        Column(modifier = Modifier.padding(innerPadding)) {
+            IterationSearchBar(query = searchQuery, onQueryChange = { searchQuery = it })
+            
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                items(filteredApps, key = { it.uniqueId }) { app ->
+                    val pm = context.packageManager
+                    val currentCat = if (app.displayCategory.isNotBlank() && app.displayCategory != "Other" && app.displayCategory != "其他" && app.displayCategory != "其他類別") {
+                        app.displayCategory
+                    } else {
+                        val appInfo = try { pm.getApplicationInfo(app.packageName, 0) } catch (e: Exception) { null }
+                        com.liferlighdow.iteration.utils.IosCategoryMapper.mapToIosCategory(appInfo, app.packageName, app.label)
+                    }
+                    val catDisplayName = com.liferlighdow.iteration.utils.IosCategoryMapper.getCategoryDisplayName(context, currentCat)
+
+                    ListItem(
+                        headlineContent = { Text(app.label) },
+                        supportingContent = { Text(catDisplayName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) },
+                        leadingContent = {
+                            val appIcon = viewModel.getIcon(app.uniqueId)
+                            if (appIcon != null) {
+                                Image(
+                                    bitmap = appIcon,
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(shape)
+                                        .border(
+                                            width = 0.5.dp,
+                                            color = Color.Black.copy(alpha = 0.1f),
+                                            shape = shape
+                                        )
+                                )
+                            }
+                        },
+                        trailingContent = {
+                            TextButton(onClick = { appToChangeCategory = app }) {
+                                Text(stringResource(R.string.manage))
+                            }
+                        },
+                        modifier = Modifier.clickable { appToChangeCategory = app }
+                    )
+                }
+            }
+        }
+
+        val targetApp = appToChangeCategory
+        if (targetApp != null) {
+            val categoriesList = remember(userCategories) {
+                userCategories.distinct()
+            }
+
+            AlertDialog(
+                onDismissRequest = { appToChangeCategory = null },
+                title = { Text(stringResource(R.string.select_category_for, targetApp.label)) },
+                text = {
+                    LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
+                        item {
+                            ListItem(
+                                headlineContent = { Text(stringResource(R.string.auto_category)) },
+                                leadingContent = { Icon(Icons.Default.AutoAwesome, null, tint = MaterialTheme.colorScheme.primary) },
+                                modifier = Modifier.clickable {
+                                    viewModel.setAppCategory(targetApp.uniqueId, "")
+                                    appToChangeCategory = null
+                                }
+                            )
+                            HorizontalDivider()
+                        }
+                        items(categoriesList) { cat ->
+                            val dispName = com.liferlighdow.iteration.utils.IosCategoryMapper.getCategoryDisplayName(context, cat)
+                            ListItem(
+                                headlineContent = { Text(dispName) },
+                                leadingContent = { Icon(Icons.Default.Folder, null, tint = MaterialTheme.colorScheme.primary) },
+                                modifier = Modifier.clickable {
+                                    viewModel.setAppCategory(targetApp.uniqueId, cat)
+                                    appToChangeCategory = null
+                                }
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { appToChangeCategory = null }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                }
+            )
         }
     }
 }

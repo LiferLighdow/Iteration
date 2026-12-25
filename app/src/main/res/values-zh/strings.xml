@@ -816,4 +816,7 @@
     <string name="smart_library_sorting_title">显示“建议”与“最近添加”</string>
     <string name="smart_library_sorting_desc">在应用程序库顶部显示“建议”与“最近添加”文件夹</string>
     <string name="empty_category">无应用程序</string>
+    <string name="all_apps_category_title">所有应用程序分类总览</string>
+    <string name="all_apps_category_desc">查看并自定义每个应用程序的所属分类</string>
+    <string name="auto_category">自动（智能映射）</string>
 </resources>

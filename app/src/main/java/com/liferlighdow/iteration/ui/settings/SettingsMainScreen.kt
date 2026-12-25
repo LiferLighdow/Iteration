@@ -189,10 +189,28 @@ fun SettingsMainScreen(
             SettingsMetadata(context.getString(R.string.glass_widgets), context.getString(R.string.glass_widgets_desc), Icons.Default.Widgets, secondaryColor, onNavigateToLiquidGlass, isLiquidGlass = true),
             SettingsMetadata(context.getString(R.string.chromatic_aberration), "", Icons.Default.ColorLens, secondaryColor, onNavigateToLiquidGlass, isLiquidGlass = true),
 
+            // --- 搜尋子項 ---
+            SettingsMetadata(context.getString(R.string.search_func_keywords), "", Icons.Default.Key, primaryColor, onNavigateToSearch),
+            SettingsMetadata(context.getString(R.string.search_func_calculator), "", Icons.Default.Calculate, primaryColor, onNavigateToSearch),
+            SettingsMetadata(context.getString(R.string.search_func_unit_conv), "", Icons.Default.Straighten, primaryColor, onNavigateToSearch),
+            SettingsMetadata(context.getString(R.string.search_func_currency_conv), "", Icons.Default.CurrencyExchange, primaryColor, onNavigateToSearch),
+            SettingsMetadata(context.getString(R.string.search_func_files), "", Icons.Default.Folder, primaryColor, onNavigateToSearch),
+            SettingsMetadata(context.getString(R.string.search_func_quick_settings), "", Icons.Default.SettingsInputComponent, primaryColor, onNavigateToSearch),
+
+            // --- 手勢子項 ---
+            SettingsMetadata(context.getString(R.string.gesture_double_tap), "", Icons.Default.TouchApp, tertiaryColor, onNavigateToGestures),
+            SettingsMetadata(context.getString(R.string.gesture_swipe_up), "", Icons.Default.VerticalAlignTop, tertiaryColor, onNavigateToGestures),
+            SettingsMetadata(context.getString(R.string.gesture_swipe_down), "", Icons.Default.VerticalAlignBottom, tertiaryColor, onNavigateToGestures),
+            SettingsMetadata(context.getString(R.string.gesture_long_press), "", Icons.Default.Fingerprint, tertiaryColor, onNavigateToGestures),
+
             // --- 進階設定子項 ---
             SettingsMetadata(context.getString(R.string.material_you_title), context.getString(R.string.material_you_desc), Icons.Default.Palette, primaryColor, onNavigateToAdvanced),
             SettingsMetadata(context.getString(R.string.icon_size_title), context.getString(R.string.icon_size_desc), Icons.Default.PhotoSizeSelectLarge, primaryColor, onNavigateToAdvanced),
             SettingsMetadata(context.getString(R.string.icon_scale_title), context.getString(R.string.icon_scale_desc), Icons.Default.AspectRatio, primaryColor, onNavigateToAdvanced),
+            SettingsMetadata(context.getString(R.string.nightly_cleanup_title), context.getString(R.string.nightly_cleanup_desc), Icons.Default.DeleteSweep, primaryColor, onNavigateToAdvanced),
+            SettingsMetadata(context.getString(R.string.icon_cache_size_title), context.getString(R.string.icon_cache_size_desc), Icons.Default.Storage, primaryColor, onNavigateToAdvanced),
+            SettingsMetadata(context.getString(R.string.pager_settings_title), "", Icons.Default.ViewCarousel, primaryColor, onNavigateToAdvanced),
+            SettingsMetadata(context.getString(R.string.settings_update_check_interval), context.getString(R.string.settings_update_check_interval_desc), Icons.Default.Update, primaryColor, onNavigateToAdvanced),
             
             // --- 安全與備份 ---
             SettingsMetadata(context.getString(R.string.settings_hide_apps), context.getString(R.string.settings_hide_apps_desc), Icons.Default.VisibilityOff, tertiaryColor, {

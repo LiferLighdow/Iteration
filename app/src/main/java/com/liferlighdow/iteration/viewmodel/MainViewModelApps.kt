@@ -1132,17 +1132,9 @@ fun MainViewModel.loadApps() {
                                 }
                             }
 
-                            val appRes = getApplication<Application>()
-                            val rawCategory = customCategories[app.uniqueId] ?: customCategories[app.packageName] ?: when (app.category) {
-                                0 -> appRes.getString(R.string.cat_games)
-                                1 -> appRes.getString(R.string.cat_audio)
-                                2 -> appRes.getString(R.string.cat_video)
-                                3 -> appRes.getString(R.string.cat_imaging)
-                                4 -> appRes.getString(R.string.cat_social)
-                                5 -> appRes.getString(R.string.cat_news)
-                                6 -> appRes.getString(R.string.cat_maps)
-                                7 -> appRes.getString(R.string.cat_productivity)
-                                else -> appRes.getString(R.string.cat_other)
+                            val rawCategory = customCategories[app.uniqueId] ?: customCategories[app.packageName] ?: run {
+                                val appInfo = try { getApplication<Application>().packageManager.getApplicationInfo(app.packageName, 0) } catch (e: Exception) { null }
+                                com.liferlighdow.iteration.utils.IosCategoryMapper.mapToIosCategory(appInfo, app.packageName, app.label)
                             }
 
                             val displayCategory = categoryRenames[rawCategory] ?: rawCategory
