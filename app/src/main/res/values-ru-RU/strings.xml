@@ -96,8 +96,8 @@
     <string name="settings_hide_apps_desc">Manage hidden applications and security</string>
     <string name="settings_greenify_title">Greenify</string>
     <string name="greenify_desc">Prevent selected apps from running in the background to save resources.</string>
-    <string name="settings_rename_apps">Rename Apps</string>
-    <string name="settings_rename_apps_desc">Customize app labels on home screen</string>
+    <string name="settings_rename_apps">App Management Center</string>
+    <string name="settings_rename_apps_desc">Manage app labels, icons, permissions, and background policies</string>
     <string name="app_management_center_title">App Management Center</string>
     <string name="app_management_center_desc">Manage app labels, info, hide and freeze status</string>
     <string name="app_info_version">Version</string>
