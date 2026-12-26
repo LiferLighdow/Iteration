@@ -1,5 +1,7 @@
 package com.liferlighdow.iteration.ui
 
+import com.liferlighdow.iteration.data.PageTransition
+
 import com.liferlighdow.iteration.data.WidgetType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -145,13 +147,15 @@ fun LauncherScreen(
     val isApplyingWallpaper by viewModel.isApplyingWallpaper.collectAsState()
     val isDesktopLocked by viewModel.isDesktopLocked.collectAsState()
     val iconScaleFactor by viewModel.iconScale.collectAsState()
+    val dockIconScaleFactor by viewModel.dockIconScale.collectAsState()
     val userRows by viewModel.desktopRows.collectAsState()
-    val isBalanced = userRows == -1
-    val baseIconSize = if (isBalanced) 61.5.dp else 62.dp
+    val columns by viewModel.desktopColumns.collectAsState()
+    val baseIconSize = if (columns >= 5) 54.dp else 61.5.dp
     val iconSize = baseIconSize * iconScaleFactor
 
     val pagerSnapThreshold by viewModel.pagerSnapThreshold.collectAsState()
     val pagerDampingRatio by viewModel.pagerDampingRatio.collectAsState()
+    val pageTransition by viewModel.pageTransition.collectAsState()
 
     var showDesktopMenu by remember { mutableStateOf(false) }
     var showGlobalSearch by remember { mutableStateOf(false) }
@@ -496,17 +500,17 @@ fun LauncherScreen(
 
         val screenRatio = maxHeight / maxWidth
 
-        val rows = if (isBalanced) 6 else if (userRows > 0) userRows else (if (screenRatio < 1.8f) 5 else if (screenRatio >= 2.22f) 7 else 6)
+        // 相容舊版 desktop_rows = -1 (4x6 Balanced)，統一對應至 6 列
+        val rows = if (userRows == -1) 6 else if (userRows > 0) userRows else (if (screenRatio < 1.8f) 5 else if (screenRatio >= 2.22f) 7 else 6)
 
         // 佈局為 7 列以上且螢幕比例小於 2.22f 時隱藏 Widget 標籤以節省空間（16:9 螢幕 4x6 已開放顯示標籤）
         val showWidgetLabel = if (rows >= 7) screenRatio >= 2.22f else true
 
-        // 畫質調整不會影響這個顯示尺寸
-        val labelFontSize = if (isBalanced) 11.8.sp else 12.sp
+        // 畫質調整不會影響這個顯示尺寸（4 欄與 5 欄皆統一採用 Balanced 比例）
+        val labelFontSize = if (columns >= 5) 11.sp else 11.8.sp
         val iconSizePx = with(density) { iconSize.toPx() }
-        val columns = 4
 
-        val horizontalPadding = if (isBalanced) 18.dp else 16.dp
+        val horizontalPadding = if (columns >= 5) 12.dp else 18.dp
 
         LaunchedEffect(columns, rows) { viewModel.setPageSize(columns * rows) }
 
@@ -636,10 +640,74 @@ fun LauncherScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .graphicsLayer {
+                            val rawOffset = pageOffsetProvider()
+                            val absOffset = kotlin.math.abs(rawOffset).coerceIn(0f, 1f)
+                            when (pageTransition) {
+                                PageTransition.DEFAULT -> {
+                                    val pageScale = 1f - absOffset * 0.04f
+                                    scaleX = pageScale
+                                    scaleY = pageScale
+                                    alpha = 1f - absOffset * 0.15f
+                                }
+                                PageTransition.CLASSIC -> {
+                                    // 純平移，無額外變形
+                                }
+                                PageTransition.FADE -> {
+                                    translationX = size.width * rawOffset * 0.65f
+                                    alpha = (1f - absOffset * 1.15f).coerceIn(0f, 1f)
+                                }
+                                PageTransition.DEPTH -> {
+                                    val scale = 0.84f + (1f - absOffset) * 0.16f
+                                    scaleX = scale
+                                    scaleY = scale
+                                    alpha = (1f - absOffset * 0.6f).coerceIn(0f, 1f)
+                                }
+                                PageTransition.CUBE -> {
+                                    cameraDistance = 16f * this.density
+                                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(
+                                        pivotFractionX = if (rawOffset > 0f) 1f else 0f,
+                                        pivotFractionY = 0.5f
+                                    )
+                                    rotationY = -rawOffset * 48f
+                                    alpha = (1f - absOffset * 0.25f).coerceIn(0f, 1f)
+                                }
+                                PageTransition.TILT -> {
+                                    cameraDistance = 14f * this.density
+                                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+                                    rotationZ = -rawOffset * 14f
+                                    val scale = 1f - absOffset * 0.08f
+                                    scaleX = scale
+                                    scaleY = scale
+                                    alpha = (1f - absOffset * 0.2f).coerceIn(0f, 1f)
+                                }
+                                PageTransition.ACCORDION -> {
+                                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(
+                                        pivotFractionX = if (rawOffset > 0f) 1f else 0f,
+                                        pivotFractionY = 0.5f
+                                    )
+                                    scaleX = (1f - absOffset).coerceAtLeast(0.01f)
+                                    alpha = (1f - absOffset * 0.35f).coerceIn(0f, 1f)
+                                }
+                                PageTransition.OVERLAY -> {
+                                    if (rawOffset > 0f) {
+                                        // 滑走至左側的頁面停在底層微縮暗化
+                                        translationX = size.width * rawOffset * 0.8f
+                                        val scale = 1f - absOffset * 0.08f
+                                        scaleX = scale
+                                        scaleY = scale
+                                        alpha = (1f - absOffset * 0.45f).coerceIn(0f, 1f)
+                                    } else {
+                                        // 右側進入的頁面直接覆蓋滑入
+                                        alpha = 1f
+                                    }
+                                }
+                            }
+                        }
                         .statusBarsPadding()
                         .padding(
-                            top = if (isDesktop && isBalanced) 22.dp else 0.dp,
-                            bottom = if (isLibrary || isMinusOne) 0.dp else (if (isBalanced) 168.dp else 158.dp)
+                            top = if (isDesktop) (if (screenRatio < 1.8f) 8.dp else 22.dp) else 0.dp,
+                            bottom = if (isLibrary || isMinusOne) 0.dp else 168.dp
                         )
                 ) {
                     when {
@@ -930,9 +998,9 @@ fun LauncherScreen(
                                 refractionHeight = refractionHeight,
                                 refractionAmount = refractionAmount,
                                 chromaticAberration = chromaticAberration,
-                                horizontalPadding = if (isBalanced) 28.dp else horizontalPadding,
-                                iconSize = (if (isBalanced) 70.dp else 72.dp) * iconScaleFactor,
-                                labelFontSize = if (isBalanced) 11.sp else labelFontSize,
+                                horizontalPadding = 28.dp,
+                                iconSize = 70.dp * iconScaleFactor,
+                                labelFontSize = 11.sp,
                                 onAppClick = { app, pos ->
                                     if (app.isFolder) {
                                         folderToOpenId = app.uniqueId
@@ -1020,7 +1088,7 @@ fun LauncherScreen(
                         isLiquidGlassEnabled = isLiquidGlassEnabled,
                         isLiquidGlassDockEnabled = isLiquidGlassDockEnabled,
                         backdrop = backdrop,
-                        iconSize = iconSize,
+                        iconSize = (if (dockApps.size >= 5) 54.dp else 61.5.dp) * dockIconScaleFactor,
                         horizontalPadding = horizontalPadding,
                         iconCornerRadius = iconCornerRadius,
                         dockStyle = dockStyle,
@@ -1031,6 +1099,7 @@ fun LauncherScreen(
                         chromaticAberration = chromaticAberration,
                         desktopPageCount = desktopPageCount,
                         currentPage = pagerState.currentPage - desktopStartIndex,
+                        pageOffsetFraction = pagerState.currentPageOffsetFraction,
                         dockOffset = dockOffset,
                         showNavigationBar = showNavigationBar,
                         dockApps = dockApps,
@@ -1346,6 +1415,7 @@ fun LauncherScreen(
         appToEdit = appToEdit,
         onDismissAppEdit = { appToEdit = null },
         folderToOpenId = folderToOpenId,
+        folderIconPosition = folderIconPosition,
         onDismissFolder = { folderToOpenId = null; viewModel.clearFocusState() },
         currentPage = pagerState.currentPage - desktopStartIndex,
         pages = pages,

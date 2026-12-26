@@ -1,5 +1,7 @@
 package com.liferlighdow.iteration.ui.settings
 
+import com.liferlighdow.iteration.data.PageTransition
+
 import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -32,6 +34,8 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
     val viewModel: MainViewModel = viewModel()
     val context = LocalContext.current
     val desktopRows by viewModel.desktopRows.collectAsState()
+    val desktopColumns by viewModel.desktopColumns.collectAsState()
+    val pageTransition by viewModel.pageTransition.collectAsState()
     val hideAppLabel by viewModel.hideAppLabel.collectAsState()
     val dockStyle by viewModel.dockStyle.collectAsState()
     val dockCornerRadius by viewModel.dockCornerRadius.collectAsState()
@@ -43,6 +47,7 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
     val showStatusBar by viewModel.showStatusBar.collectAsState()
     val showNavigationBar by viewModel.showNavigationBar.collectAsState()
     val dockOffset by viewModel.dockOffset.collectAsState()
+    val dockIconCount by viewModel.dockIconCount.collectAsState()
     val themeMode by viewModel.themeMode.collectAsState()
     val isAmoledBlack by viewModel.isAmoledBlack.collectAsState()
 
@@ -102,23 +107,28 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
                     val configuration = LocalConfiguration.current
                     val isLongScreen = configuration.screenHeightDp.toFloat() / configuration.screenWidthDp.toFloat() >= 1.8f
 
+                    val normalizedRows = if (desktopRows == -1) 6 else desktopRows
+                    val normalizedCols = if (desktopColumns == 5) 5 else 4
                     val gridOptions = remember(isLongScreen) {
-                        val list = mutableListOf(0 to 0, 5 to 5, 6 to 6)
+                        val list = mutableListOf(
+                            Triple(4, 0, R.string.auto_adaptive),
+                            Triple(4, 5, R.string.layout_4x5),
+                            Triple(4, 6, R.string.layout_4x6)
+                        )
                         if (isLongScreen) {
-                            list.add(7 to 7)
-                            list.add(-1 to -1)
+                            list.add(Triple(4, 7, R.string.layout_4x7))
+                        }
+                        list.add(Triple(5, 5, R.string.layout_5x5))
+                        list.add(Triple(5, 6, R.string.layout_5x6))
+                        if (isLongScreen) {
+                            list.add(Triple(5, 7, R.string.layout_5x7))
                         }
                         list
-                    }.map { (value, _) ->
-                        value to when(value) {
-                            0 -> stringResource(R.string.auto_adaptive)
-                            5 -> stringResource(R.string.layout_4x5)
-                            6 -> stringResource(R.string.layout_4x6)
-                            7 -> stringResource(R.string.layout_4x7)
-                            else -> stringResource(R.string.layout_4x6_balanced)
-                        }
+                    }.map { (cols, rows, resId) ->
+                        Triple(cols, rows, stringResource(resId))
                     }
-                    val currentGridLabel = gridOptions.find { it.first == desktopRows }?.second ?: stringResource(R.string.auto_adaptive)
+                    val currentGridLabel = gridOptions.find { it.first == normalizedCols && it.second == normalizedRows }?.third
+                        ?: stringResource(R.string.auto_adaptive)
 
                     ListItem(
                         headlineContent = { Text(stringResource(R.string.layout_rows)) },
@@ -129,13 +139,53 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
                         modifier = Modifier.clickable { expandedGrid = true }
                     )
                     DropdownMenu(expanded = expandedGrid, onDismissRequest = { expandedGrid = false }) {
-                        gridOptions.forEach { (value, label) ->
-                            DropdownMenuItem(text = { Text(label) }, onClick = { viewModel.setDesktopRows(value); expandedGrid = false })
+                        gridOptions.forEach { (cols, rows, label) ->
+                            DropdownMenuItem(
+                                text = { Text(label) },
+                                onClick = {
+                                    viewModel.setDesktopGrid(cols, rows)
+                                    expandedGrid = false
+                                }
+                            )
+                        }
+                    }
+
+                    var expandedTransition by remember { mutableStateOf(false) }
+                    val transitionOptions = listOf(
+                        PageTransition.DEFAULT to stringResource(R.string.transition_default),
+                        PageTransition.CLASSIC to stringResource(R.string.transition_classic),
+                        PageTransition.FADE to stringResource(R.string.transition_fade),
+                        PageTransition.DEPTH to stringResource(R.string.transition_depth),
+                        PageTransition.CUBE to stringResource(R.string.transition_cube),
+                        PageTransition.TILT to stringResource(R.string.transition_tilt),
+                        PageTransition.ACCORDION to stringResource(R.string.transition_accordion),
+                        PageTransition.OVERLAY to stringResource(R.string.transition_overlay)
+                    )
+                    val currentTransitionLabel = transitionOptions.find { it.first == pageTransition }?.second
+                        ?: stringResource(R.string.transition_default)
+
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.page_transition_title)) },
+                        supportingContent = { Text(currentTransitionLabel) },
+                        leadingContent = { Icon(Icons.Default.Animation, null, tint = MaterialTheme.colorScheme.primary) },
+                        trailingContent = { Icon(Icons.Default.ArrowDropDown, null) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable { expandedTransition = true }
+                    )
+                    DropdownMenu(expanded = expandedTransition, onDismissRequest = { expandedTransition = false }) {
+                        transitionOptions.forEach { (transition, label) ->
+                            DropdownMenuItem(
+                                text = { Text(label) },
+                                onClick = {
+                                    viewModel.setPageTransition(transition)
+                                    expandedTransition = false
+                                }
+                            )
                         }
                     }
 
                     val screenRatio = configuration.screenHeightDp.toFloat() / configuration.screenWidthDp.toFloat()
-                    val rowsToCheck = if (desktopRows == 0) (if (screenRatio < 1.8f) 5 else if (screenRatio >= 2.22f) 7 else 6) else desktopRows
+                    val rowsToCheck = if (normalizedRows == 0) (if (screenRatio < 1.8f) 5 else if (screenRatio >= 2.22f) 7 else 6) else normalizedRows
                     val isLayoutForcingHideLabel = if (rowsToCheck >= 7) screenRatio < 2.22f else false
                     SettingSwitchItem(
                         icon = Icons.Default.VisibilityOff,
@@ -176,6 +226,28 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
                             onIncrement = { viewModel.setDockOffset((dockOffset + 1f).coerceAtMost(20f)) },
                             onDecrement = { viewModel.setDockOffset((dockOffset - 1f).coerceAtLeast(0f)) }
                         )
+                    }
+
+                    var expandedDockCount by remember { mutableStateOf(false) }
+                    val dockCountOptions = listOf(4, 5)
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.dock_icon_count_title)) },
+                        supportingContent = { Text(stringResource(R.string.dock_icon_count_current, dockIconCount)) },
+                        leadingContent = { Icon(Icons.Default.ViewWeek, null, tint = MaterialTheme.colorScheme.primary) },
+                        trailingContent = { Icon(Icons.Default.ArrowDropDown, null) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable { expandedDockCount = true }
+                    )
+                    DropdownMenu(expanded = expandedDockCount, onDismissRequest = { expandedDockCount = false }) {
+                        dockCountOptions.forEach { count ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.dock_icon_count_current, count)) },
+                                onClick = {
+                                    viewModel.setDockIconCount(count)
+                                    expandedDockCount = false
+                                }
+                            )
+                        }
                     }
                 }
             }

@@ -10,6 +10,18 @@ import com.liferlighdow.iteration.utils.IconStyle
 import kotlinx.serialization.Serializable
 
 @Serializable
+enum class PageTransition {
+    DEFAULT,
+    CLASSIC,
+    FADE,
+    DEPTH,
+    CUBE,
+    TILT,
+    ACCORDION,
+    OVERLAY
+}
+
+@Serializable
 data class LauncherConfig(
     val settings: LauncherSettings = LauncherSettings(),
     val layout: List<List<AppModel>> = emptyList(),
@@ -74,8 +86,11 @@ data class LauncherSettings(
     val iconPackPackage: String = "",
     val password: String = "",
     val iconScale: Float = 1.0f,
+    val dockIconScale: Float = 1.0f,
+    val dockIconCount: Int = 4,
     val iconSizePx: Int = -1,
     val desktopRows: Int = 0,
+    val desktopColumns: Int = 4,
     val hideAppLabel: Boolean = false,
     val dockStyle: DockStyle = DockStyle.MODERN,
     val dockTheme: DockTheme = DockTheme.FOLLOW_SYSTEM,
@@ -103,6 +118,7 @@ data class LauncherSettings(
     val liquidGlassComponentConfigs: Map<String, LiquidGlassColorConfig> = emptyMap(),
     val pagerSnapThreshold: Float = 0.4f,
     val pagerDampingRatio: Float = 1.0f,
+    val pageTransition: PageTransition = PageTransition.DEFAULT,
     val useVNaviForPwa: Boolean = true,
     val emojiWallpaperText: String = "",
     val customWallpaperColor: Int = 0,

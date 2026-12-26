@@ -617,11 +617,12 @@ fun AppLibraryPage(
                     contentPadding = PaddingValues(bottom = 32.dp)
                 ) {
 
-                    // 優化點：加入穩定的 key，提升列表重組效能
+                    // 優化點：加入穩定的 key 與 animateItem，提升列表重組效能與過場流暢度
                     items(folderList, key = { it.first }) { (name, apps) ->
                         AppLibraryFolder(
                             name = name,
                             apps = apps,
+                            modifier = Modifier.animateItem(),
                             isLiquidGlass = isLiquidGlass,
                             backdrop = backdrop,
                             iconCornerRadius = iconCornerRadius,

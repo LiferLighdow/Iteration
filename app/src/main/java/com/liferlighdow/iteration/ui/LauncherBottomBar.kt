@@ -41,6 +41,7 @@ fun LauncherBottomBar(
     horizontalPadding: Dp = 16.dp,
     desktopPageCount: Int,
     currentPage: Int,
+    pageOffsetFraction: Float = 0f,
     dockOffset: Float = 0f,
     showNavigationBar: Boolean = true,
     // App 數據
@@ -105,7 +106,8 @@ fun LauncherBottomBar(
                         } else {
                             PageIndicator(
                                 pageCount = desktopPageCount,
-                                currentPage = currentPage
+                                currentPage = currentPage,
+                                pageOffsetFraction = pageOffsetFraction
                             )
                         }
                     }

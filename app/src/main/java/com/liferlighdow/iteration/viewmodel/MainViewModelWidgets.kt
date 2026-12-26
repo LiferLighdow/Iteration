@@ -72,7 +72,8 @@ fun MainViewModel.addWidget(type: WidgetType, pageIndex: Int = -1): Int {
         val currentSlots = if (targetIndex < currentPages.size) calculateUsedSlots(currentPages[targetIndex]) else 0
 
         val finalPageIndex: Int
-        if (targetIndex < currentPages.size && canWidgetFitOnPage(currentPages[targetIndex], type, columns = 4, rows = (pageSize / 4).coerceAtLeast(5))) {
+        val cols = _desktopColumns.value.coerceAtLeast(1)
+        if (targetIndex < currentPages.size && canWidgetFitOnPage(currentPages[targetIndex], type, columns = cols, rows = (pageSize / cols).coerceAtLeast(5))) {
             // 當前分頁幾何空間足夠放得下該 Widget 形狀 (例如 2x2 或 4x2)
             currentPages[targetIndex].add(appModel)
             finalPageIndex = targetIndex

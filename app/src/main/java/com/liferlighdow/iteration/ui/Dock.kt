@@ -369,11 +369,45 @@ fun SearchPill(
 }
 
 @Composable
-fun PageIndicator(pageCount: Int, currentPage: Int) {
-    Row(modifier = Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.Center) {
+fun PageIndicator(
+    pageCount: Int,
+    currentPage: Int,
+    pageOffsetFraction: Float = 0f
+) {
+    val activePage = (currentPage + pageOffsetFraction).coerceIn(0f, (pageCount - 1).coerceAtLeast(0).toFloat())
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         repeat(pageCount) { index ->
-            val color = if (currentPage == index) Color.White else Color.White.copy(alpha = 0.5f)
-            Box(modifier = Modifier.padding(4.dp).size(8.dp).background(color, RoundedCornerShape(4.dp)))
+            val distance = kotlin.math.abs(activePage - index)
+            val isSelected = distance < 0.5f
+            val widthDp by animateDpAsState(
+                targetValue = if (isSelected) 22.dp else 8.dp,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                label = "IndicatorWidth"
+            )
+            val alpha by animateFloatAsState(
+                targetValue = (1f - (distance * 0.45f)).coerceIn(0.4f, 1f),
+                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                label = "IndicatorAlpha"
+            )
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 3.dp)
+                    .height(8.dp)
+                    .width(widthDp)
+                    .background(
+                        color = Color.White.copy(alpha = alpha),
+                        shape = RoundedCornerShape(4.dp)
+                    )
+            )
         }
     }
 }

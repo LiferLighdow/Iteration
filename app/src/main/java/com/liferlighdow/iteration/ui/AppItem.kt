@@ -1,11 +1,17 @@
 package com.liferlighdow.iteration.ui
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -126,13 +132,13 @@ fun AppItem(
 
     val focusScale by animateFloatAsState(
         targetValue = when {
-            isThisMenuVisible -> 1.1f
-            isBeingPressed -> 0.96f
+            isThisMenuVisible -> 1.12f
+            isBeingPressed -> 0.91f
             else -> 1f
         },
         animationSpec = spring(
-            dampingRatio = if (isThisMenuVisible) Spring.DampingRatioMediumBouncy else Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessLow // 降低剛度，讓縮放過程更明顯、更緩慢
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
         ),
         label = "FocusScale"
     )
@@ -314,11 +320,16 @@ fun AppItem(
                 }
 
                 // 編輯模式下的叉叉按鈕
-                if (isEditMode && !isDesktopLocked && (app.packageName.isNotEmpty() || app.isFolder || app.isWidget)) {
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = isEditMode && !isDesktopLocked && (app.packageName.isNotEmpty() || app.isFolder || app.isWidget),
+                    enter = scaleIn(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(tween(150)),
+                    exit = scaleOut(animationSpec = tween(120)) + fadeOut(tween(120)),
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .offset(x = (-6).dp, y = (-6).dp)
+                ) {
                     Box(
                         modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .offset(x = (-6).dp, y = (-6).dp)
                             .size(24.dp)
                             .background(Color.Gray.copy(alpha = 0.9f), CircleShape)
                             .clickable { onDeleteClick?.invoke() },
@@ -333,20 +344,33 @@ fun AppItem(
                     }
                 }
 
-                if (count > 0) {
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = count > 0,
+                    enter = scaleIn(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(tween(150)),
+                    exit = scaleOut(animationSpec = tween(120)) + fadeOut(tween(120)),
+                    modifier = Modifier.offset(x = 4.dp, y = (-4).dp)
+                ) {
                     Box(
                         modifier = Modifier
-                            .offset(x = 4.dp, y = (-4).dp)
                             .size(20.dp)
                             .background(Color.Red, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = if (count > 99) "99+" else count.toString(),
-                            color = Color.White,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontSize = if (count > 9) 9.sp else 11.sp
-                        )
+                        AnimatedContent(
+                            targetState = count,
+                            transitionSpec = {
+                                (scaleIn(initialScale = 0.6f) + fadeIn(tween(120)))
+                                    .togetherWith(scaleOut(targetScale = 0.6f) + fadeOut(tween(90)))
+                            },
+                            label = "BadgeCount"
+                        ) { targetCount ->
+                            Text(
+                                text = if (targetCount > 99) "99+" else targetCount.toString(),
+                                color = Color.White,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = if (targetCount > 9) 9.sp else 11.sp
+                            )
+                        }
                     }
                 }
             }

@@ -1,5 +1,15 @@
 package com.liferlighdow.iteration.ui.widgets
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -145,15 +155,23 @@ fun StandardMusicWidget(
                     .background(contentColor.copy(alpha = 0.1f)),
                 contentAlignment = Alignment.Center
             ) {
-                if (mediaInfo?.albumArt != null) {
-                    Image(
-                        bitmap = mediaInfo!!.albumArt!!.asImageBitmap(),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Icon(Icons.Default.MusicNote, contentDescription = null, tint = contentColor.copy(alpha = 0.5f))
+                Crossfade(
+                    targetState = mediaInfo?.albumArt,
+                    animationSpec = tween(300),
+                    label = "StdAlbumArt"
+                ) { art ->
+                    if (art != null) {
+                        Image(
+                            bitmap = art.asImageBitmap(),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.MusicNote, contentDescription = null, tint = contentColor.copy(alpha = 0.5f))
+                        }
+                    }
                 }
             }
 
@@ -174,11 +192,20 @@ fun StandardMusicWidget(
                         ) else MaterialTheme.colorScheme.primary
                     )
                 ) {
-                    Icon(
-                        imageVector = if (mediaInfo?.isPlaying == true) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = "Play/Pause",
-                        tint = if (displayMode == WidgetDisplayMode.GLASS) Color.White else MaterialTheme.colorScheme.onPrimary
-                    )
+                    AnimatedContent(
+                        targetState = mediaInfo?.isPlaying == true,
+                        transitionSpec = {
+                            (scaleIn(initialScale = 0.6f, animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(tween(120)))
+                                .togetherWith(scaleOut(targetScale = 0.6f) + fadeOut(tween(100)))
+                        },
+                        label = "StdPlayPause"
+                    ) { isPlaying ->
+                        Icon(
+                            imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                            contentDescription = "Play/Pause",
+                            tint = if (displayMode == WidgetDisplayMode.GLASS) Color.White else MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
                 }
                 IconButton(onClick = { NotificationService.sendMediaCommand("next") }) {
                     Icon(Icons.Default.SkipNext, contentDescription = "Next", tint = contentColor)
@@ -241,15 +268,23 @@ fun WideMusicWidget(
                     .background(contentColor.copy(alpha = 0.1f)),
                 contentAlignment = Alignment.Center
             ) {
-                if (mediaInfo?.albumArt != null) {
-                    Image(
-                        bitmap = mediaInfo!!.albumArt!!.asImageBitmap(),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Icon(Icons.Default.MusicNote, contentDescription = null, modifier = Modifier.size(48.dp), tint = contentColor.copy(alpha = 0.5f))
+                Crossfade(
+                    targetState = mediaInfo?.albumArt,
+                    animationSpec = tween(300),
+                    label = "WideAlbumArt"
+                ) { art ->
+                    if (art != null) {
+                        Image(
+                            bitmap = art.asImageBitmap(),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.MusicNote, contentDescription = null, modifier = Modifier.size(48.dp), tint = contentColor.copy(alpha = 0.5f))
+                        }
+                    }
                 }
             }
 
@@ -295,12 +330,21 @@ fun WideMusicWidget(
                             ) else MaterialTheme.colorScheme.primary
                         )
                     ) {
-                        Icon(
-                            imageVector = if (mediaInfo?.isPlaying == true) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = "Play/Pause",
-                            modifier = Modifier.size(32.dp),
-                            tint = if (displayMode == WidgetDisplayMode.GLASS) Color.White else MaterialTheme.colorScheme.onPrimary
-                        )
+                        AnimatedContent(
+                            targetState = mediaInfo?.isPlaying == true,
+                            transitionSpec = {
+                                (scaleIn(initialScale = 0.6f, animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(tween(120)))
+                                    .togetherWith(scaleOut(targetScale = 0.6f) + fadeOut(tween(100)))
+                            },
+                            label = "WidePlayPause"
+                        ) { isPlaying ->
+                            Icon(
+                                imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                contentDescription = "Play/Pause",
+                                modifier = Modifier.size(32.dp),
+                                tint = if (displayMode == WidgetDisplayMode.GLASS) Color.White else MaterialTheme.colorScheme.onPrimary
+                            )
+                        }
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     IconButton(onClick = { NotificationService.sendMediaCommand("next") }) {

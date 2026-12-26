@@ -26,6 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.liferlighdow.iteration.R
@@ -169,10 +173,19 @@ fun SettingSwitchItem(
             }
         },
         trailingContent = {
+            val switchScale by animateFloatAsState(
+                targetValue = if (checked) 1.05f else 1.0f,
+                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                label = "SwitchScale"
+            )
             Switch(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
-                enabled = enabled
+                enabled = enabled,
+                modifier = Modifier.graphicsLayer {
+                    scaleX = switchScale
+                    scaleY = switchScale
+                }
             )
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),

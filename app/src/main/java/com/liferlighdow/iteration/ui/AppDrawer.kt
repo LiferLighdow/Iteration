@@ -1,6 +1,8 @@
 package com.liferlighdow.iteration.ui
 
-import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
+import kotlinx.coroutines.CancellationException
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -83,8 +85,17 @@ fun AppDrawerOverlay(
     iconSize: androidx.compose.ui.unit.Dp = 62.dp,
     viewModel: MainViewModel = viewModel()
 ) {
-    BackHandler(enabled = isVisible) {
-        onDismiss()
+    var backProgress by remember { mutableFloatStateOf(0f) }
+    PredictiveBackHandler(enabled = isVisible) { progressFlow ->
+        try {
+            progressFlow.collect { backEvent ->
+                backProgress = backEvent.progress
+            }
+            backProgress = 0f
+            onDismiss()
+        } catch (_: CancellationException) {
+            backProgress = 0f
+        }
     }
 
     var searchQuery by remember { mutableStateOf("") }
@@ -193,6 +204,15 @@ fun AppDrawerOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .graphicsLayer {
+                    if (backProgress > 0f) {
+                        translationY = backProgress * size.height * 0.14f
+                        val s = 1f - backProgress * 0.06f
+                        scaleX = s
+                        scaleY = s
+                        alpha = (1f - backProgress * 0.35f).coerceIn(0f, 1f)
+                    }
+                }
                 .background(overlayColor)
                 .clickable(
                     interactionSource = interactionSource,
@@ -379,20 +399,22 @@ fun AppDrawerOverlay(
                                     }
                             ) {
                                 items(filteredApps, key = { it.packageName }) { app ->
-                                    DrawerAppItem(
-                                        app = app,
-                                        iconSignal = iconSignal,
-                                        iconSize = iconSize,
-                                        iconCornerRadius = iconCornerRadius,
-                                        viewModel = viewModel,
-                                        onAppClick = { pos ->
-                                            keyboardController?.hide()
-                                            focusManager.clearFocus()
-                                            onAppClick(app, pos)
-                                            onDismiss()
-                                        },
-                                        onAppLongClick = { onAppLongClick(app) }
-                                    )
+                                    Box(modifier = Modifier.animateItem()) {
+                                        DrawerAppItem(
+                                            app = app,
+                                            iconSignal = iconSignal,
+                                            iconSize = iconSize,
+                                            iconCornerRadius = iconCornerRadius,
+                                            viewModel = viewModel,
+                                            onAppClick = { pos ->
+                                                keyboardController?.hide()
+                                                focusManager.clearFocus()
+                                                onAppClick(app, pos)
+                                                onDismiss()
+                                            },
+                                            onAppLongClick = { onAppLongClick(app) }
+                                        )
+                                    }
                                 }
                             }
 
@@ -602,20 +624,22 @@ fun AppDrawerOverlay(
                                     modifier = Modifier.fillMaxSize()
                                 ) {
                                     items(appsForPage, key = { it.packageName }) { app ->
-                                        DrawerAppItem(
-                                            app = app,
-                                            iconSignal = iconSignal,
-                                            iconSize = iconSize,
-                                            iconCornerRadius = iconCornerRadius,
-                                            viewModel = viewModel,
-                                            onAppClick = { pos ->
-                                                keyboardController?.hide()
-                                                focusManager.clearFocus()
-                                                onAppClick(app, pos)
-                                                onDismiss()
-                                            },
-                                            onAppLongClick = { onAppLongClick(app) }
-                                        )
+                                        Box(modifier = Modifier.animateItem()) {
+                                            DrawerAppItem(
+                                                app = app,
+                                                iconSignal = iconSignal,
+                                                iconSize = iconSize,
+                                                iconCornerRadius = iconCornerRadius,
+                                                viewModel = viewModel,
+                                                onAppClick = { pos ->
+                                                    keyboardController?.hide()
+                                                    focusManager.clearFocus()
+                                                    onAppClick(app, pos)
+                                                    onDismiss()
+                                                },
+                                                onAppLongClick = { onAppLongClick(app) }
+                                            )
+                                        }
                                     }
                                 }
                             }

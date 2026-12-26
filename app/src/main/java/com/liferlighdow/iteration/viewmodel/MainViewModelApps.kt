@@ -794,6 +794,7 @@ fun MainViewModel.loadSettings() {
     val newIconPackPackage = prefs.getString("icon_pack_package", "") ?: ""
     val newExcluded = prefs.getStringSet("excluded_themed_packages", emptySet()) ?: emptySet()
     val newRows = prefs.getInt("desktop_rows", 0)
+    val newCols = prefs.getInt("desktop_columns", 4).let { if (it == 5) 5 else 4 }
     val newDockStyle = try { DockStyle.valueOf(prefs.getString("dock_style", "MODERN") ?: "MODERN") } catch (e: Exception) { DockStyle.MODERN }
     val newDockTheme = try { DockTheme.valueOf(prefs.getString("dock_theme", "FOLLOW_SYSTEM") ?: "FOLLOW_SYSTEM") } catch (e: Exception) { DockTheme.FOLLOW_SYSTEM }
     val newDockCustomColor = prefs.getInt("dock_custom_color", 0)
@@ -811,7 +812,7 @@ fun MainViewModel.loadSettings() {
     val newIconSize = prefs.getInt("icon_size_px", -1)
     val newLegacyUniform = prefs.getBoolean("legacy_icon_uniform", false)
 
-    if (_iconStyle.value != newStyle || _isThemedIconsEnabled.value != newThemed || _iconPackPackage.value != newIconPackPackage || _iconShape.value != newShape || _libraryShape.value != newLibShape || _excludedThemedPackages.value != newExcluded || _desktopRows.value != newRows || _dockStyle.value != newDockStyle || _dockTheme.value != newDockTheme || _dockCustomColor.value != newDockCustomColor || _dockOpacity.value != newDockOpacity || _iconSizePx.value != newIconSize || _isLegacyIconUniformEnabled.value != newLegacyUniform) {
+    if (_iconStyle.value != newStyle || _isThemedIconsEnabled.value != newThemed || _iconPackPackage.value != newIconPackPackage || _iconShape.value != newShape || _libraryShape.value != newLibShape || _excludedThemedPackages.value != newExcluded || _desktopRows.value != newRows || _desktopColumns.value != newCols || _dockStyle.value != newDockStyle || _dockTheme.value != newDockTheme || _dockCustomColor.value != newDockCustomColor || _dockOpacity.value != newDockOpacity || _iconSizePx.value != newIconSize || _isLegacyIconUniformEnabled.value != newLegacyUniform) {
         _iconStyle.value = newStyle
         _iconShape.value = newShape
         _libraryShape.value = newLibShape
@@ -819,6 +820,7 @@ fun MainViewModel.loadSettings() {
         _iconPackPackage.value = newIconPackPackage
         _excludedThemedPackages.value = newExcluded
         _desktopRows.value = newRows
+        _desktopColumns.value = newCols
         _dockStyle.value = newDockStyle
         _dockTheme.value = newDockTheme
         _dockCustomColor.value = newDockCustomColor
@@ -891,6 +893,7 @@ fun MainViewModel.loadSettings() {
 }
 
 fun MainViewModel.loadDock() {
+    val maxCount = _dockIconCount.value.let { if (it == 5) 5 else 4 }
     val saved = prefs.getString("dock_items_v2", null)
     if (saved != null) {
         try {
@@ -899,9 +902,9 @@ fun MainViewModel.loadDock() {
             for (i in 0 until array.length()) {
                 ConfigSerializer.deserializeAppModel(array.getString(i))?.let { list.add(it) }
             }
-            while (list.size < 4) list.add(AppModel(label = "", packageName = "", uniqueId = "empty_dock_${list.size}"))
-            _dockItems.value = list.take(4)
-            _dockPackageNames.value = list.take(4).map { it.packageName }
+            while (list.size < maxCount) list.add(AppModel(label = "", packageName = "", uniqueId = "empty_dock_${list.size}"))
+            _dockItems.value = list.take(maxCount)
+            _dockPackageNames.value = list.take(maxCount).map { it.packageName }
             return
         } catch (e: Exception) {
             e.printStackTrace()
@@ -912,10 +915,10 @@ fun MainViewModel.loadDock() {
     val savedOld = prefs.getString("dock_packages", null)
     val list = if (savedOld != null) {
         val decoded = savedOld.split(",").toMutableList()
-        while (decoded.size < 4) decoded.add("")
-        decoded.take(4)
+        while (decoded.size < maxCount) decoded.add("")
+        decoded.take(maxCount)
     } else {
-        List(4) { "" }
+        List(maxCount) { "" }
     }
     _dockPackageNames.value = list
 }

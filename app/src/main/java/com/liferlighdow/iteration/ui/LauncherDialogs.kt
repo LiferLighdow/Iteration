@@ -61,6 +61,7 @@ fun LauncherOverlays(
     appToEdit: AppModel?,
     onDismissAppEdit: () -> Unit,
     folderToOpenId: String?,
+    folderIconPosition: Offset = Offset.Zero,
     onDismissFolder: () -> Unit,
     // 數據與環境
     currentPage: Int,
@@ -281,6 +282,7 @@ fun LauncherOverlays(
         chromaticAberration = chromaticAberration,
         isLiquidGlassEnabled = isLiquidGlassEnabled,
         isLiquidGlassHomeFolderEnabled = isLiquidGlassHomeFolderEnabled,
+        folderIconPosition = folderIconPosition,
         onAppClick = onAppClick,
         onDismiss = onDismissFolder,
         onDeleteFolderClick = { onShowDeleteFolderConfirm() },

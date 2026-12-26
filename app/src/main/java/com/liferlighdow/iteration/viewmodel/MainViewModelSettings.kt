@@ -588,9 +588,40 @@ fun MainViewModel.setLiquidGlassComponentConfig(component: LiquidGlassComponent,
 }
 
 fun MainViewModel.setDesktopRows(rows: Int) {
-    _desktopRows.value = rows
-    prefs.edit().putInt("desktop_rows", rows).apply()
+    val normalizedRows = if (rows == -1) 6 else rows
+    _desktopRows.value = normalizedRows
+    prefs.edit().putInt("desktop_rows", normalizedRows).apply()
     loadApps()
+}
+
+fun MainViewModel.setDesktopGrid(columns: Int, rows: Int) {
+    val normalizedCols = if (columns == 5) 5 else 4
+    val normalizedRows = if (rows == -1) 6 else rows
+    _desktopColumns.value = normalizedCols
+    _desktopRows.value = normalizedRows
+    prefs.edit()
+        .putInt("desktop_columns", normalizedCols)
+        .putInt("desktop_rows", normalizedRows)
+        .apply()
+    loadApps()
+}
+
+fun MainViewModel.setPageTransition(transition: PageTransition) {
+    _pageTransition.value = transition
+    prefs.edit().putString("page_transition", transition.name).apply()
+}
+
+fun MainViewModel.setDockIconCount(count: Int) {
+    val normalized = if (count == 5) 5 else 4
+    _dockIconCount.value = normalized
+    prefs.edit().putInt("dock_icon_count", normalized).apply()
+    loadDock()
+}
+
+fun MainViewModel.setDockIconScale(scale: Float) {
+    val clamped = scale.coerceIn(0.8f, 1.2f)
+    _dockIconScale.value = clamped
+    prefs.edit().putFloat("dock_icon_scale", clamped).apply()
 }
 
 fun MainViewModel.setHideAppLabel(hide: Boolean) {

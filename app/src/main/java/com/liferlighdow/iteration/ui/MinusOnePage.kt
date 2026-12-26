@@ -350,13 +350,13 @@ fun MinusOnePage(
 
                         val focusScale by animateFloatAsState(
                             targetValue = when {
-                                isActiveMenu -> 1.1f
-                                isBeingPressed -> 0.96f
+                                isActiveMenu -> 1.12f
+                                isBeingPressed -> 0.91f
                                 else -> 1f
                             },
                             animationSpec = spring(
-                                dampingRatio = if (isActiveMenu) Spring.DampingRatioMediumBouncy else Spring.DampingRatioNoBouncy,
-                                stiffness = Spring.StiffnessLow
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessMediumLow
                             ),
                             label = "FocusScale"
                         )

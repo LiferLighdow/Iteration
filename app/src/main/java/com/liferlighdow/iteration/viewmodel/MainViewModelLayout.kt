@@ -18,9 +18,10 @@ internal fun AppModel.isEmptySlot(): Boolean =
 internal fun createEmptySlot(slotIndex: Int): AppModel =
     AppModel(label = "", packageName = "", uniqueId = "empty_slot_$slotIndex")
 
-internal fun MainViewModel.freeGridTotalSlots(columns: Int = 4): Int {
-    val rows = if (_desktopRows.value > 0) _desktopRows.value else (pageSize / columns).coerceAtLeast(5)
-    return columns * rows
+internal fun MainViewModel.freeGridTotalSlots(columns: Int = _desktopColumns.value): Int {
+    val safeCols = columns.coerceAtLeast(1)
+    val rows = if (_desktopRows.value > 0) _desktopRows.value else (pageSize / safeCols).coerceAtLeast(5)
+    return safeCols * rows
 }
 
 fun MainViewModel.prepareForDrag() {
@@ -296,37 +297,38 @@ fun MainViewModel.insertAtPage(pages: MutableList<MutableList<AppModel>>, index:
     }
 }
 
-fun MainViewModel.getWidgetDimensions(type: WidgetType): Pair<Int, Int> {
+fun MainViewModel.getWidgetDimensions(type: WidgetType, columns: Int = _desktopColumns.value): Pair<Int, Int> {
+    val fullW = columns.coerceAtLeast(4)
     return when (type) {
         is WidgetType.Battery -> 2 to 2
         is WidgetType.Clock -> 2 to 2
-        is WidgetType.Calendar -> if (type.isWide) 4 to 2 else 2 to 2
-        is WidgetType.Photo -> if (type.isWide) 4 to 2 else 2 to 2
-        is WidgetType.Music -> if (type.isWide) 4 to 2 else 2 to 2
-        is WidgetType.Note -> if (type.isWide) 4 to 2 else 2 to 2
-        is WidgetType.Weather -> if (type.isWide) 4 to 2 else 2 to 2
-        is WidgetType.ToDoList -> if (type.isWide) 4 to 2 else 2 to 2
-        is WidgetType.Stack -> if (type.isWide) 4 to 2 else 2 to 2
-        is WidgetType.Countdown -> 2 to 2
-        is WidgetType.RSS -> 4 to 2
-        is WidgetType.InfoHub -> 4 to 2
-        is WidgetType.InfoHub2 -> 4 to 2
-        is WidgetType.Custom -> if (type.size == "4x2") 4 to 2 else 2 to 2
+        is WidgetType.Calendar -> if (type.isWide) fullW to 2 else 2 to 2
+        is WidgetType.Photo -> if (type.isWide) fullW to 2 else 2 to 2
+        is WidgetType.Music -> if (type.isWide) fullW to 2 else 2 to 2
+        is WidgetType.Note -> if (type.isWide) fullW to 2 else 2 to 2
+        is WidgetType.Weather -> if (type.isWide) fullW to 2 else 2 to 2
+        is WidgetType.ToDoList -> if (type.isWide) fullW to 2 else 2 to 2
+        is WidgetType.Stack -> if (type.isWide) fullW to 2 else 2 to 2
+        is WidgetType.Countdown -> if (type.isWide) fullW to 2 else 2 to 2
+        is WidgetType.RSS -> fullW to (if (type.isTall) 4 else 2)
+        is WidgetType.InfoHub -> fullW to 2
+        is WidgetType.InfoHub2 -> fullW to 2
+        is WidgetType.Custom -> if (type.size == "4x2") fullW to 2 else 2 to 2
     }
 }
 
 fun MainViewModel.canWidgetFitOnPage(
     existingItems: List<AppModel>,
     widgetType: WidgetType,
-    columns: Int = 4,
-    rows: Int = (pageSize / 4).coerceAtLeast(5)
+    columns: Int = _desktopColumns.value,
+    rows: Int = (pageSize / columns.coerceAtLeast(1)).coerceAtLeast(5)
 ): Boolean {
     val grid = Array(rows) { BooleanArray(columns) }
 
     // 將既有 App 與 Widget 填入模擬網格
     for (item in existingItems) {
         val (w, h) = if (item.isWidget && item.widget != null) {
-            getWidgetDimensions(item.widget.type)
+            getWidgetDimensions(item.widget.type, columns)
         } else {
             1 to 1
         }
@@ -471,8 +473,8 @@ fun MainViewModel.reorganizeAllPages(pages: MutableList<MutableList<AppModel>>) 
     }
     val result = mutableListOf<MutableList<AppModel>>()
     var overflowItems = mutableListOf<AppModel>()
-    val columns = 4
-    val rows = (pageSize / 4).coerceAtLeast(5)
+    val columns = _desktopColumns.value.coerceAtLeast(1)
+    val rows = (pageSize / columns).coerceAtLeast(5)
 
     for (page in pages) {
         val combinedItems = (overflowItems + page).toMutableList()

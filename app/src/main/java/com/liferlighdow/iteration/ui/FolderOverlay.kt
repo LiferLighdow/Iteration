@@ -5,8 +5,13 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import kotlinx.coroutines.CancellationException
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -62,6 +67,7 @@ fun FolderOverlay(
     chromaticAberration: Boolean,
     isLiquidGlassEnabled: Boolean,
     isLiquidGlassHomeFolderEnabled: Boolean,
+    folderIconPosition: Offset = Offset.Zero,
     onAppClick: (AppModel, Offset) -> Unit,
     onDismiss: () -> Unit,
     onDeleteFolderClick: () -> Unit,
@@ -104,7 +110,30 @@ fun FolderOverlay(
             }
         }
 
-        // 使用自定義全螢幕 Overlay 取代 Dialog，以實現 iOS 感的縮放與模糊
+        val configuration = LocalConfiguration.current
+        val density = LocalDensity.current
+        val screenWidthPx = with(density) { configuration.screenWidthDp.dp.toPx() }.coerceAtLeast(1f)
+        val screenHeightPx = with(density) { configuration.screenHeightDp.dp.toPx() }.coerceAtLeast(1f)
+        val hasOrigin = folderIconPosition != Offset.Zero
+        val originOffsetX = if (hasOrigin) folderIconPosition.x - screenWidthPx / 2f else 0f
+        val originOffsetY = if (hasOrigin) folderIconPosition.y - screenHeightPx / 2f else 0f
+        val pivotFractionX = if (hasOrigin) (folderIconPosition.x / screenWidthPx).coerceIn(0.05f, 0.95f) else 0.5f
+        val pivotFractionY = if (hasOrigin) (folderIconPosition.y / screenHeightPx).coerceIn(0.05f, 0.95f) else 0.5f
+
+        var backProgress by remember { mutableFloatStateOf(0f) }
+        PredictiveBackHandler(enabled = isVisible && folder != null) { progressFlow ->
+            try {
+                progressFlow.collect { backEvent ->
+                    backProgress = backEvent.progress
+                }
+                backProgress = 0f
+                onDismiss()
+            } catch (_: CancellationException) {
+                backProgress = 0f
+            }
+        }
+
+        // 使用自定義全螢幕 Overlay 取代 Dialog，以實現從原圖示位置展開與收起的 iOS 感
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -113,27 +142,67 @@ fun FolderOverlay(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         Modifier
                     } else {
-                        Modifier.background(Color.Black.copy(alpha = 0.2f))
+                        Modifier.background(Color.Black.copy(alpha = (0.2f * (1f - backProgress)).coerceAtLeast(0f)))
                     }
                 )
-                .background(Color.Black.copy(alpha = 0.2f))
+                .background(Color.Black.copy(alpha = (0.2f * (1f - backProgress)).coerceAtLeast(0f)))
                 .clickable { onDismiss() },
             contentAlignment = Alignment.Center
         ) {
-            // 內層容器動畫
+            // 內層容器動畫：從點擊的資料夾圖示位置彈出並飛回原位
             Box(
                 modifier = Modifier
                     .width(340.dp)
                     .animateEnterExit(
                         enter = scaleIn(
-                            initialScale = 0.2f,
+                            initialScale = 0.18f,
+                            transformOrigin = TransformOrigin(pivotFractionX, pivotFractionY),
                             animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioLowBouncy,
-                                stiffness = Spring.StiffnessLow
+                                dampingRatio = 0.78f,
+                                stiffness = Spring.StiffnessMediumLow
                             )
-                        ) + fadeIn(),
-                        exit = scaleOut(targetScale = 0.2f) + fadeOut()
+                        ) + slideIn(
+                            initialOffset = {
+                                androidx.compose.ui.unit.IntOffset(
+                                    x = (originOffsetX * 0.35f).toInt(),
+                                    y = (originOffsetY * 0.35f).toInt()
+                                )
+                            },
+                            animationSpec = spring(
+                                dampingRatio = 0.78f,
+                                stiffness = Spring.StiffnessMediumLow
+                            )
+                        ) + fadeIn(animationSpec = tween(180)),
+                        exit = scaleOut(
+                            targetScale = 0.18f,
+                            transformOrigin = TransformOrigin(pivotFractionX, pivotFractionY),
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                stiffness = Spring.StiffnessMedium
+                            )
+                        ) + slideOut(
+                            targetOffset = {
+                                androidx.compose.ui.unit.IntOffset(
+                                    x = (originOffsetX * 0.35f).toInt(),
+                                    y = (originOffsetY * 0.35f).toInt()
+                                )
+                            },
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                stiffness = Spring.StiffnessMedium
+                            )
+                        ) + fadeOut(animationSpec = tween(150))
                     )
+                    .graphicsLayer {
+                        if (backProgress > 0f) {
+                            val s = 1f - backProgress * 0.18f
+                            scaleX = s
+                            scaleY = s
+                            alpha = (1f - backProgress * 0.35f).coerceIn(0f, 1f)
+                            translationX = originOffsetX * backProgress * 0.12f
+                            translationY = originOffsetY * backProgress * 0.12f
+                        }
+                    }
                     .clickable(enabled = false) { } // 阻止點擊穿透
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {

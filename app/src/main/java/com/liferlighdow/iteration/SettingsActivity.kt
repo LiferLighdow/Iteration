@@ -23,6 +23,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -104,7 +110,26 @@ fun SettingsNavigation() {
     
     val mainListState = androidx.compose.foundation.lazy.rememberLazyListState()
 
-    NavHost(navController = navController, startDestination = startDestination) {
+    NavHost(
+        navController = navController,
+        startDestination = startDestination,
+        enterTransition = {
+            slideInHorizontally(initialOffsetX = { it / 5 }, animationSpec = tween(260, easing = FastOutSlowInEasing)) +
+                fadeIn(animationSpec = tween(220))
+        },
+        exitTransition = {
+            slideOutHorizontally(targetOffsetX = { -it / 8 }, animationSpec = tween(220, easing = FastOutSlowInEasing)) +
+                fadeOut(animationSpec = tween(180))
+        },
+        popEnterTransition = {
+            slideInHorizontally(initialOffsetX = { -it / 8 }, animationSpec = tween(240, easing = FastOutSlowInEasing)) +
+                fadeIn(animationSpec = tween(200))
+        },
+        popExitTransition = {
+            slideOutHorizontally(targetOffsetX = { it / 5 }, animationSpec = tween(220, easing = FastOutSlowInEasing)) +
+                fadeOut(animationSpec = tween(180))
+        }
+    ) {
         composable(SettingsPage.MAIN.name) {
             SettingsMainScreen(
                 listState = mainListState,

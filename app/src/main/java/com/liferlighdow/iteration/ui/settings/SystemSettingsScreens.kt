@@ -190,6 +190,32 @@ fun AdvancedSettingsScreen(onBack: () -> Unit) {
                         onDecrement = { viewModel.setIconScale((iconScale - 0.02f).coerceAtLeast(0.8f)) }
                     )
 
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    val dockIconScale by viewModel.dockIconScale.collectAsState()
+                    Text(
+                        stringResource(R.string.dock_icon_scale_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        stringResource(R.string.dock_icon_scale_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    SettingSliderItem(
+                        label = stringResource(R.string.icon_scale_current, (dockIconScale * 100).roundToInt()),
+                        value = dockIconScale,
+                        defaultValue = 1.0f,
+                        onValueChange = { viewModel.setDockIconScale(it) },
+                        valueRange = 0.8f..1.2f,
+                        onIncrement = { viewModel.setDockIconScale((dockIconScale + 0.02f).coerceAtMost(1.2f)) },
+                        onDecrement = { viewModel.setDockIconScale((dockIconScale - 0.02f).coerceAtLeast(0.8f)) }
+                    )
+
                     HorizontalDivider(modifier = Modifier.padding(vertical = 24.dp))
 
                     // --- Icon Cache Size ---

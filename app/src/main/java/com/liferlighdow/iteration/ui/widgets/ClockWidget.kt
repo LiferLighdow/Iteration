@@ -1,5 +1,8 @@
 package com.liferlighdow.iteration.ui.widgets
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -114,12 +117,28 @@ fun AnalogClockWidget(
     }
     val secondHandColor = if (displayMode == WidgetDisplayMode.COLOR) MaterialTheme.colorScheme.error else Color.Red
 
+    var lastSecond by remember { mutableIntStateOf(time.get(Calendar.SECOND)) }
+    var totalSeconds by remember { mutableIntStateOf(time.get(Calendar.SECOND)) }
+
     LaunchedEffect(Unit) {
         while (true) {
-            time = Calendar.getInstance()
+            val now = Calendar.getInstance()
+            val sec = now.get(Calendar.SECOND)
+            if (sec != lastSecond) {
+                val delta = if (sec > lastSecond) sec - lastSecond else (60 - lastSecond) + sec
+                totalSeconds += delta
+                lastSecond = sec
+            }
+            time = now
             delay(1000)
         }
     }
+
+    val animatedSecondAngle by animateFloatAsState(
+        targetValue = totalSeconds * 6f,
+        animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMediumLow),
+        label = "SecondHandAngle"
+    )
 
     WidgetContainer(
         displayMode = displayMode,
@@ -158,7 +177,6 @@ fun AnalogClockWidget(
                 // Hands logic
                 val hour = time.get(Calendar.HOUR)
                 val minute = time.get(Calendar.MINUTE)
-                val second = time.get(Calendar.SECOND)
 
                 // Hour Hand
                 rotate(hour * 30f + minute * 0.5f) {
@@ -182,8 +200,8 @@ fun AnalogClockWidget(
                     )
                 }
 
-                // Second Hand
-                rotate(second * 6f) {
+                // Second Hand (帶機械阻尼彈性過場，跨分鐘不倒轉)
+                rotate(animatedSecondAngle) {
                     drawLine(
                         color = secondHandColor,
                         start = center,

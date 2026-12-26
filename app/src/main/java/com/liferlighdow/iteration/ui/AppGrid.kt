@@ -113,6 +113,26 @@ fun calculateOverlap(r1: Rect, r2: Rect): Float {
     } else 0f
 }
 
+private fun widgetColSpan(type: WidgetType?, columns: Int): Int {
+    val fullW = columns.coerceAtLeast(4)
+    return when (type) {
+        is WidgetType.Calendar -> if (type.isWide) fullW else 2
+        is WidgetType.Photo -> if (type.isWide) fullW else 2
+        is WidgetType.Music -> if (type.isWide) fullW else 2
+        is WidgetType.Note -> if (type.isWide) fullW else 2
+        is WidgetType.Stack -> if (type.isWide) fullW else 2
+        is WidgetType.Weather -> if (type.isWide) fullW else 2
+        is WidgetType.ToDoList -> if (type.isWide) fullW else 2
+        is WidgetType.RSS -> fullW
+        is WidgetType.Countdown -> if (type.isWide) fullW else 2
+        is WidgetType.InfoHub -> fullW
+        is WidgetType.InfoHub2 -> fullW
+        is WidgetType.Custom -> if (type.size == "4x2") fullW else 2
+        is WidgetType.Battery, is WidgetType.Clock -> 2
+        null -> 1
+    }
+}
+
 @Composable
 fun AppGrid(
     apps: List<AppModel>, columns: Int, rows: Int, iconSize: Dp,
@@ -241,22 +261,7 @@ fun AppGrid(
             val h: Int
             if (app.isWidget) {
                 val type = app.widget?.type
-                w = when (type) {
-                    is WidgetType.Calendar -> if (type.isWide) 4 else 2
-                    is WidgetType.Photo -> if (type.isWide) 4 else 2
-                    is WidgetType.Music -> if (type.isWide) 4 else 2
-                    is WidgetType.Note -> if (type.isWide) 4 else 2
-                    is WidgetType.Stack -> if (type.isWide) 4 else 2
-                    is WidgetType.Weather -> if (type.isWide) 4 else 2
-                    is WidgetType.ToDoList -> if (type.isWide) 4 else 2
-                    is WidgetType.RSS -> 4
-                    is WidgetType.Countdown -> if (type.isWide) 4 else 2
-                    is WidgetType.InfoHub -> 4
-                    is WidgetType.InfoHub2 -> 4
-                    is WidgetType.Custom -> if (type.size == "4x2") 4 else 2
-                    is WidgetType.Battery, is WidgetType.Clock -> 2
-                    null -> 1
-                }
+                w = widgetColSpan(type, columns)
                 h = when (type) {
                     is WidgetType.RSS -> if (type.isTall) 4 else 2
                     null -> 1
@@ -309,6 +314,9 @@ fun AppGrid(
         val totalWidthDp = maxWidth
         val totalHeightDp = maxHeight
 
+        val currentLayoutItems by rememberUpdatedState(layoutItems)
+        val currentDraggingApp by rememberUpdatedState(draggingApp)
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -326,24 +334,12 @@ fun AppGrid(
                                 val downCol = (down.position.x / colWidthPx).toInt().coerceIn(0, (columns - 1).coerceAtLeast(0))
                                 val downRow = (down.position.y / rowHeightPx).toInt().coerceIn(0, (rows - 1).coerceAtLeast(0))
 
-                                val isTouchOnItem = layoutItems.any { (app, r, c) ->
+                                val isTouchOnWidget = currentLayoutItems.any { (app, r, c) ->
+                                    // 僅對 Widget 放行背景手勢（避免攔截 Stack/清單等小工具內部滑動）；
+                                    // 一般 App 圖示、資料夾、縫隙與空白插槽皆可正常下滑叫出全域搜尋或上滑開啟抽屜
+                                    if (!app.isWidget) return@any false
                                     val type = app.widget?.type
-                                    val w = when (type) {
-                                        is WidgetType.Calendar -> if (type.isWide) 4 else 2
-                                        is WidgetType.Photo -> if (type.isWide) 4 else 2
-                                        is WidgetType.Music -> if (type.isWide) 4 else 2
-                                        is WidgetType.Note -> if (type.isWide) 4 else 2
-                                        is WidgetType.Stack -> if (type.isWide) 4 else 2
-                                        is WidgetType.Weather -> if (type.isWide) 4 else 2
-                                        is WidgetType.ToDoList -> if (type.isWide) 4 else 2
-                                        is WidgetType.RSS -> 4
-                                        is WidgetType.Countdown -> if (type.isWide) 4 else 2
-                                        is WidgetType.InfoHub -> 4
-                                        is WidgetType.InfoHub2 -> 4
-                                        is WidgetType.Custom -> if (type.size == "4x2") 4 else 2
-                                        is WidgetType.Battery, is WidgetType.Clock -> 2
-                                        null -> 1
-                                    }
+                                    val w = widgetColSpan(type, columns)
                                     val h = when (type) {
                                         is WidgetType.RSS -> if (type.isTall) 4 else 2
                                         null -> 1
@@ -352,9 +348,8 @@ fun AppGrid(
                                     downRow in r until (r + h) && downCol in c until (c + w)
                                 }
 
-                                // 關鍵修正：如果點擊落在任何 App 或 Widget 圖示上（包括 Stacker）、正在按住或是處於選單模式
-                                // 則背景手勢立即放行，避免攔截 Icon/Widget 內部的滑動、長按或拖拽
-                                if (isTouchOnItem || viewModel.pressedItemId.value != null || viewModel.activeContextMenuId.value != null) {
+                                // 若觸控落在 Widget 上、正在長按顯示選單，或正在拖拽圖示排序中，則背景手勢放行
+                                if (isTouchOnWidget || viewModel.activeContextMenuId.value != null || currentDraggingApp != null) {
                                     do {
                                         val event = awaitPointerEvent(pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
                                         val anyPressed = event.changes.any { it.pressed }
@@ -374,9 +369,8 @@ fun AppGrid(
                                 val anyPressed = event.changes.any { it.pressed }
                                 if (!anyPressed) break
 
-                                // 關鍵修正：如果在滑動偵測過程中，icon 進入了按下或聚焦狀態
-                                // 則背景立即退出手勢識別，將控制權交還給 icon (拖拽邏輯)
-                                if (viewModel.pressedItemId.value != null || viewModel.activeContextMenuId.value != null) {
+                                // 若在滑動偵測過程中開啟了長按選單或開始拖拽圖示，則退出背景手勢
+                                if (viewModel.activeContextMenuId.value != null || currentDraggingApp != null) {
                                     break
                                 }
 
@@ -456,22 +450,7 @@ fun AppGrid(
                 val h: Int
                 if (app.isWidget) {
                     val type = app.widget?.type
-                    w = when (type) {
-                        is WidgetType.Calendar -> if (type.isWide) 4 else 2
-                        is WidgetType.Photo -> if (type.isWide) 4 else 2
-                        is WidgetType.Music -> if (type.isWide) 4 else 2
-                        is WidgetType.Note -> if (type.isWide) 4 else 2
-                        is WidgetType.Stack -> if (type.isWide) 4 else 2
-                        is WidgetType.Weather -> if (type.isWide) 4 else 2
-                        is WidgetType.ToDoList -> if (type.isWide) 4 else 2
-                        is WidgetType.RSS -> 4
-                        is WidgetType.Countdown -> if (type.isWide) 4 else 2
-                        is WidgetType.InfoHub -> 4
-                        is WidgetType.InfoHub2 -> 4
-                        is WidgetType.Custom -> if (type.size == "4x2") 4 else 2
-                        is WidgetType.Battery, is WidgetType.Clock -> 2
-                        else -> 1
-                    }
+                    w = widgetColSpan(type, columns)
                     h = when (type) {
                         is WidgetType.RSS -> if (type.isTall) 4 else 2
                         null -> 1
@@ -915,13 +894,13 @@ fun WidgetGridItem(
 
     val focusScale by animateFloatAsState(
         targetValue = when {
-            isThisMenuVisible -> 1.1f
-            isBeingPressed -> 0.96f
+            isThisMenuVisible -> 1.12f
+            isBeingPressed -> 0.91f
             else -> 1f
         },
         animationSpec = spring(
-            dampingRatio = if (isThisMenuVisible) Spring.DampingRatioMediumBouncy else Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessLow
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
         ),
         label = "FocusScale"
     )
@@ -1370,13 +1349,13 @@ private fun AppGridItem(
 
     val focusScale by animateFloatAsState(
         targetValue = when {
-            isThisMenuVisible -> 1.1f
-            isBeingPressed -> 0.96f
+            isThisMenuVisible -> 1.12f
+            isBeingPressed -> 0.91f
             else -> 1f
         },
         animationSpec = spring(
-            dampingRatio = if (isThisMenuVisible) Spring.DampingRatioMediumBouncy else Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessLow
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
         ),
         label = "FocusScale"
     )

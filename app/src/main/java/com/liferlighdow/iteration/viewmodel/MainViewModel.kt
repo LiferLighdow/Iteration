@@ -731,6 +731,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
     internal val _desktopRows = MutableStateFlow(prefs.getInt("desktop_rows", 0)) // 0 means auto
     val desktopRows = _desktopRows.asStateFlow()
 
+    internal val _desktopColumns = MutableStateFlow(prefs.getInt("desktop_columns", 4).let { if (it == 5) 5 else 4 })
+    val desktopColumns = _desktopColumns.asStateFlow()
+
+    internal val _dockIconCount = MutableStateFlow(prefs.getInt("dock_icon_count", 4).let { if (it == 5) 5 else 4 })
+    val dockIconCount = _dockIconCount.asStateFlow()
+
+    internal val _dockIconScale = MutableStateFlow(prefs.getFloat("dock_icon_scale", 1.0f).coerceIn(0.8f, 1.2f))
+    val dockIconScale = _dockIconScale.asStateFlow()
+
+    internal val _pageTransition = MutableStateFlow(
+        try {
+            PageTransition.valueOf(prefs.getString("page_transition", PageTransition.DEFAULT.name) ?: PageTransition.DEFAULT.name)
+        } catch (_: Exception) {
+            PageTransition.DEFAULT
+        }
+    )
+    val pageTransition = _pageTransition.asStateFlow()
+
     internal val _hideAppLabel = MutableStateFlow(prefs.getBoolean("hide_app_label", false))
     val hideAppLabel = _hideAppLabel.asStateFlow()
 
@@ -1435,6 +1453,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
             "desktop_rows" -> {
                 _desktopRows.value = sharedPreferences.getInt(key, 0)
                 loadApps()
+            }
+            "desktop_columns" -> {
+                _desktopColumns.value = sharedPreferences.getInt(key, 4).let { if (it == 5) 5 else 4 }
+                loadApps()
+            }
+            "dock_icon_count" -> {
+                _dockIconCount.value = sharedPreferences.getInt(key, 4).let { if (it == 5) 5 else 4 }
+                loadDock()
+            }
+            "dock_icon_scale" -> {
+                _dockIconScale.value = sharedPreferences.getFloat(key, 1.0f).coerceIn(0.8f, 1.2f)
+            }
+            "page_transition" -> {
+                try {
+                    _pageTransition.value = PageTransition.valueOf(
+                        sharedPreferences.getString(key, PageTransition.DEFAULT.name) ?: PageTransition.DEFAULT.name
+                    )
+                } catch (_: Exception) {}
             }
             "hide_app_label" -> {
                 _hideAppLabel.value = sharedPreferences.getBoolean(key, false)
