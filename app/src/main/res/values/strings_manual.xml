@@ -38,4 +38,25 @@
     <string name="manual_engine_q3_content">The engine utilizes a multi-threaded architecture (Semaphore 8), allowing it to process hundreds of icons simultaneously in the background. This ensures the UI remains responsive even when you change your entire icon style or theme color.</string>
     <string name="manual_engine_q4_title">Self-Healing Cache</string>
     <string name="manual_engine_q4_content">If a visual bug occurs, the engine can be manually reset. It will automatically detect outdated cache files and regenerate them using the latest rendering algorithms to keep your desktop looking sharp.</string>
+
+    <string name="desktop_gestures_manual_title">Desktop &amp; Gestures Manual</string>
+    <string name="manual_gesture_paging_title">Home Paging &amp; Spring Physics</string>
+    <string name="manual_gesture_paging_content">Iteration features buttery-smooth horizontal paging powered by custom spring physics (DampingRatioLowBouncy). Swipe seamlessly between your home pages, App Library, and Minus One widget page with natural momentum.</string>
+    <string name="manual_gesture_custom_title">Custom Touch Gestures</string>
+    <string name="manual_gesture_custom_content">Assign powerful actions to gestures including Double Tap, Swipe Up, Swipe Down (with Split Swipe Down support for left/right halves), Two-Finger Swipe, and Long Press. Launch apps, open global search, lock screen, or toggle notifications instantly.</string>
+    <string name="manual_gesture_jiggle_title">Jiggle Mode &amp; App Management</string>
+    <string name="manual_gesture_jiggle_content">Long-press on any empty space or app icon on your desktop to enter iOS-inspired Jiggle Mode. Easily rearrange icons, create folders by dragging icons together, uninstall apps, or hide items with instant visual feedback.</string>
+    <string name="manual_gesture_accessibility_title">Accessibility &amp; Advanced Actions</string>
+    <string name="manual_gesture_accessibility_content">By enabling the optional Iteration Accessibility Service, gestures like Double-Tap to lock screen or pulling down the notification shade can be executed instantly and securely without root permissions.</string>
+
+    <string name="widgets_pwa_manual_title">Widgets &amp; PWA Suite Manual</string>
+    <string name="manual_widgets_pwa_desc">Master Widget Workshop, Info Hub, Weather &amp; PWA Maker</string>
+    <string name="manual_widgets_workshop_title">Widget Workshop (Layer Visual Editor)</string>
+    <string name="manual_widgets_workshop_content">Iteration includes an internal KWGT-alternative visual editor. Layer text, icons, shapes, and dynamic expressions to craft personalized widgets with zero coding.</string>
+    <string name="manual_widgets_hub_title">Info Hub &amp; Built-in Widgets</string>
+    <string name="manual_widgets_hub_content">Monitor real-time RAM, CPU, network, and storage with Info Hub &amp; Info Hub 2. Access RSS feed readers, photo stacks, music controls, and battery status instantly.</string>
+    <string name="manual_widgets_weather_title">Privacy-First Weather System</string>
+    <string name="manual_widgets_weather_content">Powered by MET Norway and Open-Meteo. Features IP-based location discovery which requires zero GPS permission, plus complete offline caching.</string>
+    <string name="manual_pwa_maker_title">PWA Maker &amp; Manager</string>
+    <string name="manual_pwa_maker_content">Turn any web address into a standalone desktop application. Customize app labels, background colors, and cropped icons, backed by vNavi browser process isolation.</string>
 </resources>

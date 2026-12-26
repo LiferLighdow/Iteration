@@ -37,10 +37,10 @@
       </SelectionState>
       <SelectionState runConfigName="androidTest">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-11-26T12:30:40.703304300Z">
+        <DropdownSelection timestamp="2026-12-26T05:06:01.427071200Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="PhysicalDevice" identifier="serial=QV70017V1F" />
+              <DeviceId pluginId="PhysicalDevice" identifier="serial=ZY32JNPZ6G" />
             </handle>
           </Target>
         </DropdownSelection>

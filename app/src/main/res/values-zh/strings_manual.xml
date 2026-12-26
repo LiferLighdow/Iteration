@@ -38,4 +38,25 @@
     <string name="manual_engine_q3_content">引擎采用多线程架构（信号量 8），允许在后台同时处理数百个图标。这确保了即使您更改了整个图标风格或主题颜色，用户界面依然保持高响应速度。</string>
     <string name="manual_engine_q4_title">自我修复缓存</string>
     <string name="manual_engine_q4_content">如果发生任何视觉異常，可以手动重置引擎。它会自动检测过期的缓存文件，并使用最新的渲染算法重新生成，让您的桌面始终保持清晰锐利。</string>
+
+    <string name="desktop_gestures_manual_title">桌面与手势操作手册</string>
+    <string name="manual_gesture_paging_title">桌面翻页与弹性物理</string>
+    <string name="manual_gesture_paging_content">Iteration 具备如丝般顺滑的水平翻页体验，搭载自定义的弹性弹簧物理引擎（DampingRatioLowBouncy）。您可以自然流畅地在首页、应用程序库与负一屏小工具页面之间滑动切换。</string>
+    <string name="manual_gesture_custom_title">自定义触摸手势</string>
+    <string name="manual_gesture_custom_content">为各种手势指派强大动作，包括双击、上滑、下滑（支持左右分割下滑）、双指上滑/下滑以及长按。可立即启动应用程序、开启全局搜索、锁定屏幕或展开通知面板。</string>
+    <string name="manual_gesture_jiggle_title">晃动模式与桌面编排</string>
+    <string name="manual_gesture_jiggle_content">长按桌面空白处或任意应用程序图标即可进入 iOS 风格的晃动编辑模式。轻松重新排列图标、拖曳图标建立文件夹、卸载应用程序或管理隐藏项目。</string>
+    <string name="manual_gesture_accessibility_title">无障碍服务与高级动作</string>
+    <string name="manual_gesture_accessibility_content">启用选购的 Iteration 无障碍服务后，双击锁屏或下拉通知等手势可以安全、即时地执行，无需 Root 权限。</string>
+
+    <string name="widgets_pwa_manual_title">小工具与 PWA 生态手册</string>
+    <string name="manual_widgets_pwa_desc">掌握小工具工作坊、信息中心、天气与 PWA 制作器</string>
+    <string name="manual_widgets_workshop_title">小工具工作坊（图层可视化编辑器）</string>
+    <string name="manual_widgets_workshop_content">Iteration 内置类似 KWGT 的可视化编辑器。通过图层堆叠文字、图标、形状与动态表达式，无需编写代码即可打造个性化专属小工具。</string>
+    <string name="manual_widgets_hub_title">信息中心与内置小工具套件</string>
+    <string name="manual_widgets_hub_content">使用信息中心与信息中心 2 实时监控内存、CPU、网络与存储空间。并可随时访问 RSS 阅读器、相片堆叠、音乐控制与电池状态。</string>
+    <string name="manual_widgets_weather_title">隐私优先的天气系统</string>
+    <string name="manual_widgets_weather_content">由 MET Norway 与 Open-Meteo 强力驱动。具备基于 IP 定位的功能，无需任何 GPS 权限，并支持完整的离线缓存。</string>
+    <string name="manual_pwa_maker_title">PWA 制作与管理工具</string>
+    <string name="manual_pwa_maker_content">将任意网址转为独立的桌面应用程序。自定义应用程序标签、背景颜色与裁剪图标，并由 vNavi 浏览器进程隔离技术强力支持。</string>
 </resources>

@@ -2,6 +2,7 @@ package com.liferlighdow.iteration
 
 import android.annotation.SuppressLint
 import android.app.ActivityManager
+import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -10,6 +11,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.*
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -18,21 +20,34 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import com.liferlighdow.iteration.utils.LocaleHelper
+import com.liferlighdow.iteration.utils.PwaPermissionStore
+import com.liferlighdow.iteration.utils.PwaPermissionType
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -63,6 +78,8 @@ class PwaActivity : ComponentActivity() {
             var webView by remember { mutableStateOf<WebView?>(null) }
             var customView by remember { mutableStateOf<View?>(null) }
             var customViewCallback by remember { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
+            var loadProgress by remember { mutableIntStateOf(0) }
+            var pageError by remember { mutableStateOf<String?>(null) }
 
             // 處理實體/手勢返回
             BackHandler {
@@ -149,25 +166,70 @@ class PwaActivity : ComponentActivity() {
                                         domStorageEnabled = true
                                         databaseEnabled = true
                                         loadsImagesAutomatically = true
-                                        mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                                        mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
                                         setSupportZoom(true)
                                         builtInZoomControls = true
                                         displayZoomControls = false
                                         loadWithOverviewMode = true
                                         useWideViewPort = true
-                                        allowFileAccess = true
+                                        allowFileAccess = false
                                         allowContentAccess = true
                                         javaScriptCanOpenWindowsAutomatically = true
                                         mediaPlaybackRequiresUserGesture = false
                                     }
+
+                                    setDownloadListener { downloadUrl, _, _, _, _ ->
+                                        try {
+                                            val downloadIntent = Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl))
+                                            startActivity(downloadIntent)
+                                        } catch (e: Exception) {
+                                            Toast.makeText(context, "無法開啟下載連結", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
                                     
                                     webViewClient = object : WebViewClient() {
                                         override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                                            return false 
+                                            val uri = request?.url ?: return false
+                                            val scheme = uri.scheme?.lowercase() ?: return false
+                                            if (scheme == "http" || scheme == "https") {
+                                                return false
+                                            }
+                                            return try {
+                                                val externalIntent = if (scheme == "intent") {
+                                                    Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME)
+                                                } else {
+                                                    Intent(Intent.ACTION_VIEW, uri)
+                                                }
+                                                startActivity(externalIntent)
+                                                true
+                                            } catch (e: Exception) {
+                                                true
+                                            }
+                                        }
+
+                                        override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                                            super.onPageStarted(view, url, favicon)
+                                            pageError = null
+                                        }
+
+                                        override fun onReceivedError(
+                                            view: WebView?,
+                                            request: WebResourceRequest?,
+                                            error: WebResourceError?
+                                        ) {
+                                            super.onReceivedError(view, request, error)
+                                            if (request?.isForMainFrame == true) {
+                                                pageError = error?.description?.toString() ?: "網頁載入失敗"
+                                            }
                                         }
                                     }
                                     
                                     webChromeClient = object : WebChromeClient() {
+                                        override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                                            super.onProgressChanged(view, newProgress)
+                                            loadProgress = newProgress
+                                        }
+
                                         override fun onReceivedTitle(view: WebView?, title: String?) {
                                             super.onReceivedTitle(view, title)
                                         }
@@ -177,9 +239,40 @@ class PwaActivity : ComponentActivity() {
                                             callback: ValueCallback<Array<Uri>>?,
                                             params: FileChooserParams?
                                         ): Boolean {
+                                            this@PwaActivity.filePathCallback?.onReceiveValue(null)
                                             this@PwaActivity.filePathCallback = callback
-                                            filePickerLauncher.launch("image/*")
+                                            val mimeType = params?.acceptTypes
+                                                ?.firstOrNull { it.isNotBlank() }
+                                                ?: "*/*"
+                                            filePickerLauncher.launch(mimeType)
                                             return true
+                                        }
+
+                                        override fun onPermissionRequest(request: PermissionRequest?) {
+                                            val req = request ?: return
+                                            val grantedResources = req.resources.filter { res ->
+                                                when (res) {
+                                                    PermissionRequest.RESOURCE_VIDEO_CAPTURE ->
+                                                        PwaPermissionStore.isAllowed(context, url, PwaPermissionType.CAMERA)
+                                                    PermissionRequest.RESOURCE_AUDIO_CAPTURE ->
+                                                        PwaPermissionStore.isAllowed(context, url, PwaPermissionType.MICROPHONE)
+                                                    else -> false
+                                                }
+                                            }.toTypedArray()
+
+                                            if (grantedResources.isNotEmpty()) {
+                                                req.grant(grantedResources)
+                                            } else {
+                                                req.deny()
+                                            }
+                                        }
+
+                                        override fun onGeolocationPermissionsShowPrompt(
+                                            origin: String?,
+                                            callback: GeolocationPermissions.Callback?
+                                        ) {
+                                            val allowed = PwaPermissionStore.isAllowed(context, origin ?: url, PwaPermissionType.LOCATION)
+                                            callback?.invoke(origin, allowed, false)
                                         }
 
                                         // 核心功能：支援影片全螢幕自動轉向
@@ -207,6 +300,51 @@ class PwaActivity : ComponentActivity() {
                                 }
                             }
                         )
+
+                        // 載入進度條
+                        if (loadProgress in 1..99 && pageError == null) {
+                            LinearProgressIndicator(
+                                progress = { loadProgress / 100f },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .statusBarsPadding()
+                                    .align(Alignment.TopCenter)
+                            )
+                        }
+
+                        // 網頁載入失敗提示與重試
+                        if (pageError != null) {
+                            Surface(
+                                modifier = Modifier.fillMaxSize().statusBarsPadding(),
+                                color = MaterialTheme.colorScheme.background
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxSize().padding(24.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                    Text(
+                                        text = "無法載入頁面",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onBackground
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        text = pageError.orEmpty(),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Button(onClick = {
+                                        pageError = null
+                                        webView?.reload()
+                                    }) {
+                                        Text("重新載入")
+                                    }
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
 
                         // 全螢幕影片覆蓋層
                         if (customView != null) {

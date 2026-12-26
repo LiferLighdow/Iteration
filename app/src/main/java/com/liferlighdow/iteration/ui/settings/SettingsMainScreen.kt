@@ -348,14 +348,6 @@ fun SettingsMainScreen(
                         )
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         SettingsItem(
-                            headline = stringResource(R.string.settings_rename_apps),
-                            supporting = stringResource(R.string.settings_rename_apps_desc),
-                            icon = Icons.Default.Edit,
-                            iconColor = secondaryColor,
-                            onClick = onNavigateToRenameApps
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-                        SettingsItem(
                             headline = stringResource(R.string.menu_wallpaper),
                             supporting = stringResource(R.string.settings_wallpaper_desc),
                             icon = Icons.Default.Image,
@@ -451,19 +443,11 @@ fun SettingsMainScreen(
                         if (isAdvancedModeLocal) {
                             HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                             SettingsItem(
-                                headline = stringResource(R.string.settings_greenify_title),
-                                supporting = stringResource(R.string.greenify_desc),
-                                icon = Icons.Default.Eco,
-                                iconColor = secondaryColor,
-                                onClick = onNavigateToGreenify
-                            )
-                            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-                            SettingsItem(
-                                headline = stringResource(R.string.settings_app_ops),
-                                supporting = stringResource(R.string.settings_app_ops_desc),
+                                headline = stringResource(R.string.settings_rename_apps),
+                                supporting = stringResource(R.string.settings_rename_apps_desc),
                                 icon = Icons.Default.AdminPanelSettings,
                                 iconColor = tertiaryColor,
-                                onClick = onNavigateToAppOps
+                                onClick = onNavigateToRenameApps
                             )
                         }
                     }

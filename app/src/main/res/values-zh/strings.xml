@@ -92,8 +92,8 @@
     <string name="settings_hide_apps_desc">管理隐藏的应用与安全性</string>
     <string name="settings_greenify_title">绿色守护</string>
     <string name="greenify_desc">限制所选应用在后台运行，以节省系统资源。</string>
-    <string name="settings_rename_apps">重命名应用</string>
-    <string name="settings_rename_apps_desc">自定义主屏幕上的应用标签</string>
+    <string name="settings_rename_apps">应用管理中心</string>
+    <string name="settings_rename_apps_desc">统一管理应用名称、图标、权限与后台限制</string>
     <string name="app_management_center_title">应用管理中心</string>
     <string name="app_management_center_desc">管理应用程序标签、详细信息、隐藏与冻结状态</string>
     <string name="app_info_version">版本</string>

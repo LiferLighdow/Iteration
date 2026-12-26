@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -26,7 +27,10 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.utils.ActionMode
+import com.liferlighdow.iteration.utils.PwaPermissionStore
+import com.liferlighdow.iteration.utils.PwaPermissionType
 import com.liferlighdow.iteration.viewmodel.MainViewModel
+import com.liferlighdow.iteration.viewmodel.toggleRestrictedApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -43,8 +47,10 @@ data class AppOpsItemModel(
 @Composable
 fun AppOpsListScreen(onBack: () -> Unit, onSelectApp: (String) -> Unit) {
     val context = LocalContext.current
+    val viewModel: MainViewModel = viewModel()
+    val pwaApps by viewModel.pwaApps.collectAsState()
     var searchQuery by remember { mutableStateOf("") }
-    var apps by remember { mutableStateOf<List<AppOpsItemModel>>(emptyList()) }
+    var installedApps by remember { mutableStateOf<List<AppOpsItemModel>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
 
     // Filters
@@ -69,12 +75,31 @@ fun AppOpsListScreen(onBack: () -> Unit, onSelectApp: (String) -> Unit) {
                 val isSystem = (appInfo?.flags?.and(ApplicationInfo.FLAG_SYSTEM)) != 0
                 val isEnabled = appInfo?.enabled ?: true
                 AppOpsItemModel(pkg.packageName, appName, iconBitmap, isSystem, isEnabled)
-            }.sortedBy { it.appName.lowercase() }
+            }
             withContext(Dispatchers.Main) {
-                apps = list
+                installedApps = list
                 isLoading = false
             }
         }
+    }
+
+    val apps = remember(installedApps, pwaApps) {
+        val pwaItems = pwaApps.mapNotNull { app ->
+            val rawUrl = app.shortcutId?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val normalized = if (!rawUrl.startsWith("http://") && !rawUrl.startsWith("https://")) {
+                "https://$rawUrl"
+            } else {
+                rawUrl
+            }
+            AppOpsItemModel(
+                packageName = normalized,
+                appName = app.label,
+                icon = null,
+                isSystem = false,
+                isEnabled = true
+            )
+        }
+        (installedApps + pwaItems).sortedBy { it.appName.lowercase() }
     }
 
     val filteredApps = remember(apps, searchQuery, showSystemApps, showUserApps, showEnabledApps, showDisabledApps) {
@@ -179,6 +204,13 @@ fun AppOpsListScreen(onBack: () -> Unit, onSelectApp: (String) -> Unit) {
                                         contentDescription = null,
                                         modifier = Modifier.size(40.dp)
                                     )
+                                } else if (app.packageName.startsWith("http://") || app.packageName.startsWith("https://")) {
+                                    Icon(
+                                        imageVector = Icons.Default.Public,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(40.dp),
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
                                 }
                             },
                             modifier = Modifier
@@ -258,6 +290,102 @@ internal fun getAppOpsOpName(perm: String): String {
 fun AppOpsDetailScreen(packageName: String, onBack: () -> Unit) {
     val context = LocalContext.current
     val viewModel: MainViewModel = viewModel()
+    val isPwa = packageName.startsWith("http://") || packageName.startsWith("https://")
+    if (isPwa) {
+        val pwaApps by viewModel.pwaApps.collectAsState()
+        val pwaLabel = pwaApps.firstOrNull { app ->
+            val rawUrl = app.shortcutId?.takeIf { it.isNotBlank() } ?: return@firstOrNull false
+            val normalized = if (!rawUrl.startsWith("http://") && !rawUrl.startsWith("https://")) "https://$rawUrl" else rawUrl
+            normalized == packageName
+        }?.label ?: packageName
+
+        var allowCamera by remember(packageName) {
+            mutableStateOf(PwaPermissionStore.isAllowed(context, packageName, PwaPermissionType.CAMERA))
+        }
+        var allowMicrophone by remember(packageName) {
+            mutableStateOf(PwaPermissionStore.isAllowed(context, packageName, PwaPermissionType.MICROPHONE))
+        }
+        var allowLocation by remember(packageName) {
+            mutableStateOf(PwaPermissionStore.isAllowed(context, packageName, PwaPermissionType.LOCATION))
+        }
+
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text(pwaLabel) },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                        }
+                    }
+                )
+            }
+        ) { innerPadding ->
+            LazyColumn(
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item {
+                    Text(
+                        text = packageName,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                }
+                item {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.appops_perm_camera)) },
+                        supportingContent = { Text("允許此 PWA 網頁使用相機") },
+                        trailingContent = {
+                            Switch(
+                                checked = allowCamera,
+                                onCheckedChange = {
+                                    allowCamera = it
+                                    PwaPermissionStore.setAllowed(context, packageName, PwaPermissionType.CAMERA, it)
+                                }
+                            )
+                        }
+                    )
+                }
+                item {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.appops_perm_record_audio)) },
+                        supportingContent = { Text("允許此 PWA 網頁使用麥克風") },
+                        trailingContent = {
+                            Switch(
+                                checked = allowMicrophone,
+                                onCheckedChange = {
+                                    allowMicrophone = it
+                                    PwaPermissionStore.setAllowed(context, packageName, PwaPermissionType.MICROPHONE, it)
+                                }
+                            )
+                        }
+                    )
+                }
+                item {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.appops_perm_fine_location)) },
+                        supportingContent = { Text("允許此 PWA 網頁存取位置資訊") },
+                        trailingContent = {
+                            Switch(
+                                checked = allowLocation,
+                                onCheckedChange = {
+                                    allowLocation = it
+                                    PwaPermissionStore.setAllowed(context, packageName, PwaPermissionType.LOCATION, it)
+                                }
+                            )
+                        }
+                    )
+                }
+            }
+        }
+        return
+    }
+
     val actionMode by viewModel.actionMode.collectAsState()
     val scope = rememberCoroutineScope()
 
@@ -352,6 +480,29 @@ fun AppOpsDetailScreen(packageName: String, onBack: () -> Unit) {
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // Greenify (綠色守護) unified background restriction toggle
+                    val allApps by viewModel.allApps.collectAsState()
+                    val isGreenified = remember(allApps, packageName) {
+                        allApps.any { it.packageName == packageName && it.isRestricted }
+                    }
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                    ) {
+                        ListItem(
+                            headlineContent = { Text(stringResource(R.string.settings_greenify_title)) },
+                            supportingContent = { Text(stringResource(R.string.greenify_desc), style = MaterialTheme.typography.bodySmall) },
+                            trailingContent = {
+                                Switch(
+                                    checked = isGreenified,
+                                    onCheckedChange = { viewModel.toggleRestrictedApp(packageName) }
+                                )
+                            },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                        )
                     }
                     Spacer(modifier = Modifier.height(16.dp))
 

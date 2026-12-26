@@ -336,7 +336,12 @@ fun AppLibrarySettingsScreen(onBack: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RenameAppsScreen(onBack: () -> Unit) {
+fun RenameAppsScreen(
+    onBack: () -> Unit,
+    onNavigateToGreenify: () -> Unit = {},
+    onNavigateToAppOps: () -> Unit = {},
+    onNavigateToPwaManage: () -> Unit = {}
+) {
     val viewModel: MainViewModel = viewModel()
     val allApps by viewModel.allApps.collectAsState()
     val iconCornerRadius by viewModel.iconCornerRadius.collectAsState()
@@ -365,8 +370,51 @@ fun RenameAppsScreen(onBack: () -> Unit) {
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
             IterationSearchBar(query = searchQuery, onQueryChange = { searchQuery = it })
-            
+
             LazyColumn(modifier = Modifier.fillMaxSize()) {
+                item {
+                    SettingCategoryHeader(title = "進階管理")
+                }
+                item {
+                    SettingsGroup {
+                        SettingsItem(
+                            headline = stringResource(R.string.settings_greenify_title),
+                            supporting = stringResource(R.string.greenify_desc),
+                            icon = Icons.Default.Eco,
+                            iconColor = MaterialTheme.colorScheme.secondary,
+                            onClick = onNavigateToGreenify
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            thickness = 0.5.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                        )
+                        SettingsItem(
+                            headline = stringResource(R.string.settings_app_ops),
+                            supporting = stringResource(R.string.settings_app_ops_desc),
+                            icon = Icons.Default.AdminPanelSettings,
+                            iconColor = MaterialTheme.colorScheme.tertiary,
+                            onClick = onNavigateToAppOps
+                        )
+                    }
+                }
+                item {
+                    SettingCategoryHeader(title = "網頁應用")
+                }
+                item {
+                    SettingsGroup {
+                        SettingsItem(
+                            headline = stringResource(R.string.pwa_manage_title),
+                            supporting = stringResource(R.string.pwa_maker_desc),
+                            icon = Icons.Default.Public,
+                            iconColor = MaterialTheme.colorScheme.primary,
+                            onClick = onNavigateToPwaManage
+                        )
+                    }
+                }
+                item {
+                    SettingCategoryHeader(title = "基礎管理")
+                }
                 items(filteredApps, key = { it.uniqueId }) { app ->
                     ListItem(
                         headlineContent = { Text(app.label) },

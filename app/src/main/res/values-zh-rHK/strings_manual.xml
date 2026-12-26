@@ -38,4 +38,25 @@
     <string name="manual_engine_q3_content">引擎採用多執行緒架構（信號量 8），允許在背景同時處理數百個圖標。這確保了即使您更改了整個圖標風格或主題顏色，使用者介面依然保持高響應速度。</string>
     <string name="manual_engine_q4_title">自我修復快取</string>
     <string name="manual_engine_q4_content">如果發生任何視覺異常，可以手動重置引擎。它會自動偵測過期的快取檔案，並使用最新的渲染演算法重新生成，讓您的桌面始終保持清晰銳利。</string>
+
+    <string name="desktop_gestures_manual_title">桌面與手勢操作手冊</string>
+    <string name="manual_gesture_paging_title">桌面翻頁與彈性物理</string>
+    <string name="manual_gesture_paging_content">Iteration 具備如絲般滑順的水平翻頁體驗，搭載自訂的彈性彈簧物理引擎（DampingRatioLowBouncy）。您可以自然流暢地在首頁、應用程式庫與負一屏小工具頁面之間滑動切換。</string>
+    <string name="manual_gesture_custom_title">自訂觸控手勢</string>
+    <string name="manual_gesture_custom_content">為各種手勢指派強大動作，包括雙擊、上滑、下滑（支援左右分割下滑）、雙指上滑/下滑以及長按。可立即啟動應用程式、開啟全域搜尋、鎖定螢幕或展開通知面板。</string>
+    <string name="manual_gesture_jiggle_title">晃動模式與桌面編排</string>
+    <string name="manual_gesture_jiggle_content">長按桌面空白處或任意應用程式圖示即可進入 iOS 風格的晃動編輯模式。輕鬆重新排列圖示、拖曳圖示建立資料夾、解除安裝應用程式或管理隱藏項目。</string>
+    <string name="manual_gesture_accessibility_title">無障礙服務與進階動作</string>
+    <string name="manual_gesture_accessibility_content">啟用選購的 Iteration 無障礙服務後，雙擊鎖屏或下拉通知等手勢可以安全、即時地執行，無需 Root 權限。</string>
+
+    <string name="widgets_pwa_manual_title">小工具與 PWA 生態手冊</string>
+    <string name="manual_widgets_pwa_desc">掌握小工具工作坊、資訊中心、天氣與 PWA 製作器</string>
+    <string name="manual_widgets_workshop_title">小工具工作坊（圖層視覺化編輯器）</string>
+    <string name="manual_widgets_workshop_content">Iteration 內建類似 KWGT 的視覺化編輯器。透過圖層堆疊文字、圖示、形狀與動態運算式，無需寫扣即可打造個人化專屬小工具。</string>
+    <string name="manual_widgets_hub_title">資訊中心與內建小工具套件</string>
+    <string name="manual_widgets_hub_content">使用資訊中心與資訊中心 2 即時監控記憶體、CPU、網路與儲存空間。並可隨時存取 RSS 閱讀器、相片堆疊、音樂控制與電池狀態。</string>
+    <string name="manual_widgets_weather_title">隱私優先的天氣系統</string>
+    <string name="manual_widgets_weather_content">由 MET Norway 與 Open-Meteo 強力驅動。具備基於 IP 定位的功能，無需任何 GPS 權限，並支援完整的離線快取。</string>
+    <string name="manual_pwa_maker_title">PWA 製作與管理工具</string>
+    <string name="manual_pwa_maker_content">將任意網址轉為獨立的桌面應用程式。自訂應用程式標籤、背景顏色與裁切圖示，並由 vNavi 瀏覽器行程隔離技術強力支援。</string>
 </resources>

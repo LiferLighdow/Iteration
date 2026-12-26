@@ -157,7 +157,14 @@ fun SettingsNavigation() {
         composable(SettingsPage.WALLPAPER.name) { SettingsWallpaperScreen(onBack = { navController.popBackStack() }) }
         composable(SettingsPage.HIDE_APPS.name) { HideAppsScreen(onBack = { navController.popBackStack() }) }
         composable(SettingsPage.GREENIFY.name) { GreenifyScreen(onBack = { navController.popBackStack() }) }
-        composable(SettingsPage.RENAME_APPS.name) { RenameAppsScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.RENAME_APPS.name) {
+            RenameAppsScreen(
+                onBack = { navController.popBackStack() },
+                onNavigateToGreenify = { navController.navigate(SettingsPage.GREENIFY.name) },
+                onNavigateToAppOps = { navController.navigate(SettingsPage.APP_OPS_LIST.name) },
+                onNavigateToPwaManage = { navController.navigate(SettingsPage.PWA_MANAGE.name) }
+            )
+        }
         composable(SettingsPage.CHANGE_ICON.name) { ChangeIconScreen(onBack = { navController.popBackStack() }) }
         composable(SettingsPage.APP_COLLECTION.name) { SettingsAppCollectionScreen(onBack = { navController.popBackStack() }) }
         composable(SettingsPage.APP_LIBRARY.name) { AppLibrarySettingsScreen(onBack = { navController.popBackStack() }) }
@@ -198,12 +205,16 @@ fun SettingsNavigation() {
                 onBack = { navController.popBackStack() },
                 onNavigateToGlobalSearchManual = { navController.navigate(SettingsPage.GLOBAL_SEARCH_MANUAL.name) },
                 onNavigateToIconEngineManual = { navController.navigate(SettingsPage.ICON_ENGINE_MANUAL.name) },
-                onNavigateToDockManual = { navController.navigate(SettingsPage.DOCK_MANUAL.name) }
+                onNavigateToDockManual = { navController.navigate(SettingsPage.DOCK_MANUAL.name) },
+                onNavigateToDesktopGesturesManual = { navController.navigate(SettingsPage.GESTURES_MANUAL.name) },
+                onNavigateToWidgetsPwaManual = { navController.navigate(SettingsPage.WIDGETS_PWA_MANUAL.name) }
             )
         }
         composable(SettingsPage.GLOBAL_SEARCH_MANUAL.name) { GlobalSearchManualScreen(onBack = { navController.popBackStack() }) }
         composable(SettingsPage.ICON_ENGINE_MANUAL.name) { com.liferlighdow.iteration.ui.IconEngineManualScreen(onBack = { navController.popBackStack() }) }
         composable(SettingsPage.DOCK_MANUAL.name) { com.liferlighdow.iteration.ui.DockStyleManualScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.GESTURES_MANUAL.name) { DesktopGesturesManualScreen(onBack = { navController.popBackStack() }) }
+        composable(SettingsPage.WIDGETS_PWA_MANUAL.name) { WidgetsPwaManualScreen(onBack = { navController.popBackStack() }) }
         composable(SettingsPage.LANGUAGE.name) { LanguageSettingsScreen(onBack = { navController.popBackStack() }) }
         composable(SettingsPage.ADVANCED.name) { AdvancedSettingsScreen(onBack = { navController.popBackStack() }) }
         composable(SettingsPage.PWA_MANAGE.name) {
