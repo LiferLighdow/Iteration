@@ -149,7 +149,6 @@ fun SettingsNavigation() {
                 onNavigateToManuals = { navController.navigate(SettingsPage.MANUALS.name) },
                 onNavigateToLanguage = { navController.navigate(SettingsPage.LANGUAGE.name) },
                 onNavigateToAdvanced = { navController.navigate(SettingsPage.ADVANCED.name) },
-                onNavigateToPwaMaker = { navController.navigate(SettingsPage.PWA_MANAGE.name) },
                 onNavigateToWidgetMaker = { navController.navigate(SettingsPage.WIDGET_MAKER.name) },
                 onNavigateToGreenify = { navController.navigate(SettingsPage.GREENIFY.name) }
             )
@@ -162,7 +161,8 @@ fun SettingsNavigation() {
                 onBack = { navController.popBackStack() },
                 onNavigateToGreenify = { navController.navigate(SettingsPage.GREENIFY.name) },
                 onNavigateToAppOps = { navController.navigate(SettingsPage.APP_OPS_LIST.name) },
-                onNavigateToPwaManage = { navController.navigate(SettingsPage.PWA_MANAGE.name) }
+                onNavigateToPwaManage = { navController.navigate(SettingsPage.PWA_MANAGE.name) },
+                onNavigateToPermissions = { navController.navigate(SettingsPage.PERMISSIONS.name) }
             )
         }
         composable(SettingsPage.CHANGE_ICON.name) { ChangeIconScreen(onBack = { navController.popBackStack() }) }

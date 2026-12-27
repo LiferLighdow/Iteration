@@ -3,6 +3,7 @@ package com.liferlighdow.iteration.viewmodel
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.data.AppModel
 import com.liferlighdow.iteration.data.ConfigSerializer
 import com.liferlighdow.iteration.data.TodoTask
@@ -29,21 +30,22 @@ fun MainViewModel.loadWidgets() {
 }
 
 fun MainViewModel.addWidget(type: WidgetType, pageIndex: Int = -1): Int {
+    val app = getApplication<Application>()
     var label = when (type) {
-        is WidgetType.Battery -> "Battery"
-        is WidgetType.Clock -> "Clock"
-        is WidgetType.Calendar -> "Calendar"
-        is WidgetType.Photo -> "Photo"
-        is WidgetType.Music -> "Music"
-        is WidgetType.Note -> "Note"
-        is WidgetType.Weather -> "Weather"
-        is WidgetType.ToDoList -> "ToDo List"
-        is WidgetType.RSS -> "RSS Feed"
-        is WidgetType.Countdown -> "Countdown"
-        is WidgetType.Stack -> if (type.isWide) "Wide Widget Stacker" else "Stack"
-        is WidgetType.InfoHub -> "Info Hub"
-        is WidgetType.InfoHub2 -> "Info Hub 2"
-        is WidgetType.Custom -> "Custom Widget"
+        is WidgetType.Battery -> app.getString(R.string.widget_type_battery)
+        is WidgetType.Clock -> app.getString(R.string.widget_type_clock)
+        is WidgetType.Calendar -> app.getString(R.string.widget_type_calendar)
+        is WidgetType.Photo -> app.getString(R.string.widget_type_photo)
+        is WidgetType.Music -> app.getString(R.string.widget_type_music)
+        is WidgetType.Note -> app.getString(R.string.widget_type_note)
+        is WidgetType.Weather -> app.getString(R.string.widget_type_weather)
+        is WidgetType.ToDoList -> app.getString(R.string.widget_type_todo)
+        is WidgetType.RSS -> app.getString(R.string.widget_type_rss)
+        is WidgetType.Countdown -> app.getString(R.string.widget_type_countdown)
+        is WidgetType.Stack -> if (type.isWide) app.getString(R.string.widget_type_stack_wide) else app.getString(R.string.widget_type_stack)
+        is WidgetType.InfoHub -> app.getString(R.string.widget_type_infohub)
+        is WidgetType.InfoHub2 -> app.getString(R.string.widget_type_infohub2)
+        is WidgetType.Custom -> app.getString(R.string.widget_type_custom)
     }
 
     if (type is WidgetType.Custom) {

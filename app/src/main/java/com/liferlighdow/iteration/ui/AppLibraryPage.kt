@@ -278,7 +278,7 @@ fun AppLibraryPage(
                         ),
                     placeholder = {
                         Text(
-                            if (selectedCategory != null && selectedCategory != "All") "Search in $selectedCategory" else stringResource(
+                            if (selectedCategory != null && selectedCategory != "All") stringResource(R.string.search_in_category, selectedCategory) else stringResource(
                                 R.string.library_hint),
                             color = Color.White.copy(alpha = 0.6f)
                         )
@@ -596,14 +596,16 @@ fun AppLibraryPage(
                 }
             } else {
                 val haptic = LocalHapticFeedback.current
-                val folderList = remember(categories, suggestedApps, showHiddenFolder, hiddenApps, smartLibrarySorting) {
+                val suggestionsText = stringResource(R.string.category_suggestions)
+                val hiddenAppsText = stringResource(R.string.category_hidden_apps)
+                val folderList = remember(categories, suggestedApps, showHiddenFolder, hiddenApps, smartLibrarySorting, suggestionsText, hiddenAppsText) {
                     val list = mutableListOf<Pair<String, List<AppModel>>>()
                     if (!smartLibrarySorting && suggestedApps.isNotEmpty()) {
-                        list.add("Suggestions" to suggestedApps.take(4))
+                        list.add(suggestionsText to suggestedApps.take(4))
                     }
                     list.addAll(categories)
                     if (showHiddenFolder) {
-                        list.add("Hidden Apps" to hiddenApps)
+                        list.add(hiddenAppsText to hiddenApps)
                     }
                     val seenKeys = mutableSetOf<String>()
                     list.filter { seenKeys.add(it.first) }

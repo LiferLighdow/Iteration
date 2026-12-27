@@ -67,7 +67,7 @@ fun CalculatorResultSection(
                 .fillMaxWidth()
                 .clickable {
                     clipboardManager.setText(AnnotatedString(mathResult))
-                    Toast.makeText(context, "Result Copied: $mathResult", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.toast_result_copied, mathResult), Toast.LENGTH_SHORT).show()
                 }
                 .padding(20.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -89,15 +89,15 @@ fun CalculatorResultSection(
                 Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     BaseConversionRow("BIN", bin) {
                         clipboardManager.setText(AnnotatedString(bin))
-                        Toast.makeText(context, "Result Copied: $bin", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.toast_result_copied, bin), Toast.LENGTH_SHORT).show()
                     }
                     BaseConversionRow("HEX", hex) {
                         clipboardManager.setText(AnnotatedString(hex))
-                        Toast.makeText(context, "Result Copied: $hex", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.toast_result_copied, hex), Toast.LENGTH_SHORT).show()
                     }
                     BaseConversionRow("OCT", oct) {
                         clipboardManager.setText(AnnotatedString(oct))
-                        Toast.makeText(context, "Result Copied: $oct", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.toast_result_copied, oct), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -242,7 +242,7 @@ fun FileResultSection(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(stringResource(R.string.files), color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.labelMedium)
-        Text("${files.size} results", color = Color.White.copy(alpha = 0.4f), style = MaterialTheme.typography.labelSmall)
+        Text(stringResource(R.string.results_count, files.size), color = Color.White.copy(alpha = 0.4f), style = MaterialTheme.typography.labelSmall)
     }
     val haptic = LocalHapticFeedback.current
     Card(
@@ -275,7 +275,7 @@ fun FileResultSection(
                             }
                             context.startActivity(intent)
                         } catch (e: Exception) {
-                            Toast.makeText(context, "Cannot open: ${file.name}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.toast_cannot_open_file, file.name), Toast.LENGTH_SHORT).show()
                         }
                         onDismiss()
                     }

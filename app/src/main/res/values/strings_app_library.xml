@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="select_apps">Select Apps</string>
+    <string name="select_app">Select App</string>
+    <string name="no_shortcuts_available">No shortcuts available for this app</string>
+    <string name="cat_games">Games</string>
+    <string name="cat_audio">Audio</string>
+    <string name="cat_video">Video</string>
+    <string name="cat_imaging">Imaging</string>
+    <string name="cat_social">Social</string>
+    <string name="cat_news">News</string>
+    <string name="cat_maps">Maps</string>
+    <string name="cat_productivity">Productivity</string>
+    <string name="cat_other">Other</string>
+</resources>

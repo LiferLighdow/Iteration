@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_add_widget">添加小部件</string>
+    <string name="menu_add_shortcut">添加快捷方式</string>
+    <string name="select_shortcut">选择快捷方式</string>
+    <string name="shortcut_created">快捷方式已创建</string>
+    <string name="pin_shortcut_title">添加至主屏幕</string>
+    <string name="pin_shortcut_msg">按住图标即可在主屏幕上移动位置。</string>
+    <string name="add_to_home">添加至主屏幕</string>
+    <string name="menu_new_folder">新建文件夹</string>
+    <string name="menu_delete_page">删除此页面</string>
+    <string name="menu_launcher_settings">启动器设置</string>
+    <string name="menu_wallpaper">壁纸</string>
+    <string name="menu_set_default">设为默认启动器</string>
+    <string name="menu_delete_home">从主屏幕移除</string>
+    <string name="menu_add_to_home">添加至主屏幕</string>
+    <string name="menu_uninstall">移除</string>
+    <string name="menu_hide">隐藏</string>
+    <string name="menu_app_info">应用信息</string>
+    <string name="freeze">冻结</string>
+    <string name="unfreeze">解冻</string>
+    <string name="freeze_success">应用已冻结</string>
+    <string name="unfreeze_success">应用已解冻</string>
+    <string name="action_failed_check_permission">操作失败，请检查 Shizuku/ROOT 权限</string>
+    <string name="unfreeze_dialog_title">解冻应用</string>
+    <string name="unfreeze_dialog_msg">此应用目前处于冻结状态，是否要解冻？</string>
+    <string name="frozen_apps_title">冻结应用管理</string>
+    <string name="no_frozen_apps">未发现被冻结的应用</string>
+    <string name="menu_add_favorite">添加至收藏</string>
+    <string name="menu_remove_favorite">从收藏移除</string>
+    <string name="menu_manage_apps">管理应用</string>
+    <string name="menu_freeze">冻结/解冻</string>
+    <string name="menu_edit">编辑</string>
+    <string name="folder_default_name">文件夹</string>
+    <string name="folder_create_title">创建新文件夹</string>
+    <string name="folder_name_hint">文件夹名称</string>
+    <string name="folder_add_app">添加应用</string>
+    <string name="folder_delete">删除文件夹</string>
+    <string name="folder_delete_confirm_title">编辑文件夹</string>
+    <string name="folder_delete_confirm_msg">您是否要将此文件夹中的图标保留在主屏幕上？</string>
+    <string name="folder_delete_keep">保留图标</string>
+    <string name="folder_delete_discard">舍弃图标</string>
+    <string name="folder_menu_desc">文件夹菜单</string>
+    <string name="menu_shortcuts">应用程式捷径</string>
+</resources>

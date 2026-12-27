@@ -38,7 +38,7 @@ class UpdateManager(private val context: Context) {
     fun installDownloadedUpdate(actionMode: ActionMode) {
         val file = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "iteration_update.apk")
         if (!file.exists()) {
-            Toast.makeText(context, "Update file not found", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_update_file_not_found), Toast.LENGTH_SHORT).show()
             return
         }
 

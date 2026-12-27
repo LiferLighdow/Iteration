@@ -240,6 +240,7 @@ fun MainViewModel.exportConfig(): String {
             iconCacheSize = _iconCacheSize.value,
             updateCheckInterval = _updateCheckInterval.value,
             isDesktopLocked = _isDesktopLocked.value,
+            blankSpaceLongPressMode = _blankSpaceLongPressMode.value,
             isFreeGridEnabled = _isFreeGridEnabled.value,
             isMaterialYouEnabled = _isMaterialYouEnabled.value,
             dynamicCalendarEnabled = _isDynamicCalendarEnabled.value,
@@ -440,6 +441,7 @@ fun MainViewModel.applyConfig(config: LauncherConfig) {
         putInt("icon_cache_size", settings.iconCacheSize)
         putInt("update_check_interval", settings.updateCheckInterval)
         putBoolean("is_desktop_locked", settings.isDesktopLocked)
+        putString("blank_space_long_press_mode", settings.blankSpaceLongPressMode.name)
         putBoolean("is_free_grid_enabled", settings.isFreeGridEnabled)
         putBoolean("material_you_enabled", settings.isMaterialYouEnabled)
         putBoolean("dynamic_calendar_enabled", settings.dynamicCalendarEnabled)
@@ -562,6 +564,7 @@ fun MainViewModel.applyConfig(config: LauncherConfig) {
     _iconCacheSize.value = settings.iconCacheSize
     _updateCheckInterval.value = settings.updateCheckInterval
     _isDesktopLocked.value = settings.isDesktopLocked
+    _blankSpaceLongPressMode.value = settings.blankSpaceLongPressMode
     _isFreeGridEnabled.value = settings.isFreeGridEnabled
     _isMaterialYouEnabled.value = settings.isMaterialYouEnabled
     _isDynamicCalendarEnabled.value = settings.dynamicCalendarEnabled

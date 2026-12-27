@@ -236,7 +236,7 @@ fun SettingSliderItem(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Restore,
-                        contentDescription = "Reset to default",
+                        contentDescription = stringResource(R.string.reset_to_default),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )

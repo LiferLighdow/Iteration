@@ -65,7 +65,6 @@ fun SettingsMainScreen(
     onNavigateToManuals: () -> Unit,
     onNavigateToLanguage: () -> Unit,
     onNavigateToAdvanced: () -> Unit,
-    onNavigateToPwaMaker: () -> Unit,
     onNavigateToWidgetMaker: () -> Unit,
     onNavigateToGreenify: () -> Unit
 ) {
@@ -156,7 +155,6 @@ fun SettingsMainScreen(
             // --- 核心類別 ---
             SettingsMetadata(context.getString(R.string.icon_theme_title), context.getString(R.string.settings_icon_theme_desc), Icons.Default.Palette, primaryColor, onNavigateToIconTheme),
             SettingsMetadata(context.getString(R.string.menu_wallpaper), context.getString(R.string.settings_wallpaper_desc), Icons.Default.Image, secondaryColor, onNavigateToWallpaper),
-            SettingsMetadata(context.getString(R.string.pwa_manage_title), context.getString(R.string.pwa_manage_desc), Icons.Default.Public, tertiaryColor, onNavigateToPwaMaker),
             SettingsMetadata(context.getString(R.string.widget_maker_title), context.getString(R.string.widget_maker_desc), Icons.Default.Widgets, primaryColor, onNavigateToWidgetMaker),
             SettingsMetadata(context.getString(R.string.liquid_glass_title), context.getString(R.string.settings_liquid_glass_desc), Icons.Default.BlurOn, secondaryColor, onNavigateToLiquidGlass, isLiquidGlass = true),
             SettingsMetadata(context.getString(R.string.settings_home_screen), context.getString(R.string.settings_home_screen_desc), Icons.Default.Dashboard, primaryColor, onNavigateToDock),
@@ -370,14 +368,6 @@ fun SettingsMainScreen(
                         )
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         SettingsItem(
-                            headline = stringResource(R.string.pwa_manage_title),
-                            supporting = stringResource(R.string.pwa_manage_desc),
-                            icon = Icons.Default.Public,
-                            iconColor = secondaryColor,
-                            onClick = onNavigateToPwaMaker
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-                        SettingsItem(
                             headline = stringResource(R.string.widget_maker_title),
                             supporting = stringResource(R.string.widget_maker_desc),
                             icon = Icons.Default.Widgets,
@@ -426,8 +416,6 @@ fun SettingsMainScreen(
                     }
                 }
 
-                val isAdvancedModeLocal = viewModel.actionMode.value != ActionMode.ACCESSIBILITY
-
                 item {
                     SettingCategoryHeader(title = stringResource(R.string.settings_advanced))
                 }
@@ -440,16 +428,14 @@ fun SettingsMainScreen(
                             iconColor = primaryColor,
                             onClick = onNavigateToAdvanced
                         )
-                        if (isAdvancedModeLocal) {
-                            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-                            SettingsItem(
-                                headline = stringResource(R.string.settings_rename_apps),
-                                supporting = stringResource(R.string.settings_rename_apps_desc),
-                                icon = Icons.Default.AdminPanelSettings,
-                                iconColor = tertiaryColor,
-                                onClick = onNavigateToRenameApps
-                            )
-                        }
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                        SettingsItem(
+                            headline = stringResource(R.string.settings_rename_apps),
+                            supporting = stringResource(R.string.settings_rename_apps_desc),
+                            icon = Icons.Default.AdminPanelSettings,
+                            iconColor = tertiaryColor,
+                            onClick = onNavigateToRenameApps
+                        )
                     }
                 }
 

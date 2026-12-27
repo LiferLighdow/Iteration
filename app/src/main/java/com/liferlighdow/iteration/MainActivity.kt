@@ -139,7 +139,18 @@ class MainActivity : ComponentActivity() {
             val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
             val lifecycleState by lifecycleOwner.lifecycle.currentStateFlow.collectAsStateWithLifecycle()
 
-            LaunchedEffect(showStatusBar, showNavigationBar, isLightWallpaper, lifecycleState, imeBottom) {
+            val isEditMode by viewModel.isEditMode.collectAsState()
+
+            LaunchedEffect(isEditMode, showStatusBar) {
+                val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
+                if (showStatusBar && !isEditMode) {
+                    windowInsetsController.show(WindowInsetsCompat.Type.statusBars())
+                } else {
+                    windowInsetsController.hide(WindowInsetsCompat.Type.statusBars())
+                }
+            }
+
+            LaunchedEffect(showNavigationBar, isLightWallpaper, lifecycleState, imeBottom) {
                 if (lifecycleState != Lifecycle.State.RESUMED) return@LaunchedEffect
                 
                 val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
@@ -147,12 +158,6 @@ class MainActivity : ComponentActivity() {
                 // 根據桌布明暗設置狀態欄與導覽列圖示顏色
                 windowInsetsController.isAppearanceLightStatusBars = isLightWallpaper
                 windowInsetsController.isAppearanceLightNavigationBars = isLightWallpaper
-
-                if (showStatusBar) {
-                    windowInsetsController.show(WindowInsetsCompat.Type.statusBars())
-                } else {
-                    windowInsetsController.hide(WindowInsetsCompat.Type.statusBars())
-                }
 
                 if (showNavigationBar) {
                     windowInsetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT

@@ -181,7 +181,7 @@ fun StandardMusicWidget(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = { NotificationService.sendMediaCommand("previous") }) {
-                    Icon(Icons.Default.SkipPrevious, contentDescription = "Previous", tint = contentColor)
+                    Icon(Icons.Default.SkipPrevious, contentDescription = stringResource(R.string.previous), tint = contentColor)
                 }
                 FilledTonalIconButton(
                     onClick = { NotificationService.sendMediaCommand("play_pause") },
@@ -202,13 +202,13 @@ fun StandardMusicWidget(
                     ) { isPlaying ->
                         Icon(
                             imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = "Play/Pause",
+                            contentDescription = stringResource(R.string.play_pause),
                             tint = if (displayMode == WidgetDisplayMode.GLASS) Color.White else MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 }
                 IconButton(onClick = { NotificationService.sendMediaCommand("next") }) {
-                    Icon(Icons.Default.SkipNext, contentDescription = "Next", tint = contentColor)
+                    Icon(Icons.Default.SkipNext, contentDescription = stringResource(R.string.next), tint = contentColor)
                 }
             }
         }
@@ -318,7 +318,7 @@ fun WideMusicWidget(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = { NotificationService.sendMediaCommand("previous") }) {
-                        Icon(Icons.Default.SkipPrevious, contentDescription = "Previous", tint = contentColor, modifier = Modifier.size(32.dp))
+                        Icon(Icons.Default.SkipPrevious, contentDescription = stringResource(R.string.previous), tint = contentColor, modifier = Modifier.size(32.dp))
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     FilledTonalIconButton(
@@ -340,7 +340,7 @@ fun WideMusicWidget(
                         ) { isPlaying ->
                             Icon(
                                 imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                contentDescription = "Play/Pause",
+                                contentDescription = stringResource(R.string.play_pause),
                                 modifier = Modifier.size(32.dp),
                                 tint = if (displayMode == WidgetDisplayMode.GLASS) Color.White else MaterialTheme.colorScheme.onPrimary
                             )
@@ -348,7 +348,7 @@ fun WideMusicWidget(
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     IconButton(onClick = { NotificationService.sendMediaCommand("next") }) {
-                        Icon(Icons.Default.SkipNext, contentDescription = "Next", tint = contentColor, modifier = Modifier.size(32.dp))
+                        Icon(Icons.Default.SkipNext, contentDescription = stringResource(R.string.next), tint = contentColor, modifier = Modifier.size(32.dp))
                     }
                 }
             }

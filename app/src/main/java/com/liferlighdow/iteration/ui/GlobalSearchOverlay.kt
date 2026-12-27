@@ -315,7 +315,7 @@ private fun SpecialActionCard(label: String, icon: ImageVector, color: Color, on
 private fun TranslationResultCard(result: String?, isTranslating: Boolean, clipboard: androidx.compose.ui.platform.ClipboardManager, context: Context) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).clickable {
-            result?.let { clipboard.setText(AnnotatedString(it)); Toast.makeText(context, "Translation Copied", Toast.LENGTH_SHORT).show() }
+            result?.let { clipboard.setText(AnnotatedString(it)); Toast.makeText(context, context.getString(R.string.toast_translation_copied), Toast.LENGTH_SHORT).show() }
         },
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = glassFallbackColor(0.15f)),

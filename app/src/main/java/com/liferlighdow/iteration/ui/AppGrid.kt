@@ -798,14 +798,16 @@ fun AppGrid(
                 if (targetApp.isPWA) {
                     viewModel.deletePWA(targetApp)
                 } else {
-                    try {
-                        val intent = Intent(Intent.ACTION_DELETE).apply {
-                            data = Uri.fromParts("package", targetApp.packageName, null)
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                    showNativeUninstallDialog(mContext, targetApp.label) {
+                        try {
+                            val intent = Intent(Intent.ACTION_DELETE).apply {
+                                data = Uri.fromParts("package", targetApp.packageName, null)
+                                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                            }
+                            mContext.startActivity(intent)
+                        } catch (e: Exception) {
+                            Log.e("Iteration", "Uninstall failed", e)
                         }
-                        mContext.startActivity(intent)
-                    } catch (e: Exception) {
-                        Log.e("Iteration", "Uninstall failed", e)
                     }
                 }
             }

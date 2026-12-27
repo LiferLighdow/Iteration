@@ -101,6 +101,7 @@ data class LauncherSettings(
     val iconCacheSize: Int = 250,
     val updateCheckInterval: Int = 24,
     val isDesktopLocked: Boolean = false,
+    val blankSpaceLongPressMode: BlankSpaceLongPressMode = BlankSpaceLongPressMode.IOS_STYLE,
     val isFreeGridEnabled: Boolean = false,
     val isMaterialYouEnabled: Boolean = true,
     val dynamicCalendarEnabled: Boolean = false,

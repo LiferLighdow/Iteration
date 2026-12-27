@@ -29,6 +29,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.data.AppModel
 import com.liferlighdow.iteration.ui.dialogs.AppInfoDialog
+import android.widget.Toast
+import com.liferlighdow.iteration.utils.ActionMode
 import com.liferlighdow.iteration.utils.IconShape
 import com.liferlighdow.iteration.viewmodel.*
 
@@ -340,13 +342,17 @@ fun RenameAppsScreen(
     onBack: () -> Unit,
     onNavigateToGreenify: () -> Unit = {},
     onNavigateToAppOps: () -> Unit = {},
-    onNavigateToPwaManage: () -> Unit = {}
+    onNavigateToPwaManage: () -> Unit = {},
+    onNavigateToPermissions: () -> Unit = {}
 ) {
     val viewModel: MainViewModel = viewModel()
+    val actionMode by viewModel.actionMode.collectAsState()
+    val isAdvancedMode = actionMode != ActionMode.ACCESSIBILITY
     val allApps by viewModel.allApps.collectAsState()
     val iconCornerRadius by viewModel.iconCornerRadius.collectAsState()
     val shape = RoundedCornerShape(40.dp * iconCornerRadius)
     var searchQuery by remember { mutableStateOf("") }
+    var showPermissionDialog by remember { mutableStateOf(false) }
 
     val filteredApps = remember(allApps, searchQuery) {
         val base = allApps.filter { !it.isFrozen && !it.isPrivate }
@@ -373,7 +379,7 @@ fun RenameAppsScreen(
 
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 item {
-                    SettingCategoryHeader(title = "進階管理")
+                    SettingCategoryHeader(title = stringResource(R.string.settings_category_advanced_management))
                 }
                 item {
                     SettingsGroup {
@@ -382,7 +388,13 @@ fun RenameAppsScreen(
                             supporting = stringResource(R.string.greenify_desc),
                             icon = Icons.Default.Eco,
                             iconColor = MaterialTheme.colorScheme.secondary,
-                            onClick = onNavigateToGreenify
+                            onClick = {
+                                if (isAdvancedMode) {
+                                    onNavigateToGreenify()
+                                } else {
+                                    showPermissionDialog = true
+                                }
+                            }
                         )
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
@@ -394,12 +406,18 @@ fun RenameAppsScreen(
                             supporting = stringResource(R.string.settings_app_ops_desc),
                             icon = Icons.Default.AdminPanelSettings,
                             iconColor = MaterialTheme.colorScheme.tertiary,
-                            onClick = onNavigateToAppOps
+                            onClick = {
+                                if (isAdvancedMode) {
+                                    onNavigateToAppOps()
+                                } else {
+                                    showPermissionDialog = true
+                                }
+                            }
                         )
                     }
                 }
                 item {
-                    SettingCategoryHeader(title = "網頁應用")
+                    SettingCategoryHeader(title = stringResource(R.string.settings_category_web_apps))
                 }
                 item {
                     SettingsGroup {
@@ -413,12 +431,30 @@ fun RenameAppsScreen(
                     }
                 }
                 item {
-                    SettingCategoryHeader(title = "基礎管理")
+                    SettingCategoryHeader(title = stringResource(R.string.settings_category_basic_management))
                 }
                 items(filteredApps, key = { it.uniqueId }) { app ->
                     ListItem(
-                        headlineContent = { Text(app.label) },
-                        supportingContent = { Text(app.packageName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                        headlineContent = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(app.label)
+                                if (app.isPWA) {
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Surface(
+                                        shape = RoundedCornerShape(4.dp),
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                    ) {
+                                        Text(
+                                            stringResource(R.string.pwa_badge),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        },
+                        supportingContent = { Text(if (app.isPWA) (app.shortcutId ?: stringResource(R.string.web_app_fallback)) else app.packageName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) },
                         leadingContent = {
                             val appIcon = viewModel.getIcon(app.uniqueId)
                             if (appIcon != null) {
@@ -447,10 +483,48 @@ fun RenameAppsScreen(
             }
         }
         if (selectedAppForInfo != null) {
-            AppInfoDialog(
-                app = selectedAppForInfo!!,
-                viewModel = viewModel,
-                onDismiss = { selectedAppForInfo = null }
+            if (selectedAppForInfo!!.isPWA) {
+                EditPwaDialog(
+                    app = selectedAppForInfo!!,
+                    onDismiss = { selectedAppForInfo = null },
+                    onSave = { label, url, color ->
+                        viewModel.updatePWA(selectedAppForInfo!!.uniqueId, label, url, color)
+                        selectedAppForInfo = null
+                    },
+                    onDelete = {
+                        viewModel.deletePWA(selectedAppForInfo!!)
+                        selectedAppForInfo = null
+                    }
+                )
+            } else {
+                AppInfoDialog(
+                    app = selectedAppForInfo!!,
+                    viewModel = viewModel,
+                    onDismiss = { selectedAppForInfo = null }
+                )
+            }
+        }
+
+        if (showPermissionDialog) {
+            AlertDialog(
+                onDismissRequest = { showPermissionDialog = false },
+                title = { Text(stringResource(R.string.advanced_permission_required_title)) },
+                text = { Text(stringResource(R.string.advanced_permission_required_desc)) },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            showPermissionDialog = false
+                            onNavigateToPermissions()
+                        }
+                    ) {
+                        Text(stringResource(R.string.go_to_permissions))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showPermissionDialog = false }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                }
             )
         }
     }

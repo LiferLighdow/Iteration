@@ -8,6 +8,7 @@ import android.app.ActivityManager
 import android.net.wifi.WifiManager
 import java.text.SimpleDateFormat
 import java.util.*
+import com.liferlighdow.iteration.R
 
 object WidgetParser {
     
@@ -34,9 +35,9 @@ object WidgetParser {
         if (result.contains("[GREET]")) {
             val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
             val greeting = when (hour) {
-                in 0..11 -> "Good Morning"
-                in 12..17 -> "Good Afternoon"
-                else -> "Good Evening"
+                in 0..11 -> context.getString(R.string.greeting_morning)
+                in 12..17 -> context.getString(R.string.greeting_afternoon)
+                else -> context.getString(R.string.greeting_evening)
             }
             result = result.replace("[GREET]", greeting)
         }
@@ -69,24 +70,24 @@ object WidgetParser {
 
         // Music tags
         if (result.contains("[MUSIC_TITLE]")) {
-            result = result.replace("[MUSIC_TITLE]", "Iteration Music")
+            result = result.replace("[MUSIC_TITLE]", context.getString(R.string.music_placeholder_title))
         }
         if (result.contains("[MUSIC_ARTIST]")) {
-            result = result.replace("[MUSIC_ARTIST]", "Playing...")
+            result = result.replace("[MUSIC_ARTIST]", context.getString(R.string.music_placeholder_artist))
         }
         if (result.contains("[MUSIC_ALBUM]")) {
-            result = result.replace("[MUSIC_ALBUM]", "Iteration Album")
+            result = result.replace("[MUSIC_ALBUM]", context.getString(R.string.music_placeholder_album))
         }
 
         // Weather tags
         if (result.contains("[TEMP]")) {
-            result = result.replace("[TEMP]", "25°C")
+            result = result.replace("[TEMP]", context.getString(R.string.weather_placeholder_temp))
         }
         if (result.contains("[WEATHER_DESC]")) {
-            result = result.replace("[WEATHER_DESC]", "Sunny")
+            result = result.replace("[WEATHER_DESC]", context.getString(R.string.weather_placeholder_desc))
         }
         if (result.contains("[CITY]")) {
-            result = result.replace("[CITY]", "Taipei")
+            result = result.replace("[CITY]", context.getString(R.string.weather_placeholder_city))
         }
 
         // --- 2. Conditional Logic: [IF:condition, true, false] ---
@@ -130,24 +131,20 @@ object WidgetParser {
     private fun getWifiSsid(context: Context): String {
         val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
         val info = wifiManager.connectionInfo
-        return info.ssid.replace("\"", "").let { if (it == "<unknown ssid>") "Disconnected" else it }
+        return info.ssid.replace("\"", "").let { if (it == "<unknown ssid>") context.getString(R.string.status_disconnected) else it }
     }
 
     private fun getNextAlarm(context: Context): String {
         return try {
             val alarm = android.provider.Settings.System.getString(context.contentResolver, android.provider.Settings.System.NEXT_ALARM_FORMATTED)
-            if (alarm.isNullOrBlank()) "No Alarm" else alarm
+            if (alarm.isNullOrBlank()) context.getString(R.string.no_alarm) else alarm
         } catch (e: Exception) {
-            "No Alarm"
+            context.getString(R.string.no_alarm)
         }
     }
 
-    
     fun parseValue(formula: String, context: Context): Float {
-        // Try to parse as pure number first
         formula.toFloatOrNull()?.let { return it / 100f }
-        
-        // Handle special variables
         return when {
             formula.contains("[BATT]") -> getBatteryLevel(context) / 100f
             else -> 0f
@@ -156,35 +153,24 @@ object WidgetParser {
 
     fun parseColor(formula: String?, defaultColor: Int, context: Context): Int {
         if (formula.isNullOrBlank()) return defaultColor
-        
-        // Example logic: "[IF:BATT<20,#FF0000,#00FF00]" (This is complex to parse properly)
-        // For now, let's support simple color hex or basic logic
-        
         if (formula.startsWith("#")) {
             return try { android.graphics.Color.parseColor(formula) } catch (e: Exception) { defaultColor }
         }
-
-        // Simple Battery Logic: "BATT_COLOR"
         if (formula == "BATT_COLOR") {
             val level = getBatteryLevel(context)
             return if (level < 20) android.graphics.Color.RED else android.graphics.Color.GREEN
         }
-
         return defaultColor
     }
 
     fun parseVisibility(formula: String?, defaultVisible: Boolean, context: Context): Boolean {
         if (formula.isNullOrBlank()) return defaultVisible
-        
-        // Simple logic: "HIDE_LOW_BATT"
         if (formula == "HIDE_LOW_BATT") {
             return getBatteryLevel(context) >= 20
         }
-
         return defaultVisible
     }
 
-    
     private fun getBatteryLevel(context: Context): Int {
         val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1

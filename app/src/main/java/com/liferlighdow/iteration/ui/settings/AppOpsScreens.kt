@@ -339,7 +339,7 @@ fun AppOpsDetailScreen(packageName: String, onBack: () -> Unit) {
                 item {
                     ListItem(
                         headlineContent = { Text(stringResource(R.string.appops_perm_camera)) },
-                        supportingContent = { Text("允許此 PWA 網頁使用相機") },
+                        supportingContent = { Text(stringResource(R.string.pwa_camera_permission_desc)) },
                         trailingContent = {
                             Switch(
                                 checked = allowCamera,
@@ -354,7 +354,7 @@ fun AppOpsDetailScreen(packageName: String, onBack: () -> Unit) {
                 item {
                     ListItem(
                         headlineContent = { Text(stringResource(R.string.appops_perm_record_audio)) },
-                        supportingContent = { Text("允許此 PWA 網頁使用麥克風") },
+                        supportingContent = { Text(stringResource(R.string.pwa_mic_permission_desc)) },
                         trailingContent = {
                             Switch(
                                 checked = allowMicrophone,
@@ -369,7 +369,7 @@ fun AppOpsDetailScreen(packageName: String, onBack: () -> Unit) {
                 item {
                     ListItem(
                         headlineContent = { Text(stringResource(R.string.appops_perm_fine_location)) },
-                        supportingContent = { Text("允許此 PWA 網頁存取位置資訊") },
+                        supportingContent = { Text(stringResource(R.string.pwa_location_permission_desc)) },
                         trailingContent = {
                             Switch(
                                 checked = allowLocation,

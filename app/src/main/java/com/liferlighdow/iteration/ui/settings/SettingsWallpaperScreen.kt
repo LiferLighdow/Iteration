@@ -108,7 +108,7 @@ fun SettingsWallpaperScreen(onBack: () -> Unit) {
             Spacer(modifier = Modifier.height(24.dp))
             
             Text(
-                text = "CURRENT",
+                text = stringResource(R.string.wallpaper_badge_current),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 letterSpacing = 1.sp
@@ -125,7 +125,7 @@ fun SettingsWallpaperScreen(onBack: () -> Unit) {
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("No wallpapers", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.no_wallpapers), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
                 val pagerState = rememberPagerState(pageCount = { presets.size })
@@ -183,7 +183,7 @@ fun SettingsWallpaperScreen(onBack: () -> Unit) {
             ) {
                 Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Add New Wallpaper", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.add_new_wallpaper), fontWeight = FontWeight.Bold)
             }
             
             Spacer(modifier = Modifier.height(16.dp))
@@ -266,7 +266,7 @@ fun SettingsWallpaperScreen(onBack: () -> Unit) {
                     
                     if (emojiText.isNotBlank()) {
                         Spacer(Modifier.height(16.dp))
-                        Text("Arrangement Style", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.arrangement_style), style = MaterialTheme.typography.labelMedium)
                         Spacer(Modifier.height(8.dp))
                         
                         androidx.compose.foundation.lazy.LazyRow(
@@ -604,7 +604,7 @@ fun WallpaperPresetCard(
                     )
                     Spacer(Modifier.width(4.dp))
                     Text(
-                        text = if (preset.mediaType == "VIDEO") "VIDEO" else "GIF",
+                        text = if (preset.mediaType == "VIDEO") stringResource(R.string.wallpaper_badge_video) else stringResource(R.string.wallpaper_badge_gif),
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.White,
                         fontWeight = FontWeight.Bold
@@ -623,7 +623,7 @@ fun WallpaperPresetCard(
             border = androidx.compose.foundation.BorderStroke(0.5.dp, Color.White.copy(alpha = 0.3f))
         ) {
             Text(
-                text = "Customize",
+                text = stringResource(R.string.wallpaper_customize),
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,

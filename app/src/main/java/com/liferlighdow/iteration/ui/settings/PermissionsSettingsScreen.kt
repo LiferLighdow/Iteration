@@ -370,7 +370,7 @@ fun PermissionsSettingsScreen(onBack: () -> Unit) {
                                                                 })
                                                             }
                                                         } catch (e: Exception) {
-                                                            Toast.makeText(context, "Dhizuku error: ${e.message}", Toast.LENGTH_LONG).show()
+                                                            Toast.makeText(context, context.getString(R.string.toast_dhizuku_error, e.message), Toast.LENGTH_LONG).show()
                                                         }
                                                     }
                                                     else -> {
@@ -424,7 +424,7 @@ fun PermissionsSettingsScreen(onBack: () -> Unit) {
         val shizukuListener = Shizuku.OnRequestPermissionResultListener { _, grantResult ->
             if (grantResult == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 viewModel.setActionMode(ActionMode.SHIZUKU)
-                Toast.makeText(context, "Shizuku permission granted", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.toast_shizuku_permission_granted), Toast.LENGTH_SHORT).show()
             }
         }
 

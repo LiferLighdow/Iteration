@@ -14,15 +14,4 @@
     <string name="close">Cerrar</string>
     <string name="apply">Aplicar</string>
     <string name="confirm">Confirmar</string>
-    <string name="settings_language">Idioma</string>
-    <string name="language_english">Inglés (English)</string>
-    <string name="language_chinese_tw">Chino (Tradicional)</string>
-    <string name="language_chinese_cn">Chino (Simplificado)</string>
-    <string name="language_german">Alemán (German)</string>
-    <string name="language_russian">Ruso (Russian)</string>
-    <string name="language_portuguese">Portugués (Brasil)</string>
-    <string name="language_spanish">Español (Spanish)</string>
-    <string name="language_french">Francés (French)</string>
-    <string name="language_system_default">Predeterminado del sistema</string>
-    <string name="language_system_default_desc">Usar la configuración del dispositivo. Vuelve al inglés si la traducción no está disponible.</string>
 </resources>

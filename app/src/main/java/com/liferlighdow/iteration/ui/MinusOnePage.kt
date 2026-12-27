@@ -692,7 +692,7 @@ fun MinusOnePage(
                                     color = Color.Transparent,
                                     contentColor = contentColor
                                 ) {
-                                    Text("Edit", modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.edit), modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }

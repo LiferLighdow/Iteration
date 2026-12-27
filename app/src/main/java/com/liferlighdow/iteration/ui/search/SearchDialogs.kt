@@ -160,7 +160,7 @@ fun PrivateSpaceManagerDialog(
                 }
             } else {
                 if (privateApps.isEmpty()) {
-                    Text("No apps in Private Space.")
+                    Text(stringResource(R.string.no_apps_in_private_space))
                 } else {
                     LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 400.dp)) {
                         items(privateApps, key = { it.uniqueId }) { app ->

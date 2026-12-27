@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="select_apps">选择应用</string>
+    <string name="select_app">选择应用</string>
+    <string name="no_shortcuts_available">此应用不提供任何快捷方式</string>
+    <string name="cat_games">游戏</string>
+    <string name="cat_audio">音频</string>
+    <string name="cat_video">视频</string>
+    <string name="cat_imaging">影像</string>
+    <string name="cat_social">社交</string>
+    <string name="cat_news">新闻</string>
+    <string name="cat_maps">地图</string>
+    <string name="cat_productivity">生产力</string>
+    <string name="cat_other">其他</string>
+</resources>

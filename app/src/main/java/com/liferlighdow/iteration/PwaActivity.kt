@@ -32,6 +32,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -183,7 +184,7 @@ class PwaActivity : ComponentActivity() {
                                             val downloadIntent = Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl))
                                             startActivity(downloadIntent)
                                         } catch (e: Exception) {
-                                            Toast.makeText(context, "無法開啟下載連結", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, context.getString(R.string.toast_cannot_open_download_link), Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                     
@@ -219,7 +220,7 @@ class PwaActivity : ComponentActivity() {
                                         ) {
                                             super.onReceivedError(view, request, error)
                                             if (request?.isForMainFrame == true) {
-                                                pageError = error?.description?.toString() ?: "網頁載入失敗"
+                                                pageError = error?.description?.toString() ?: getString(R.string.pwa_load_error)
                                             }
                                         }
                                     }
@@ -324,7 +325,7 @@ class PwaActivity : ComponentActivity() {
                                 ) {
                                     Spacer(modifier = Modifier.weight(1f))
                                     Text(
-                                        text = "無法載入頁面",
+                                        text = stringResource(R.string.pwa_unable_to_load_page),
                                         style = MaterialTheme.typography.titleMedium,
                                         color = MaterialTheme.colorScheme.onBackground
                                     )
@@ -339,7 +340,7 @@ class PwaActivity : ComponentActivity() {
                                         pageError = null
                                         webView?.reload()
                                     }) {
-                                        Text("重新載入")
+                                        Text(stringResource(R.string.reload))
                                     }
                                     Spacer(modifier = Modifier.weight(1f))
                                 }

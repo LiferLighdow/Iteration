@@ -689,34 +689,34 @@ fun CustomIconStylePickerDialog(
         },
         text = {
             LazyColumn {
-                item {
-                    Text(stringResource(R.string.foreground_settings), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                    Spacer(modifier = Modifier.height(8.dp))
+                if (isSystemMonochrome) {
+                    item {
+                        Text(stringResource(R.string.foreground_settings), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                    Text(stringResource(R.string.hue, fgHue.toInt()), style = MaterialTheme.typography.labelMedium)
-                    Slider(value = fgHue, onValueChange = { viewModel.setCustomIconFgHue(it) }, valueRange = 0f..360f)
+                        Text(stringResource(R.string.hue, fgHue.toInt()), style = MaterialTheme.typography.labelMedium)
+                        Slider(value = fgHue, onValueChange = { viewModel.setCustomIconFgHue(it) }, valueRange = 0f..360f)
 
-                    Text(stringResource(R.string.saturation, (fgSaturation * 100).toInt()), style = MaterialTheme.typography.labelMedium)
-                    Slider(value = fgSaturation, onValueChange = { viewModel.setCustomIconFgSaturation(it) }, valueRange = 0f..1f)
+                        Text(stringResource(R.string.saturation, (fgSaturation * 100).toInt()), style = MaterialTheme.typography.labelMedium)
+                        Slider(value = fgSaturation, onValueChange = { viewModel.setCustomIconFgSaturation(it) }, valueRange = 0f..1f)
 
-                    Text(stringResource(R.string.brightness, (fgBrightness * 100).toInt()), style = MaterialTheme.typography.labelMedium)
-                    Slider(value = fgBrightness, onValueChange = { viewModel.setCustomIconFgBrightness(it) }, valueRange = 0f..1f)
+                        Text(stringResource(R.string.brightness, (fgBrightness * 100).toInt()), style = MaterialTheme.typography.labelMedium)
+                        Slider(value = fgBrightness, onValueChange = { viewModel.setCustomIconFgBrightness(it) }, valueRange = 0f..1f)
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                    SettingSwitchItem(
-                        title = stringResource(R.string.use_dominant_fg_color),
-                        checked = useDominantFgColor,
-                        onCheckedChange = { viewModel.setCustomIconUseDominantFgColor(it) }
-                    )
+                        SettingSwitchItem(
+                            title = stringResource(R.string.use_dominant_fg_color),
+                            checked = useDominantFgColor,
+                            onCheckedChange = { viewModel.setCustomIconUseDominantFgColor(it) }
+                        )
 
-                    SettingSwitchItem(
-                        title = stringResource(R.string.use_original_icon),
-                        checked = useOriginal,
-                        onCheckedChange = { viewModel.setCustomIconUseOriginal(it) }
-                    )
+                        SettingSwitchItem(
+                            title = stringResource(R.string.use_original_icon),
+                            checked = useOriginal,
+                            onCheckedChange = { viewModel.setCustomIconUseOriginal(it) }
+                        )
 
-                    if (isSystemMonochrome) {
                         var showCustomIconPackPicker by remember { mutableStateOf(false) }
                         val iconPacks by produceState<List<IconPackInfo>>(initialValue = emptyList()) {
                             value = withContext(Dispatchers.IO) {
@@ -748,15 +748,19 @@ fun CustomIconStylePickerDialog(
                                 }
                             )
                         }
-                    }
 
-                    Spacer(modifier = Modifier.height(16.dp))
-                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-                    Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
+                        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
                 }
 
                 item {
-                    Text(stringResource(R.string.background_settings), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        stringResource(if (isSystemMonochrome) R.string.background_settings else R.string.icon_color_settings),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(stringResource(R.string.hue, hue.toInt()), style = MaterialTheme.typography.labelMedium)
@@ -768,19 +772,21 @@ fun CustomIconStylePickerDialog(
                     Text(stringResource(R.string.brightness, (brightness * 100).toInt()), style = MaterialTheme.typography.labelMedium)
                     Slider(value = brightness, onValueChange = { viewModel.setCustomIconBrightness(it) }, valueRange = 0f..1f)
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    if (isSystemMonochrome) {
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                    SettingSwitchItem(
-                        title = stringResource(R.string.use_dominant_bg_color),
-                        checked = useDominantColor,
-                        onCheckedChange = { viewModel.setCustomIconUseDominantColor(it) }
-                    )
+                        SettingSwitchItem(
+                            title = stringResource(R.string.use_dominant_bg_color),
+                            checked = useDominantColor,
+                            onCheckedChange = { viewModel.setCustomIconUseDominantColor(it) }
+                        )
 
-                    SettingSwitchItem(
-                        title = stringResource(R.string.use_original_bg),
-                        checked = useOriginalBg,
-                        onCheckedChange = { viewModel.setCustomIconUseOriginalBg(it) }
-                    )
+                        SettingSwitchItem(
+                            title = stringResource(R.string.use_original_bg),
+                            checked = useOriginalBg,
+                            onCheckedChange = { viewModel.setCustomIconUseOriginalBg(it) }
+                        )
+                    }
                 }
             }
         },

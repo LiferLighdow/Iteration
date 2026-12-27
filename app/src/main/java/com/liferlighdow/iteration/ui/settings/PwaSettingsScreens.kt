@@ -75,7 +75,7 @@ fun PwaMakerScreen(onBack: () -> Unit) {
                     label = { Text(stringResource(R.string.pwa_url_hint)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    placeholder = { Text("https://...") }
+                    placeholder = { Text(stringResource(R.string.pwa_url_placeholder)) }
                 )
             }
 
@@ -277,6 +277,7 @@ fun EditPwaDialog(
     var bgColor by remember { mutableIntStateOf(app.pwaBgColor) }
 
     var pickedImageUri by remember { mutableStateOf<Uri?>(null) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         pickedImageUri = uri
     }
@@ -339,13 +340,37 @@ fun EditPwaDialog(
         },
         dismissButton = {
             TextButton(
-                onClick = onDelete,
+                onClick = { showDeleteConfirm = true },
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
             ) {
                 Text(stringResource(R.string.delete))
             }
         }
     )
+
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text(stringResource(R.string.delete)) },
+            text = { Text(stringResource(R.string.pwa_delete_confirm_msg)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteConfirm = false
+                        onDelete()
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text(stringResource(R.string.delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
+    }
 
     if (pickedImageUri != null) {
         IconCropperDialog(

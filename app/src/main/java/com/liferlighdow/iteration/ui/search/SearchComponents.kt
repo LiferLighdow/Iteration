@@ -6,6 +6,7 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.widget.Toast
+import com.liferlighdow.iteration.R
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -64,7 +65,7 @@ fun UnitConverterCard(result: String, context: Context, clipboard: ClipboardMana
     Card(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).clickable {
             clipboard.setText(AnnotatedString(result))
-            Toast.makeText(context, "Result Copied: $result", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_result_copied, result), Toast.LENGTH_SHORT).show()
         },
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = glassFallbackColor(0.15f)),

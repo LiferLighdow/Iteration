@@ -117,14 +117,14 @@ internal fun executeShizukuCommand(command: Array<String>, context: Context) {
                     }
                 } catch (e: Exception) {
                     Log.e("Iteration", "Shizuku Reflection failed", e)
-                    handler.post { Toast.makeText(context, "Shizuku Error: ${e.localizedMessage}", Toast.LENGTH_SHORT).show() }
+                    handler.post { Toast.makeText(context, context.getString(R.string.toast_shizuku_error, e.localizedMessage), Toast.LENGTH_SHORT).show() }
                 }
             } else {
                 handler.post { Toast.makeText(context, context.getString(R.string.shizuku_permission_denied), Toast.LENGTH_SHORT).show() }
             }
         } catch (e: Exception) {
             Log.e("Iteration", "Shizuku error", e)
-            handler.post { Toast.makeText(context, "Shizuku Error: ${e.localizedMessage}", Toast.LENGTH_SHORT).show() }
+            handler.post { Toast.makeText(context, context.getString(R.string.toast_shizuku_error, e.localizedMessage), Toast.LENGTH_SHORT).show() }
         }
     }
 }
@@ -140,11 +140,11 @@ internal fun executeDhizukuCommand(command: Array<String>, context: Context) {
                     Log.e("Iteration", "Dhizuku command failed with code $exitCode")
                 }
             } else {
-                handler.post { Toast.makeText(context, "Dhizuku permission denied", Toast.LENGTH_SHORT).show() }
+                handler.post { Toast.makeText(context, context.getString(R.string.toast_dhizuku_permission_denied), Toast.LENGTH_SHORT).show() }
             }
         } catch (e: Exception) {
             Log.e("Iteration", "Dhizuku error", e)
-            handler.post { Toast.makeText(context, "Dhizuku Error: ${e.localizedMessage}", Toast.LENGTH_SHORT).show() }
+            handler.post { Toast.makeText(context, context.getString(R.string.toast_dhizuku_error, e.localizedMessage), Toast.LENGTH_SHORT).show() }
         }
     }
 }

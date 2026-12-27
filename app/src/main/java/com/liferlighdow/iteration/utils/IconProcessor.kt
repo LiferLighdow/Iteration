@@ -9,12 +9,14 @@ import android.graphics.ColorFilter
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
+import android.graphics.PixelFormat
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.UserHandle
@@ -31,6 +33,18 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
+private data class ForegroundCoverageKey(
+    val background: Drawable.ConstantState,
+    val foreground: Drawable.ConstantState,
+    val sizePx: Int,
+    val backgroundState: List<Int>,
+    val foregroundState: List<Int>,
+    val backgroundLevel: Int,
+    val foregroundLevel: Int,
+    val backgroundAlpha: Int,
+    val foregroundAlpha: Int
+)
+
 class IconProcessor(private val context: Context) {
     private val threadPaint = object : ThreadLocal<Paint>() {
         override fun initialValue(): Paint =
@@ -41,9 +55,11 @@ class IconProcessor(private val context: Context) {
     }
 
     private val maskCache = ConcurrentHashMap<String, Bitmap>()
+    private val foregroundCoverageCache = ConcurrentHashMap<ForegroundCoverageKey, Boolean>()
 
     fun clearCache() {
         maskCache.clear()
+        foregroundCoverageCache.clear()
     }
 
     fun getOrCreateMask(cornerRadiusPercent: Float, size: Int): Bitmap {
@@ -95,7 +111,74 @@ class IconProcessor(private val context: Context) {
         val canvas = Canvas(output)
         val paint = threadPaint.get()!!
 
-        // 統一定理：所有非標準著色風格（黑色、白色、透明、M3主題圖示、自訂風格）皆以「標準 (STANDARD)」圖標為底層，轉為黑白後疊加對應色彩與半透明層（系統單色模式除外，直接著色於前後景）
+        if (
+            !useMonochrome &&
+            (style == IconStyle.BLACK || style == IconStyle.WHITE) &&
+            calendarDay == null &&
+            clockTime == null &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            icon is AdaptiveIconDrawable
+        ) {
+            val background = icon.background
+            val foreground = icon.foreground
+            if (background != null && foreground != null) {
+                val overlayColor = if (style == IconStyle.BLACK) {
+                    Color.argb(100, 0, 0, 0)
+                } else {
+                    Color.argb(100, 255, 255, 255)
+                }
+                val scaledSize = (sizePx * 1.45f).toInt()
+                val offset = (sizePx - scaledSize) / 2
+                val layerBounds = Rect(offset, offset, offset + scaledSize, offset + scaledSize)
+                val backgroundCopy = copyDrawable(background)
+                val foregroundCoversBackground = isForegroundFullyOpaqueOverBackground(
+                    background,
+                    foreground,
+                    layerBounds,
+                    sizePx
+                )
+                val solidBackground = backgroundCopy as? ColorDrawable
+                val replacementBackgroundColor = if (
+                    solidBackground != null &&
+                    solidBackground.alpha == 255 &&
+                    Color.alpha(solidBackground.color) == 255
+                ) {
+                    if (style == IconStyle.BLACK) Color.BLACK else Color.WHITE
+                } else {
+                    null
+                }
+                val processedBackground = replacementBackgroundColor?.let { ColorDrawable(it) }
+                    ?: GrayscaleOverlayDrawable(backgroundCopy, overlayColor)
+                processedBackground.bounds = layerBounds
+                if (!foregroundCoversBackground) {
+                    processedBackground.draw(canvas)
+                }
+                if (replacementBackgroundColor != null) {
+                    drawContrastAdjustedForeground(
+                        canvas,
+                        foreground,
+                        layerBounds,
+                        sizePx,
+                        replacementBackgroundColor
+                    )
+                } else {
+                    copyDrawable(foreground).apply {
+                        bounds = layerBounds
+                        draw(canvas)
+                    }
+                }
+
+                if (isPrivate) {
+                    drawPrivateBadge(canvas, sizePx)
+                } else if (userId > 0) {
+                    drawWorkBadge(canvas, output, sizePx, userId)
+                }
+
+                return output.asImageBitmap()
+            }
+        }
+
+        // Non-adaptive icons retain the existing whole-icon treatment because their foreground and background cannot be separated reliably.
         val isOverlayStyle = !useMonochrome && (style == IconStyle.BLACK || style == IconStyle.WHITE || style == IconStyle.GLASS || style == IconStyle.CUSTOM || ((style == IconStyle.STANDARD || style == IconStyle.THEMED) && isThemed)) && calendarDay == null && clockTime == null
 
         if (isOverlayStyle) {
@@ -447,6 +530,111 @@ class IconProcessor(private val context: Context) {
         } catch (e: Exception) {}
     }
 
+    private fun drawContrastAdjustedForeground(
+        canvas: Canvas,
+        foreground: Drawable,
+        layerBounds: Rect,
+        sizePx: Int,
+        backgroundColor: Int
+    ) {
+        val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        try {
+            copyDrawable(foreground).apply {
+                bounds = layerBounds
+                draw(Canvas(bitmap))
+            }
+
+            val pixels = IntArray(sizePx * sizePx)
+            bitmap.getPixels(pixels, 0, sizePx, 0, 0, sizePx, sizePx)
+            val darkBackground = backgroundColor == Color.BLACK
+            for (index in pixels.indices) {
+                val pixel = pixels[index]
+                val alpha = Color.alpha(pixel)
+                if (alpha == 0) continue
+
+                val red = Color.red(pixel)
+                val green = Color.green(pixel)
+                val blue = Color.blue(pixel)
+                val darkest = minOf(red, green, blue)
+                val brightest = maxOf(red, green, blue)
+                val isNeutral = brightest - darkest <= 24
+                val matchesBackground = isNeutral && if (darkBackground) {
+                    brightest <= 48
+                } else {
+                    darkest >= 232
+                }
+
+                if (matchesBackground) {
+                    val replacement = if (darkBackground) 255 else 0
+                    pixels[index] = Color.argb(alpha, replacement, replacement, replacement)
+                }
+            }
+            bitmap.setPixels(pixels, 0, sizePx, 0, 0, sizePx, sizePx)
+            canvas.drawBitmap(bitmap, 0f, 0f, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    private fun isForegroundFullyOpaqueOverBackground(
+        background: Drawable,
+        foreground: Drawable,
+        layerBounds: Rect,
+        sizePx: Int
+    ): Boolean {
+        val backgroundConstantState = background.constantState
+        val foregroundConstantState = foreground.constantState
+        val key = if (backgroundConstantState != null && foregroundConstantState != null) {
+            ForegroundCoverageKey(
+                background = backgroundConstantState,
+                foreground = foregroundConstantState,
+                sizePx = sizePx,
+                backgroundState = background.state.toList(),
+                foregroundState = foreground.state.toList(),
+                backgroundLevel = background.level,
+                foregroundLevel = foreground.level,
+                backgroundAlpha = background.alpha,
+                foregroundAlpha = foreground.alpha
+            )
+        } else {
+            null
+        }
+        key?.let { foregroundCoverageCache[it]?.let { cached -> return cached } }
+
+        val backgroundBitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val foregroundBitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val backgroundPixels = IntArray(sizePx * sizePx)
+        val foregroundPixels = IntArray(sizePx * sizePx)
+        var fullyCovered = true
+        try {
+            copyDrawable(background).apply {
+                bounds = layerBounds
+                draw(Canvas(backgroundBitmap))
+            }
+            copyDrawable(foreground).apply {
+                bounds = layerBounds
+                draw(Canvas(foregroundBitmap))
+            }
+            backgroundBitmap.getPixels(backgroundPixels, 0, sizePx, 0, 0, sizePx, sizePx)
+            foregroundBitmap.getPixels(foregroundPixels, 0, sizePx, 0, 0, sizePx, sizePx)
+
+            for (index in backgroundPixels.indices) {
+                if (Color.alpha(backgroundPixels[index]) > 0 && Color.alpha(foregroundPixels[index]) < 255) {
+                    fullyCovered = false
+                    break
+                }
+            }
+        } finally {
+            backgroundBitmap.recycle()
+            foregroundBitmap.recycle()
+        }
+        key?.let { foregroundCoverageCache.putIfAbsent(it, fullyCovered) }
+        return fullyCovered
+    }
+
+    private fun copyDrawable(drawable: Drawable): Drawable =
+        drawable.constantState?.newDrawable(context.resources)?.mutate() ?: drawable.mutate()
+
     private fun determineBgColor(style: IconStyle, isThemed: Boolean, m3Color: Int?, customBg: Int, customUseOrigBg: Boolean, useMonochrome: Boolean, isIconPack: Boolean): Int? {
         if (style == IconStyle.CUSTOM) return if (customUseOrigBg) null else customBg
         if ((isThemed || style == IconStyle.THEMED) && m3Color != null) {
@@ -568,4 +756,78 @@ class IconProcessor(private val context: Context) {
             null
         }
     }
+}
+
+private class GrayscaleOverlayDrawable(
+    private val source: Drawable,
+    private val overlayColor: Int
+) : Drawable() {
+    private val grayscaleFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
+    private val overlayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = overlayColor
+        xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP)
+    }
+    private val layerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var drawableAlpha = 255
+    private var externalColorFilter: ColorFilter? = null
+
+    override fun draw(canvas: Canvas) {
+        val bounds = bounds
+        val saveCount = canvas.saveLayer(
+            bounds.left.toFloat(),
+            bounds.top.toFloat(),
+            bounds.right.toFloat(),
+            bounds.bottom.toFloat(),
+            layerPaint.apply {
+                alpha = drawableAlpha
+                colorFilter = externalColorFilter
+            }
+        )
+        val previousColorFilter = source.colorFilter
+        try {
+            source.bounds = bounds
+            source.colorFilter = grayscaleFilter
+            source.draw(canvas)
+            canvas.drawRect(
+                bounds.left.toFloat(),
+                bounds.top.toFloat(),
+                bounds.right.toFloat(),
+                bounds.bottom.toFloat(),
+                overlayPaint
+            )
+        } finally {
+            source.colorFilter = previousColorFilter
+            canvas.restoreToCount(saveCount)
+        }
+    }
+
+    override fun onBoundsChange(bounds: Rect) {
+        source.bounds = bounds
+    }
+
+    override fun setAlpha(alpha: Int) {
+        drawableAlpha = alpha.coerceIn(0, 255)
+        invalidateSelf()
+    }
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+        externalColorFilter = colorFilter
+        invalidateSelf()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+
+    override fun isStateful(): Boolean = source.isStateful
+
+    override fun onStateChange(state: IntArray): Boolean = source.setState(state)
+
+    override fun onLevelChange(level: Int): Boolean = source.setLevel(level)
+
+    override fun setVisible(visible: Boolean, restart: Boolean): Boolean =
+        super.setVisible(visible, restart) || source.setVisible(visible, restart)
+
+    override fun getIntrinsicWidth(): Int = source.intrinsicWidth
+
+    override fun getIntrinsicHeight(): Int = source.intrinsicHeight
 }

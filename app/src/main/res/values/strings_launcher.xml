@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_add_widget">Add Widget</string>
+    <string name="menu_add_shortcut">Add Shortcut</string>
+    <string name="select_shortcut">Select Shortcut</string>
+    <string name="shortcut_created">Shortcut Created</string>
+    <string name="pin_shortcut_title">Add to Home Screen</string>
+    <string name="pin_shortcut_msg">Touch and hold the icon to move it around the Home screen.</string>
+    <string name="add_to_home">Add to Home screen</string>
+    <string name="menu_new_folder">New Folder</string>
+    <string name="menu_delete_page">Delete This Page</string>
+    <string name="menu_launcher_settings">Launcher Settings</string>
+    <string name="menu_wallpaper">Wallpaper</string>
+    <string name="menu_set_default">Set as Default Launcher</string>
+    <string name="menu_delete_home">Delete from Home</string>
+    <string name="menu_add_to_home">Add to Home</string>
+    <string name="menu_uninstall">Remove</string>
+    <string name="menu_hide">Hide</string>
+    <string name="menu_app_info">App Info</string>
+    <string name="freeze">Freeze</string>
+    <string name="unfreeze">Unfreeze</string>
+    <string name="freeze_success">App frozen</string>
+    <string name="unfreeze_success">App unfrozen</string>
+    <string name="action_failed_check_permission">Action failed, check Shizuku/ROOT permission</string>
+    <string name="unfreeze_dialog_title">Unfreeze App</string>
+    <string name="unfreeze_dialog_msg">This app is frozen. Do you want to unfreeze it?</string>
+    <string name="frozen_apps_title">Frozen Apps Management</string>
+    <string name="no_frozen_apps">No frozen apps found</string>
+    <string name="menu_add_favorite">Add to Favorites</string>
+    <string name="menu_remove_favorite">Remove from Favorites</string>
+    <string name="menu_manage_apps">Manage Apps</string>
+    <string name="menu_shortcuts">App Shortcuts</string>
+    <string name="menu_freeze">Freeze/Unfreeze</string>
+    <string name="menu_edit">Edit</string>
+    <string name="folder_default_name">Folder</string>
+    <string name="folder_create_title">Create New Folder</string>
+    <string name="folder_name_hint">Folder Name</string>
+    <string name="folder_add_app">Add App</string>
+    <string name="folder_delete">Delete Folder</string>
+    <string name="folder_delete_confirm_title">Edit Folder</string>
+    <string name="folder_delete_confirm_msg">Would you like to keep the icons contained in this folder on your home screen?</string>
+    <string name="folder_delete_keep">Keep Icons</string>
+    <string name="folder_delete_discard">Discard Icons</string>
+    <string name="folder_menu_desc">Folder Menu</string>
+</resources>

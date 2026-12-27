@@ -260,6 +260,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
     internal val _isDesktopLocked = MutableStateFlow(prefs.getBoolean("is_desktop_locked", false))
     val isDesktopLocked = _isDesktopLocked.asStateFlow()
 
+    internal val _blankSpaceLongPressMode = MutableStateFlow(
+        try {
+            BlankSpaceLongPressMode.valueOf(prefs.getString("blank_space_long_press_mode", "IOS_STYLE") ?: "IOS_STYLE")
+        } catch (e: Exception) {
+            BlankSpaceLongPressMode.IOS_STYLE
+        }
+    )
+    val blankSpaceLongPressMode = _blankSpaceLongPressMode.asStateFlow()
+
     internal val _isFreeGridEnabled = MutableStateFlow(prefs.getBoolean("is_free_grid_enabled", false))
     val isFreeGridEnabled = _isFreeGridEnabled.asStateFlow()
 
@@ -1270,6 +1279,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
             "amoled_black" -> _isAmoledBlack.value = sharedPreferences.getBoolean(key, false)
             "material_you_enabled" -> _isMaterialYouEnabled.value = sharedPreferences.getBoolean(key, true)
             "is_free_grid_enabled" -> _isFreeGridEnabled.value = sharedPreferences.getBoolean(key, false)
+            "blank_space_long_press_mode" -> _blankSpaceLongPressMode.value = try {
+                BlankSpaceLongPressMode.valueOf(sharedPreferences.getString(key, "IOS_STYLE") ?: "IOS_STYLE")
+            } catch (e: Exception) {
+                BlankSpaceLongPressMode.IOS_STYLE
+            }
             "library_shape" -> {
                 try {
                     _libraryShape.value = IconShape.valueOf(sharedPreferences.getString(key, "DEFAULT") ?: "DEFAULT")
@@ -1731,7 +1745,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 getApplication<Application>().startActivity(intent)
                             } catch (e4: Exception) {
-                                android.widget.Toast.makeText(getApplication(), "請至系統設定進行解鎖", android.widget.Toast.LENGTH_LONG).show()
+                                android.widget.Toast.makeText(getApplication(), getApplication<Application>().getString(com.liferlighdow.iteration.R.string.toast_unlock_in_system_settings), android.widget.Toast.LENGTH_LONG).show()
                             }
                         }
                     }

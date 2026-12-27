@@ -542,7 +542,7 @@ fun FolderOverlay(
             AlertDialog(
                 onDismissRequest = { showFolderReductionDialog = false; pendingFolderReductionApp = null },
                 title = { Text(stringResource(R.string.folder_delete_confirm_title)) },
-                text = { Text("此資料夾只剩 2 個應用，刪除後將剩餘 1 個。是否保留此資料夾？") },
+                text = { Text(stringResource(R.string.folder_few_items_remaining)) },
                 confirmButton = {
                     Button(onClick = {
                         viewModel.removeAppFromFolderWithAnimation(currentFolder.uniqueId, pendingFolderReductionApp!!.uniqueId, keepFolder = true)

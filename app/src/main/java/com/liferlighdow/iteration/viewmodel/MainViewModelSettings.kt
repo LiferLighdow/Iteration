@@ -990,3 +990,8 @@ fun MainViewModel.setNightlyCleanupEnabled(enabled: Boolean) {
         workManager.cancelUniqueWork("nightly_cleanup")
     }
 }
+
+fun MainViewModel.setBlankSpaceLongPressMode(mode: com.liferlighdow.iteration.data.BlankSpaceLongPressMode) {
+    _blankSpaceLongPressMode.value = mode
+    prefs.edit().putString("blank_space_long_press_mode", mode.name).apply()
+}

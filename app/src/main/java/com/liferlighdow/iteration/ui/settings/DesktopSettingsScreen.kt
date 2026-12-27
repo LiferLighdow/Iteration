@@ -42,6 +42,7 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
     val showMinusOnePage by viewModel.showMinusOnePage.collectAsState()
     val showAppLibrary by viewModel.showAppLibrary.collectAsState()
     val isDesktopLocked by viewModel.isDesktopLocked.collectAsState()
+    val blankSpaceLongPressMode by viewModel.blankSpaceLongPressMode.collectAsState()
     val isFreeGridEnabled by viewModel.isFreeGridEnabled.collectAsState()
     val autoAddAppsToHome by viewModel.autoAddAppsToHome.collectAsState()
     val showStatusBar by viewModel.showStatusBar.collectAsState()
@@ -88,6 +89,37 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
                         checked = isDesktopLocked,
                         onCheckedChange = { viewModel.setDesktopLocked(it) }
                     )
+
+                    var expandedMenuMode by remember { mutableStateOf(false) }
+                    val currentMenuModeText = when (blankSpaceLongPressMode) {
+                        com.liferlighdow.iteration.data.BlankSpaceLongPressMode.IOS_STYLE -> stringResource(R.string.blank_space_long_press_ios)
+                        com.liferlighdow.iteration.data.BlankSpaceLongPressMode.CLASSIC_MENU -> stringResource(R.string.blank_space_long_press_classic)
+                    }
+
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.blank_space_long_press_title)) },
+                        supportingContent = { Text(currentMenuModeText) },
+                        leadingContent = { Icon(Icons.Default.TouchApp, null, tint = MaterialTheme.colorScheme.primary) },
+                        trailingContent = { Icon(Icons.Default.ArrowDropDown, null) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable { expandedMenuMode = true }
+                    )
+
+                    DropdownMenu(expanded = expandedMenuMode, onDismissRequest = { expandedMenuMode = false }) {
+                        com.liferlighdow.iteration.data.BlankSpaceLongPressMode.entries.forEach { mode ->
+                            val label = when (mode) {
+                                com.liferlighdow.iteration.data.BlankSpaceLongPressMode.IOS_STYLE -> stringResource(R.string.blank_space_long_press_ios)
+                                com.liferlighdow.iteration.data.BlankSpaceLongPressMode.CLASSIC_MENU -> stringResource(R.string.blank_space_long_press_classic)
+                            }
+                            DropdownMenuItem(
+                                text = { Text(label) },
+                                onClick = {
+                                    viewModel.setBlankSpaceLongPressMode(mode)
+                                    expandedMenuMode = false
+                                }
+                            )
+                        }
+                    }
                     SettingSwitchItem(
                         icon = Icons.Default.GridOn,
                         title = stringResource(R.string.free_grid_title),

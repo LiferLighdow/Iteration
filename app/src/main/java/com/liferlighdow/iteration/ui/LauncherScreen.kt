@@ -76,7 +76,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun LauncherScreen(
     viewModel: MainViewModel = viewModel(),
@@ -102,6 +102,7 @@ fun LauncherScreen(
     val pages by viewModel.pages.collectAsState()
     val allAppsFlat by viewModel.allApps.collectAsState()
     val isEditMode by viewModel.isEditMode.collectAsState()
+    val blankSpaceLongPressMode by viewModel.blankSpaceLongPressMode.collectAsState()
     val minusOneWidgets by viewModel.minusOneWidgets.collectAsState()
     val isLiquidGlassEnabled by viewModel.isLiquidGlassEnabled.collectAsState()
     val isLiquidGlassDockEnabled by viewModel.isLiquidGlassDockEnabled.collectAsState()
@@ -163,8 +164,19 @@ fun LauncherScreen(
     var searchDragOffset by remember { mutableStateOf(0f) }
 
     val mContext = LocalContext.current
+    val statusBarTop = WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding()
     val actionMode by viewModel.actionMode.collectAsState()
     val scope = rememberCoroutineScope()
+
+    var showEditTopBar by remember { mutableStateOf(false) }
+    LaunchedEffect(isEditMode) {
+        if (isEditMode) {
+            delay(360)
+            showEditTopBar = true
+        } else {
+            showEditTopBar = false
+        }
+    }
 
     // --- iOS 風格進入動畫狀態 ---
     var isEntering by remember { mutableStateOf(true) }
@@ -201,7 +213,13 @@ fun LauncherScreen(
             actionMode = actionMode,
             onSettingsClick = onSettingsClick,
             onOpenGlobalSearch = { showGlobalSearch = true },
-            onOpenDesktopMenu = { showDesktopMenu = true }
+            onOpenDesktopMenu = {
+                if (blankSpaceLongPressMode == com.liferlighdow.iteration.data.BlankSpaceLongPressMode.IOS_STYLE) {
+                    viewModel.setEditMode(true)
+                } else {
+                    showDesktopMenu = true
+                }
+            }
         )
     }
 
@@ -218,11 +236,12 @@ fun LauncherScreen(
 
     LaunchedEffect(Unit) { viewModel.loadApps() }
 
+    val tipText = stringResource(R.string.toast_tip_long_press_desktop_menu)
     val hasShownTip by viewModel.hasShownDesktopLongPressTip.collectAsState()
     LaunchedEffect(hasShownTip) {
         if (!hasShownTip) {
             delay(1200)
-            Toast.makeText(mContext, "💡 Tip: Long press on any empty space to open the desktop menu", Toast.LENGTH_LONG).show()
+            Toast.makeText(mContext, tipText, Toast.LENGTH_LONG).show()
             viewModel.markDesktopLongPressTipShown()
         }
     }
@@ -704,9 +723,8 @@ fun LauncherScreen(
                                 }
                             }
                         }
-                        .statusBarsPadding()
                         .padding(
-                            top = if (isDesktop) (if (screenRatio < 1.8f) 8.dp else 22.dp) else 0.dp,
+                            top = statusBarTop + (if (isDesktop) (if (screenRatio < 1.8f) 8.dp else 22.dp) else 0.dp),
                             bottom = if (isLibrary || isMinusOne) 0.dp else 168.dp
                         )
                 ) {
@@ -909,7 +927,11 @@ fun LauncherScreen(
                                     if (!isEditMode) {
                                         if (isDesktopLocked) {
                                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            showDesktopMenu = true
+                                            if (blankSpaceLongPressMode == com.liferlighdow.iteration.data.BlankSpaceLongPressMode.IOS_STYLE) {
+                                                viewModel.setEditMode(true)
+                                            } else {
+                                                showDesktopMenu = true
+                                            }
                                         } else if (longPressAction != GestureAction.NONE) {
                                             performGestureAction(longPressAction, longPressApp)
                                         }
@@ -1047,24 +1069,142 @@ fun LauncherScreen(
 
 
         AnimatedVisibility(
-            visible = isEditMode,
+            visible = showEditTopBar,
             enter = fadeIn() + slideInVertically(),
             exit = fadeOut() + slideOutVertically()
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(16.dp),
-                contentAlignment = Alignment.TopEnd
+                    .padding(top = 6.dp, start = 12.dp, end = 12.dp)
             ) {
-                Button(
-                    onClick = { viewModel.setEditMode(false) },
-                    modifier = Modifier.onGloballyPositioned {
-                        doneButtonPosition = it.positionInRoot()
+                if (blankSpaceLongPressMode == com.liferlighdow.iteration.data.BlankSpaceLongPressMode.IOS_STYLE) {
+                    var showEditMenu by remember { mutableStateOf(false) }
+                    val desktopMenuOptions by viewModel.desktopMenuOptions.collectAsState()
+                    val isDesktopLocked by viewModel.isDesktopLocked.collectAsState()
+
+                    Box(
+                        modifier = Modifier.align(Alignment.TopStart)
+                    ) {
+                        Surface(
+                            onClick = { showEditMenu = true },
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.9f),
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            tonalElevation = 2.dp
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    stringResource(R.string.edit),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                                Icon(
+                                    Icons.Default.ArrowDropDown,
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .size(18.dp)
+                                        .padding(start = 2.dp)
+                                )
+                            }
+                        }
+
+                        DropdownMenu(
+                            expanded = showEditMenu,
+                            onDismissRequest = { showEditMenu = false }
+                        ) {
+                            if (!isDesktopLocked) {
+                                if (desktopMenuOptions.contains("add_widget")) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.menu_add_widget)) },
+                                        leadingIcon = { Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                                        onClick = {
+                                            showEditMenu = false
+                                            showWidgetPicker = true
+                                        }
+                                    )
+                                }
+                                if (desktopMenuOptions.contains("add_shortcut")) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.menu_add_shortcut)) },
+                                        leadingIcon = { Icon(Icons.Default.Link, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                                        onClick = {
+                                            showEditMenu = false
+                                            showShortcutPicker = true
+                                        }
+                                    )
+                                }
+                                if (desktopMenuOptions.contains("new_folder")) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.menu_new_folder)) },
+                                        leadingIcon = { Icon(Icons.Default.CreateNewFolder, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                                        onClick = {
+                                            showEditMenu = false
+                                            showCreateFolderDialog = true
+                                        }
+                                    )
+                                }
+                                if (pages.size > 1 && desktopMenuOptions.contains("delete_page")) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.menu_delete_page), color = MaterialTheme.colorScheme.error) },
+                                        leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                                        onClick = {
+                                            showEditMenu = false
+                                            showDeletePageConfirm = true
+                                        }
+                                    )
+                                }
+                            }
+
+                            if (desktopMenuOptions.contains("wallpaper")) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_wallpaper)) },
+                                    leadingIcon = { Icon(Icons.Default.Image, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                                    onClick = {
+                                        showEditMenu = false
+                                        runWithWallpaperPermissions {
+                                            val intent = Intent(mContext, com.liferlighdow.iteration.SettingsActivity::class.java).apply {
+                                                putExtra("start_page", "WALLPAPER")
+                                            }
+                                            mContext.startActivity(intent)
+                                        }
+                                    }
+                                )
+                            }
+
+                            if (desktopMenuOptions.contains("settings")) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_launcher_settings)) },
+                                    leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                                    onClick = {
+                                        showEditMenu = false
+                                        onSettingsClick()
+                                    }
+                                )
+                            }
+                        }
                     }
+                }
+
+                Surface(
+                    onClick = { viewModel.setEditMode(false) },
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.95f),
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    tonalElevation = 2.dp,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .onGloballyPositioned {
+                            doneButtonPosition = it.positionInRoot()
+                        }
                 ) {
-                    Text(stringResource(R.string.done))
+                    Text(
+                        stringResource(R.string.done),
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp)
+                    )
                 }
             }
         }

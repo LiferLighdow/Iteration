@@ -1076,9 +1076,9 @@ fun MainViewModel.loadApps() {
         }
 
         val newStyleSuffix = if (currentIconPack.isNotEmpty()) {
-            "IP_V16_${currentIconPack.hashCode()}_${currentStyle.name}_${if (isThemed) "T_$colorKey" else "N"}_${customKey}_Q$renderingSizePx${if (useLegacyUniformSquare) "_U" else ""}"
+            "IP_V19_${currentIconPack.hashCode()}_${currentStyle.name}_${if (isThemed) "T_$colorKey" else "N"}_${customKey}_Q$renderingSizePx${if (useLegacyUniformSquare) "_U" else ""}"
         } else {
-            "V16_${currentStyle.name}_${if (isThemed) "T_$colorKey" else "N"}_${customKey}_Q$renderingSizePx${if (useLegacyUniformSquare) "_U" else ""}"
+            "V19_${currentStyle.name}_${if (isThemed) "T_$colorKey" else "N"}_${customKey}_Q$renderingSizePx${if (useLegacyUniformSquare) "_U" else ""}"
         }
 
         if (currentStyleSuffix != newStyleSuffix) {
@@ -1449,7 +1449,7 @@ fun MainViewModel.launchApp(app: AppModel, sourceRect: android.graphics.Rect? = 
                 logAppLaunch(app.packageName)
             } catch (e: Exception) {
                 android.util.Log.e("Iteration", "Failed to launch PWA", e)
-                android.widget.Toast.makeText(context, "PWA Error: ${e.message}", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context, context.getString(com.liferlighdow.iteration.R.string.toast_pwa_error, e.message), android.widget.Toast.LENGTH_SHORT).show()
             }
             return
         }
