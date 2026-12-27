@@ -56,6 +56,7 @@ data class LauncherSettings(
     val liquidGlassMinusOneButton: Boolean = false,
     val networkAccessEnabled: Boolean = true,
     val showMinusOne: Boolean = true,
+    val showMinusOneSearch: Boolean = true,
     val showAppLibrary: Boolean = true,
     val appCollectionMode: AppCollectionMode = AppCollectionMode.APP_LIBRARY,
     val smartLibrarySorting: Boolean = false,

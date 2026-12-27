@@ -995,3 +995,8 @@ fun MainViewModel.setBlankSpaceLongPressMode(mode: com.liferlighdow.iteration.da
     _blankSpaceLongPressMode.value = mode
     prefs.edit().putString("blank_space_long_press_mode", mode.name).apply()
 }
+
+fun MainViewModel.setShowMinusOneSearch(enabled: Boolean) {
+    _showMinusOneSearch.value = enabled
+    prefs.edit().putBoolean("show_minus_one_search", enabled).apply()
+}

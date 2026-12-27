@@ -40,6 +40,7 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
     val dockStyle by viewModel.dockStyle.collectAsState()
     val dockCornerRadius by viewModel.dockCornerRadius.collectAsState()
     val showMinusOnePage by viewModel.showMinusOnePage.collectAsState()
+    val showMinusOneSearch by viewModel.showMinusOneSearch.collectAsState()
     val showAppLibrary by viewModel.showAppLibrary.collectAsState()
     val isDesktopLocked by viewModel.isDesktopLocked.collectAsState()
     val blankSpaceLongPressMode by viewModel.blankSpaceLongPressMode.collectAsState()
@@ -81,6 +82,13 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
                         supportingText = stringResource(R.string.show_minus_one_desc),
                         checked = showMinusOnePage,
                         onCheckedChange = { viewModel.setShowMinusOnePage(it) }
+                    )
+                    SettingSwitchItem(
+                        icon = Icons.Default.Search,
+                        title = stringResource(R.string.show_minus_one_search),
+                        supportingText = stringResource(R.string.show_minus_one_search_desc),
+                        checked = showMinusOneSearch,
+                        onCheckedChange = { viewModel.setShowMinusOneSearch(it) }
                     )
                     SettingSwitchItem(
                         icon = Icons.Default.Lock,

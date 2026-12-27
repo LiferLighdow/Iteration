@@ -194,6 +194,7 @@ fun MainViewModel.exportConfig(): String {
             liquidGlassMinusOneButton = _isLiquidGlassMinusOneButtonEnabled.value,
             networkAccessEnabled = _isNetworkAccessEnabled.value,
             showMinusOne = _showMinusOnePage.value,
+            showMinusOneSearch = _showMinusOneSearch.value,
             showAppLibrary = _showAppLibrary.value,
             appCollectionMode = _appCollectionMode.value,
             smartLibrarySorting = _smartLibrarySorting.value,
@@ -374,6 +375,7 @@ fun MainViewModel.applyConfig(config: LauncherConfig) {
     _isLiquidGlassMinusOneButtonEnabled.value = settings.liquidGlassMinusOneButton
     _isNetworkAccessEnabled.value = settings.networkAccessEnabled
     _showMinusOnePage.value = settings.showMinusOne
+    _showMinusOneSearch.value = settings.showMinusOneSearch
     _appCollectionMode.value = settings.appCollectionMode
     _smartLibrarySorting.value = settings.smartLibrarySorting
     _showAppLibrary.value = (settings.appCollectionMode == AppCollectionMode.APP_LIBRARY)
@@ -406,6 +408,7 @@ fun MainViewModel.applyConfig(config: LauncherConfig) {
         putBoolean("liquid_glass_minus_one_button", settings.liquidGlassMinusOneButton)
         putBoolean("network_access_enabled", settings.networkAccessEnabled)
         putBoolean("show_minus_one", settings.showMinusOne)
+        putBoolean("show_minus_one_search", settings.showMinusOneSearch)
         putBoolean("show_app_library", settings.showAppLibrary)
         putString("app_collection_mode", settings.appCollectionMode.name)
         putBoolean("smart_library_sorting", settings.smartLibrarySorting)

@@ -102,6 +102,7 @@ fun LauncherScreen(
     val pages by viewModel.pages.collectAsState()
     val allAppsFlat by viewModel.allApps.collectAsState()
     val isEditMode by viewModel.isEditMode.collectAsState()
+    val showStatusBar by viewModel.showStatusBar.collectAsState()
     val blankSpaceLongPressMode by viewModel.blankSpaceLongPressMode.collectAsState()
     val minusOneWidgets by viewModel.minusOneWidgets.collectAsState()
     val isLiquidGlassEnabled by viewModel.isLiquidGlassEnabled.collectAsState()
@@ -203,6 +204,7 @@ fun LauncherScreen(
     )
 
     fun performGestureAction(action: GestureAction, pkg: String) {
+        if (isEditMode) return
         if (action != GestureAction.NONE) {
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         }
@@ -636,7 +638,7 @@ fun LauncherScreen(
                 HorizontalPager(
                     state = pagerState,
                     modifier = Modifier.fillMaxSize(),
-                    userScrollEnabled = draggingApp == null && !isLibraryInSearchMode,
+                    userScrollEnabled = draggingApp == null && !isLibraryInSearchMode && !isEditMode,
                     beyondViewportPageCount = 1,
                     flingBehavior = PagerDefaults.flingBehavior(
                         state = pagerState,
@@ -723,9 +725,20 @@ fun LauncherScreen(
                                 }
                             }
                         }
-                        .padding(
-                            top = statusBarTop + (if (isDesktop) (if (screenRatio < 1.8f) 8.dp else 22.dp) else 0.dp),
-                            bottom = if (isLibrary || isMinusOne) 0.dp else 168.dp
+                        .then(
+                            if (isDesktop) {
+                                Modifier
+                                    .padding(
+                                        top = statusBarTop + (if (screenRatio < 1.8f) 8.dp else 28.dp),
+                                        bottom = if (isLibrary || isMinusOne) 0.dp else 168.dp
+                                    )
+                            } else {
+                                (if (showStatusBar) Modifier.statusBarsPadding() else Modifier.displayCutoutPadding().padding(top = 16.dp))
+                                    .padding(
+                                        top = 0.dp,
+                                        bottom = if (isLibrary || isMinusOne) 0.dp else 168.dp
+                                    )
+                            }
                         )
                 ) {
                     when {

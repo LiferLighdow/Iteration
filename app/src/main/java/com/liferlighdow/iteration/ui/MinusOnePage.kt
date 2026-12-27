@@ -4,6 +4,16 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.ContactsContract
 import com.liferlighdow.iteration.ui.search.ContactPhotoItem
+import com.liferlighdow.iteration.ui.search.SearchViewModel
+import com.liferlighdow.iteration.ui.search.*
+import com.liferlighdow.iteration.utils.CommandProcessor
+import com.liferlighdow.iteration.utils.CommandResult
+import com.liferlighdow.iteration.utils.ActionMode
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.BorderStroke
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -149,8 +159,50 @@ fun MinusOnePage(
     val mediaInfo by NotificationService.currentMedia.collectAsState()
 
     val isLiquidGlassEnabled by viewModel.isLiquidGlassEnabled.collectAsState()
+    val showMinusOneSearch by viewModel.showMinusOneSearch.collectAsState()
     val isMinusOneSearchGlassEnabled by viewModel.isLiquidGlassMinusOneSearchEnabled.collectAsState()
     val isMinusOneButtonGlassEnabled by viewModel.isLiquidGlassMinusOneButtonEnabled.collectAsState()
+
+    val searchViewModel: SearchViewModel = viewModel()
+    val query by searchViewModel.query.collectAsState()
+    val webSuggestions by searchViewModel.webSuggestions.collectAsState()
+
+    var showFrozenManager by remember { mutableStateOf(false) }
+    var showPrivateManager by remember { mutableStateOf(false) }
+    var appToUnfreeze by remember { mutableStateOf<AppModel?>(null) }
+
+    val mathResult = remember(query) { evaluateExpression(query) }
+    val baseConversions = remember(mathResult) {
+        mathResult?.toDoubleOrNull()?.toLong()?.let { num ->
+            if (num < 0) return@let null
+            val bin = num.toString(2).reversed().chunked(4).joinToString(" ").reversed()
+            val hex = num.toString(16).uppercase()
+            val oct = num.toString(8)
+            Triple(bin, hex, oct)
+        }
+    }
+    val unitResult = remember(query) { performUnitConversion(query) }
+    val exchangeRates by viewModel.exchangeRates.collectAsState()
+    val currencyResult = remember(query, exchangeRates) { performCurrencyConversion(query, exchangeRates) }
+    val systemCommands = remember(query) { if (query.isBlank()) emptyList<CommandResult>() else CommandProcessor.process(query, mContext) }
+
+    val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
+    val searchKeywordsEnabled by viewModel.searchKeywordsEnabled.collectAsState()
+    val searchCalculatorEnabled by viewModel.searchCalculatorEnabled.collectAsState()
+    val searchUnitConvEnabled by viewModel.searchUnitConvEnabled.collectAsState()
+    val searchCurrencyConvEnabled by viewModel.searchCurrencyConvEnabled.collectAsState()
+    val searchFilesEnabled by viewModel.searchFilesEnabled.collectAsState()
+    val searchQuickSettingsEnabled by viewModel.searchQuickSettingsEnabled.collectAsState()
+    val searchEngineUrl by viewModel.searchEngineUrl.collectAsState()
+    val contacts by viewModel.contacts.collectAsState()
+    val files by viewModel.files.collectAsState()
+    val allApps by viewModel.allApps.collectAsState()
+    val iconCornerRadius by viewModel.iconCornerRadius.collectAsState()
+    val filteredResults = remember(query, allApps) {
+        if (query.isBlank()) emptyList()
+        else allApps.filter { !it.isHidden && !it.isFrozen && !it.isPrivate && it.label.contains(query, ignoreCase = true) }
+    }
+    var isFilesExpanded by remember(query) { mutableStateOf(false) }
 
     val searchGlassActive = isLiquidGlassEnabled && isMinusOneSearchGlassEnabled
     val buttonGlassActive = isLiquidGlassEnabled && isMinusOneButtonGlassEnabled
@@ -163,8 +215,8 @@ fun MinusOnePage(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
             .statusBarsPadding()
+            .padding(16.dp)
     ) {
         Row(
             modifier = Modifier
@@ -241,7 +293,7 @@ fun MinusOnePage(
             }
 
             androidx.compose.animation.AnimatedVisibility(
-                visible = !effectiveEditMode,
+                visible = !effectiveEditMode && showMinusOneSearch,
                 enter = fadeIn() + slideInVertically { -it },
                 exit = fadeOut() + slideOutVertically { -it }
             ) {
@@ -250,6 +302,7 @@ fun MinusOnePage(
                     onValueChange = { 
                         searchQuery = it 
                         isSearching = it.isNotEmpty() || isSearching
+                        searchViewModel.setQuery(it)
                     },
                     enabled = isPageVisible,
                     modifier = Modifier.fillMaxWidth().liquidGlass(
@@ -281,6 +334,7 @@ fun MinusOnePage(
                             IconButton(onClick = { 
                                 isSearching = false
                                 searchQuery = ""
+                                searchViewModel.clear()
                                 focusManager.clearFocus()
                             }) {
                                 Icon(Icons.Default.Close, contentDescription = null, tint = if (searchGlassActive) Color.White else contentColor)
@@ -703,24 +757,10 @@ fun MinusOnePage(
 
             // Search Results
             androidx.compose.animation.AnimatedVisibility(
-                visible = isSearching,
+                visible = isSearching && showMinusOneSearch,
                 enter = fadeIn() + slideInVertically { it / 2 },
                 exit = fadeOut() + slideOutVertically { -it / 2 }
             ) {
-                val allApps by viewModel.allApps.collectAsState()
-                val contacts by viewModel.contacts.collectAsState()
-                val iconCornerRadius by viewModel.iconCornerRadius.collectAsState()
-
-                val filteredApps = remember(searchQuery, allApps) {
-                    if (searchQuery.isBlank()) emptyList()
-                    else allApps.filter { !it.isHidden && !it.isFrozen && !it.isPrivate && it.label.contains(searchQuery, ignoreCase = true) }
-                }
-
-                val filteredContacts = remember(searchQuery, contacts) {
-                    if (searchQuery.isBlank()) emptyList()
-                    else contacts.filter { it.name.contains(searchQuery, ignoreCase = true) || it.phoneNumber.contains(searchQuery) }
-                }
-
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = baseColor.copy(alpha = 0.3f),
@@ -735,80 +775,43 @@ fun MinusOnePage(
                             .padding(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        if (searchQuery.isNotEmpty()) {
-                            if (filteredApps.isNotEmpty()) {
-                                item { Text(stringResource(R.string.apps), color = contentColor.copy(alpha = 0.6f), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(vertical = 8.dp)) }
-                                items(filteredApps) { app ->
-                                    val iconSignal by viewModel.iconUpdateSignal.collectAsState()
-                                    val appIcon = remember(app.uniqueId, iconSignal) {
-                                        viewModel.getIcon(app.uniqueId)
-                                    }
-                                    ListItem(
-                                        headlineContent = { Text(app.label, color = contentColor) },
-                                        leadingContent = {
-                                            if (appIcon != null) {
-                                                val shape = RoundedCornerShape(48.dp * iconCornerRadius)
-                                                Image(
-                                                    bitmap = appIcon,
-                                                    contentDescription = null,
-                                                    modifier = Modifier
-                                                        .size(48.dp)
-                                                        .clip(shape)
-                                                        .border(
-                                                            width = 0.5.dp,
-                                                            color = Color.White.copy(alpha = 0.3f),
-                                                            shape = shape
-                                                        )
-                                                )
-                                            } else {
-                                                Box(modifier = Modifier.size(48.dp).background(contentColor.copy(alpha = 0.1f), CircleShape))
-                                            }
-                                        },
-                                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                        modifier = Modifier.clickable { 
-                                            onAppClick(app)
-                                            isSearching = false; searchQuery = ""; focusManager.clearFocus()
-                                        }
-                                    )
-                                }
-                            }
+                        val isAdvancedMode = viewModel.actionMode.value != ActionMode.ACCESSIBILITY
 
-                            if (filteredContacts.isNotEmpty()) {
-                                item { Text(stringResource(R.string.contacts), color = contentColor.copy(alpha = 0.6f), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(vertical = 8.dp)) }
-                                items(filteredContacts) { contact ->
-                                    ListItem(
-                                        headlineContent = { Text(contact.name, color = contentColor) },
-                                        supportingContent = { Text(contact.phoneNumber, color = contentColor.copy(alpha = 0.6f)) },
-                                        leadingContent = {
-                                            ContactPhotoItem(contact.photoUri, contentColor, modifier = Modifier.size(40.dp))
-                                        },
-                                        trailingContent = {
-                                            IconButton(onClick = {
-                                                mContext.startActivity(Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:${contact.phoneNumber}")))
-                                                isSearching = false; searchQuery = ""; focusManager.clearFocus()
-                                            }) { Icon(Icons.Default.Call, null, tint = contentColor) }
-                                        },
-                                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                        modifier = Modifier.clickable {
-                                            val intent = Intent(Intent.ACTION_VIEW).apply { data = android.net.Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_URI, contact.id) }
-                                            mContext.startActivity(intent)
-                                            isSearching = false; searchQuery = ""; focusManager.clearFocus()
-                                        }
-                                    )
-                                }
-                            }
-                            
+                        if (query.trim().lowercase() == "#frozen" && isAdvancedMode) {
+                            item { SpecialActionCard(stringResource(R.string.frozen_apps_title), Icons.Default.AcUnit, Color.Cyan) { showFrozenManager = true } }
+                        }
+                        if (query.trim().lowercase() == "#private" && android.os.Build.VERSION.SDK_INT >= 35) {
                             item {
-                                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = contentColor.copy(alpha = 0.1f))
-                                val searchEngineUrl by viewModel.searchEngineUrl.collectAsState()
-                                ListItem(
-                                    headlineContent = { Text(stringResource(R.string.search_web), color = contentColor) },
-                                    leadingContent = { Icon(Icons.Default.Language, null, tint = contentColor) },
-                                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                    modifier = Modifier.clickable {
-                                        mContext.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("${searchEngineUrl}${searchQuery}")))
-                                        isSearching = false; searchQuery = ""; focusManager.clearFocus()
-                                    }
+                                val isLocked by viewModel.isPrivateSpaceLocked.collectAsState()
+                                SpecialActionCard(if (isLocked) stringResource(R.string.private_space_locked) else stringResource(R.string.view_all), if (isLocked) Icons.Default.Lock else Icons.Default.LockOpen, Color.Magenta) { showPrivateManager = true }
+                            }
+                        }
+
+                        if (query.isNotBlank()) {
+                            if (searchCalculatorEnabled && mathResult != null) item { CalculatorResultSection(mathResult, baseConversions, clipboardManager, mContext) }
+                            if (searchQuickSettingsEnabled && systemCommands.isNotEmpty()) item { SystemCommandSection(systemCommands, mContext) { isSearching = false; searchQuery = ""; searchViewModel.clear(); focusManager.clearFocus() } }
+                            if (searchUnitConvEnabled && unitResult != null) item { UnitConverterCard(unitResult, mContext, clipboardManager, stringResource(R.string.unit_converter), Icons.AutoMirrored.Filled.CompareArrows, MaterialTheme.colorScheme.secondary) }
+                            if (searchCurrencyConvEnabled && currencyResult != null) item { UnitConverterCard(currencyResult, mContext, clipboardManager, stringResource(R.string.currency_converter), Icons.Default.CurrencyExchange, Color(0xFF4CAF50)) }
+
+                            if (filteredResults.isNotEmpty()) item { AppResultSection(filteredResults, iconCornerRadius, { viewModel.getIcon(it) }, { app, pos -> onAppClick(app); isSearching = false; searchQuery = ""; searchViewModel.clear(); focusManager.clearFocus() }) }
+
+                            val filteredContacts = contacts.filter { it.name.contains(query, ignoreCase = true) || it.phoneNumber.contains(query) }
+                            if (filteredContacts.isNotEmpty()) item { ContactResultSection(filteredContacts, mContext) { isSearching = false; searchQuery = ""; searchViewModel.clear(); focusManager.clearFocus() } }
+
+                            val filteredFiles = files.filter { it.name.contains(query, ignoreCase = true) }
+                            if (searchFilesEnabled && filteredFiles.isNotEmpty()) item { FileResultSection(filteredFiles, isFilesExpanded, { isFilesExpanded = true }, mContext) { isSearching = false; searchQuery = ""; searchViewModel.clear(); focusManager.clearFocus() } }
+
+                            if (searchKeywordsEnabled && webSuggestions.isNotEmpty()) item { WebSuggestionSection(webSuggestions) { searchViewModel.setQuery(it); searchQuery = it } }
+
+                            item {
+                                MoreSearchesSection(
+                                    query = query,
+                                    searchEngineUrl = searchEngineUrl,
+                                    isTranslationQuery = query.trim().startsWith("tr ", ignoreCase = true),
+                                    isEquation = query.contains("=") && (query.contains("x") || query.contains("y")),
+                                    isConversion = query.any { it.isDigit() } && listOf("to", "in").any { query.contains(it) },
+                                    context = mContext,
+                                    onDismiss = { isSearching = false; searchQuery = ""; searchViewModel.clear(); focusManager.clearFocus() }
                                 )
                             }
                         }
@@ -916,5 +919,37 @@ fun MinusOnePage(
                 showCropDialogByUri = null; photoToPick = null
             }
         )
+    }
+
+    if (showFrozenManager) FrozenAppsManagerDialog(allApps, { showFrozenManager = false }, { appToUnfreeze = it })
+    if (showPrivateManager) PrivateSpaceManagerDialog(allApps, { showPrivateManager = false }, { app, pos -> showPrivateManager = false })
+    if (appToUnfreeze != null) {
+        AlertDialog(
+            onDismissRequest = { appToUnfreeze = null },
+            title = { Text(stringResource(R.string.unfreeze_dialog_title)) },
+            text = { Text(stringResource(R.string.unfreeze_dialog_msg)) },
+            confirmButton = { Button(onClick = { appToUnfreeze?.let { viewModel.toggleFreezeApp(it, mContext) }; appToUnfreeze = null }) { Text(stringResource(R.string.unfreeze)) } },
+            dismissButton = { TextButton(onClick = { appToUnfreeze = null }) { Text(stringResource(R.string.cancel)) } }
+        )
+    }
+}
+
+@Composable
+private fun SpecialActionCard(label: String, icon: ImageVector, color: Color, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).clickable { onClick() },
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = glassFallbackColor(0.15f)),
+        border = BorderStroke(1.dp, glassFallbackColor(0.1f))
+    ) {
+        Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = Modifier.size(48.dp).background(color.copy(alpha = 0.2f), CircleShape), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = color)
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(text = label, style = MaterialTheme.typography.titleLarge, color = Color.White, fontWeight = FontWeight.Bold)
+            Spacer(modifier = Modifier.weight(1f))
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = Color.White.copy(alpha = 0.4f), modifier = Modifier.size(20.dp))
+        }
     }
 }

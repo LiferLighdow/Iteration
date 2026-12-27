@@ -272,6 +272,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
     internal val _isFreeGridEnabled = MutableStateFlow(prefs.getBoolean("is_free_grid_enabled", false))
     val isFreeGridEnabled = _isFreeGridEnabled.asStateFlow()
 
+    internal val _showMinusOneSearch = MutableStateFlow(prefs.getBoolean("show_minus_one_search", true))
+    val showMinusOneSearch = _showMinusOneSearch.asStateFlow()
+
     internal val _password = MutableStateFlow(prefs.getString("password", null))
     val password = _password.asStateFlow()
 
@@ -1260,6 +1263,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
                 loadApps()
             }
             "show_minus_one" -> _showMinusOnePage.value = sharedPreferences.getBoolean(key, true)
+            "show_minus_one_search" -> _showMinusOneSearch.value = sharedPreferences.getBoolean(key, true)
             "app_collection_mode" -> {
                 val modeStr = sharedPreferences.getString("app_collection_mode", "APP_LIBRARY") ?: "APP_LIBRARY"
                 val mode = try { AppCollectionMode.valueOf(modeStr) } catch(e: Exception) { AppCollectionMode.APP_LIBRARY }

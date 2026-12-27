@@ -92,6 +92,7 @@ import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.ui.widgets.*
 import com.liferlighdow.iteration.ui.dialogs.AppInfoDialog
 import com.liferlighdow.iteration.ui.dialogs.*
+import com.liferlighdow.iteration.ui.settings.EditPwaDialog
 import com.liferlighdow.iteration.data.AppModel
 import com.liferlighdow.iteration.data.WeatherProvider
 import com.liferlighdow.iteration.data.WidgetDisplayMode
@@ -815,11 +816,26 @@ fun AppGrid(
     }
 
     if (appForInfo != null) {
-        AppInfoDialog(
-            app = appForInfo!!,
-            viewModel = viewModel,
-            onDismiss = { appForInfo = null }
-        )
+        if (appForInfo!!.isPWA) {
+            EditPwaDialog(
+                app = appForInfo!!,
+                onDismiss = { appForInfo = null },
+                onSave = { label, url, color ->
+                    viewModel.updatePWA(appForInfo!!.uniqueId, label, url, color)
+                    appForInfo = null
+                },
+                onDelete = {
+                    viewModel.deletePWA(appForInfo!!)
+                    appForInfo = null
+                }
+            )
+        } else {
+            AppInfoDialog(
+                app = appForInfo!!,
+                viewModel = viewModel,
+                onDismiss = { appForInfo = null }
+            )
+        }
     }
 }
 }

@@ -78,4 +78,6 @@
     <string name="advanced_permission_required_title">Advanced Permission Required</string>
     <string name="advanced_permission_required_desc">This feature requires Shizuku, Dhizuku, or ROOT permission. Please switch mode in Permissions settings.</string>
     <string name="go_to_permissions">Go to Permissions Settings</string>
+    <string name="show_minus_one_search">Show Search Bar on Minus-One Page</string>
+    <string name="show_minus_one_search_desc">Display search bar at the top of the minus-one page</string>
 </resources>

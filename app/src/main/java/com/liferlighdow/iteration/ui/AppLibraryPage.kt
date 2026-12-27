@@ -82,6 +82,7 @@ import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.viewmodel.addAppToHome
 import com.liferlighdow.iteration.data.AppModel
 import com.liferlighdow.iteration.ui.dialogs.AppInfoDialog
+import com.liferlighdow.iteration.ui.settings.EditPwaDialog
 import com.liferlighdow.iteration.utils.ActionMode
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -1049,10 +1050,25 @@ fun LibraryItemWithMenu(
     }
 
     if (showAppInfoDialog) {
-        AppInfoDialog(
-            app = app,
-            viewModel = viewModel,
-            onDismiss = { showAppInfoDialog = false }
-        )
+        if (app.isPWA) {
+            EditPwaDialog(
+                app = app,
+                onDismiss = { showAppInfoDialog = false },
+                onSave = { label, url, color ->
+                    viewModel.updatePWA(app.uniqueId, label, url, color)
+                    showAppInfoDialog = false
+                },
+                onDelete = {
+                    viewModel.deletePWA(app)
+                    showAppInfoDialog = false
+                }
+            )
+        } else {
+            AppInfoDialog(
+                app = app,
+                viewModel = viewModel,
+                onDismiss = { showAppInfoDialog = false }
+            )
+        }
     }
 }
