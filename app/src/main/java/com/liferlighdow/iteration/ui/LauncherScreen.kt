@@ -1371,26 +1371,7 @@ fun LauncherScreen(
 
                 if (isWidget) {
                     val type = app.widget!!.type
-                    val w = when (type) {
-                        is WidgetType.Calendar -> if (type.isWide) 4 else 2
-                        is WidgetType.Photo -> if (type.isWide) 4 else 2
-                        is WidgetType.Music -> if (type.isWide) 4 else 2
-                        is WidgetType.Note -> if (type.isWide) 4 else 2
-                        is WidgetType.Stack -> if (type.isWide) 4 else 2
-                        is WidgetType.Weather -> if (type.isWide) 4 else 2
-                        is WidgetType.ToDoList -> if (type.isWide) 4 else 2
-                        is WidgetType.RSS -> 4
-                        is WidgetType.Countdown -> if (type.isWide) 4 else 2
-                        is WidgetType.InfoHub -> 4
-                        is WidgetType.InfoHub2 -> 4
-                        is WidgetType.Custom -> if (type.size == "4x2") 4 else 2
-                        is WidgetType.Battery, is WidgetType.Clock -> 2
-                        else -> 2
-                    }
-                    val h = when (type) {
-                        is WidgetType.RSS -> if (type.isTall) 4 else 2
-                        else -> 2
-                    }
+                    val (w, h) = viewModel.getWidgetDimensions(type, columns)
                     val cellWidth = (maxWidth - (horizontalPadding * 2)) / columns
                     val cellHeight = maxHeight / rows
                     widgetWidthDp = cellWidth * w

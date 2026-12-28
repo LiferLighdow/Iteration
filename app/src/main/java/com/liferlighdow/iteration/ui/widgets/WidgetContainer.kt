@@ -43,8 +43,7 @@ fun WidgetContainer(
     if (useLiquid && backdrop != null) {
         GlassBox(
             modifier = modifier
-                .fillMaxWidth()
-                .aspectRatio(aspectRatio),
+                .aspectRatio(aspectRatio, matchHeightConstraintsFirst = true),
             backdrop = backdrop,
             cornerRadius = 24.dp,
             content = content
@@ -56,8 +55,7 @@ fun WidgetContainer(
         }
         Card(
             modifier = modifier
-                .fillMaxWidth()
-                .aspectRatio(aspectRatio),
+                .aspectRatio(aspectRatio, matchHeightConstraintsFirst = true),
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = actualContainerColor)
         ) {

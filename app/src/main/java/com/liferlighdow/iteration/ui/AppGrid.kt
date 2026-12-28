@@ -511,7 +511,7 @@ fun AppGrid(
                         contentAlignment = Alignment.Center
                     ) {
                         // 1. 內容層 (純渲染，不攔截手勢)
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Box(modifier = Modifier, contentAlignment = Alignment.Center) {
                             if (app.packageName.isNotEmpty() || app.isFolder || app.isWidget || app.isShortcut) {
                                 if (app.isWidget) {
                                 WidgetGridItem(
@@ -1049,20 +1049,20 @@ fun WidgetGridItem(
                 when (val type = widget.type) {
                     is WidgetType.Battery -> BatteryWidget(
                         displayMode = widget.displayMode,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier,
                         backdrop = backdrop
                     )
                     is WidgetType.Clock -> {
                         if (type.isDigital) {
                             DigitalClockWidget(
                                 displayMode = widget.displayMode,
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier,
                                 backdrop = backdrop
                             )
                         } else {
                             AnalogClockWidget(
                                 displayMode = widget.displayMode,
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier,
                                 backdrop = backdrop
                             )
                         }
@@ -1070,42 +1070,42 @@ fun WidgetGridItem(
                     is WidgetType.Calendar -> CalendarWidget(
                         widget = widget,
                         displayMode = widget.displayMode,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier,
                         backdrop = backdrop
                     )
                     is WidgetType.Photo -> PhotoWidget(
                         widget = widget,
                         viewModel = viewModel,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier
                     )
                     is WidgetType.Music -> MusicWidget(
                         widget = widget,
                         displayMode = widget.displayMode,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier,
                         backdrop = backdrop,
                         onLongClick = onShowContextMenu
                     )
                     is WidgetType.Note -> NoteWidget(
                         widget = widget,
                         displayMode = widget.displayMode,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier,
                         backdrop = backdrop
                     )
                     is WidgetType.Weather -> WeatherWidget(
                         displayMode = widget.displayMode,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier,
                         backdrop = backdrop
                     )
                     is WidgetType.ToDoList -> TodoWidget(
                         widget = widget,
                         displayMode = widget.displayMode,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier,
                         backdrop = backdrop
                     )
                     is WidgetType.Stack -> StackWidget(
                         widget = widget,
                         viewModel = viewModel,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier,
                         backdrop = backdrop,
                         onLongClick = onShowContextMenu,
                         onTap = { onUpdateStackToEdit(widget) }
@@ -1113,28 +1113,28 @@ fun WidgetGridItem(
                     is WidgetType.RSS -> RSSWidget(
                         widget = widget,
                         displayMode = widget.displayMode,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier,
                         backdrop = backdrop
                     )
                     is WidgetType.Countdown -> CountdownWidget(
                         widget = widget,
                         displayMode = widget.displayMode,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier,
                         backdrop = backdrop
                     )
                     is WidgetType.InfoHub -> InfoHubWidget(
                         displayMode = widget.displayMode,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier,
                         backdrop = backdrop
                     )
                     is WidgetType.InfoHub2 -> InfoHub2Widget(
                         displayMode = widget.displayMode,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier,
                         backdrop = backdrop
                     )
                     is WidgetType.Custom -> CustomWidget(
                         widget = widget,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier,
                         backdrop = backdrop,
                         onLongClick = onShowContextMenu
                     )

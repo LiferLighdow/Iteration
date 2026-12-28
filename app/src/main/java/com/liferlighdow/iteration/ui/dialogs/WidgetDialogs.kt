@@ -883,13 +883,17 @@ fun WidgetPickerDialog(
     var showCustomList by remember { mutableStateOf(false) }
     
     val customWidgets by viewModel.customWidgets.collectAsState()
+    val desktopColumns by viewModel.desktopColumns.collectAsState()
     
     val analogClockLabel = stringResource(R.string.widget_clock_analog)
     val digitalClockLabel = stringResource(R.string.widget_clock_digital)
     val infoHubV1Label = stringResource(R.string.widget_info_hub)
     val infoHubV2Label = stringResource(R.string.widget_info_hub2)
+    val sizeColumns = if (isDesktop) desktopColumns.coerceIn(3, 5) else 4
+    val wideSizeLabel = "${sizeColumns}x2"
+    val tallWideSizeLabel = "${sizeColumns}x4"
 
-    val templates = remember(analogClockLabel, digitalClockLabel, infoHubV1Label, infoHubV2Label, isDesktop) {
+    val templates = remember(analogClockLabel, digitalClockLabel, infoHubV1Label, infoHubV2Label, isDesktop, wideSizeLabel, tallWideSizeLabel) {
         val allTemplates = listOf(
             WidgetTemplate(
                 nameRes = R.string.widget_battery,
@@ -912,7 +916,7 @@ fun WidgetPickerDialog(
                 icon = Icons.Default.CalendarMonth,
                 sizes = listOf(
                     "2x2" to WidgetType.Calendar(isWide = false),
-                    "4x2" to WidgetType.Calendar(isWide = true)
+                    wideSizeLabel to WidgetType.Calendar(isWide = true)
                 )
             ),
             WidgetTemplate(
@@ -921,7 +925,7 @@ fun WidgetPickerDialog(
                 icon = Icons.Default.AddAPhoto,
                 sizes = listOf(
                     "2x2" to WidgetType.Photo(isWide = false),
-                    "4x2" to WidgetType.Photo(isWide = true)
+                    wideSizeLabel to WidgetType.Photo(isWide = true)
                 )
             ),
             WidgetTemplate(
@@ -930,7 +934,7 @@ fun WidgetPickerDialog(
                 icon = Icons.Default.MusicNote,
                 sizes = listOf(
                     "2x2" to WidgetType.Music(isWide = false),
-                    "4x2" to WidgetType.Music(isWide = true)
+                    wideSizeLabel to WidgetType.Music(isWide = true)
                 )
             ),
             WidgetTemplate(
@@ -939,7 +943,7 @@ fun WidgetPickerDialog(
                 icon = Icons.Default.Note,
                 sizes = listOf(
                     "2x2" to WidgetType.Note(isWide = false),
-                    "4x2" to WidgetType.Note(isWide = true)
+                    wideSizeLabel to WidgetType.Note(isWide = true)
                 )
             ),
             WidgetTemplate(
@@ -947,7 +951,7 @@ fun WidgetPickerDialog(
                 descRes = R.string.desc_todo,
                 icon = Icons.Default.PlaylistAddCheck,
                 sizes = listOf(
-                    "4x2" to WidgetType.ToDoList(isWide = true)
+                    wideSizeLabel to WidgetType.ToDoList(isWide = true)
                 )
             ),
             WidgetTemplate(
@@ -955,7 +959,7 @@ fun WidgetPickerDialog(
                 descRes = R.string.desc_todo,
                 icon = Icons.Default.WbSunny,
                 sizes = listOf(
-                    "4x2" to WidgetType.Weather(isWide = true)
+                    wideSizeLabel to WidgetType.Weather(isWide = true)
                 )
             ),
             WidgetTemplate(
@@ -964,7 +968,7 @@ fun WidgetPickerDialog(
                 icon = Icons.Default.Layers,
                 sizes = listOf(
                     "2x2" to WidgetType.Stack(isWide = false),
-                    "4x2" to WidgetType.Stack(isWide = true)
+                    wideSizeLabel to WidgetType.Stack(isWide = true)
                 )
             ),
             WidgetTemplate(
@@ -972,8 +976,8 @@ fun WidgetPickerDialog(
                 descRes = R.string.desc_rss,
                 icon = Icons.Default.RssFeed,
                 sizes = listOf(
-                    "4x2" to WidgetType.RSS(isWide = true, isTall = false),
-                    "4x4" to WidgetType.RSS(isWide = true, isTall = true)
+                    wideSizeLabel to WidgetType.RSS(isWide = true, isTall = false),
+                    tallWideSizeLabel to WidgetType.RSS(isWide = true, isTall = true)
                 )
             ),
             WidgetTemplate(
@@ -982,7 +986,7 @@ fun WidgetPickerDialog(
                 icon = Icons.Default.Timer,
                 sizes = listOf(
                     "2x2" to WidgetType.Countdown(isWide = false),
-                    "4x2" to WidgetType.Countdown(isWide = true)
+                    wideSizeLabel to WidgetType.Countdown(isWide = true)
                 )
             ),
             WidgetTemplate(
@@ -1205,7 +1209,7 @@ fun WidgetPickerDialog(
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Icon(
-                                                imageVector = if (sizeLabel == "4x2" || sizeLabel == infoHubV1Label || sizeLabel == infoHubV2Label) Icons.Default.Rectangle else Icons.Default.CropSquare,
+                                                imageVector = if (sizeLabel == wideSizeLabel || sizeLabel == tallWideSizeLabel || sizeLabel == infoHubV1Label || sizeLabel == infoHubV2Label) Icons.Default.Rectangle else Icons.Default.CropSquare,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.size(26.dp)
