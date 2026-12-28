@@ -28,10 +28,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -61,6 +63,16 @@ class PwaActivity : ComponentActivity() {
         super.attachBaseContext(LocaleHelper.wrapContext(newBase))
     }
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var webViewInstance: WebView? = null
+
+    override fun onDestroy() {
+        webViewInstance?.stopLoading()
+        webViewInstance?.clearHistory()
+        webViewInstance?.removeAllViews()
+        webViewInstance?.destroy()
+        webViewInstance = null
+        super.onDestroy()
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -81,6 +93,7 @@ class PwaActivity : ComponentActivity() {
             var customViewCallback by remember { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
             var loadProgress by remember { mutableIntStateOf(0) }
             var pageError by remember { mutableStateOf<String?>(null) }
+            var showExitConfirmation by remember { mutableStateOf(false) }
 
             // 處理實體/手勢返回
             BackHandler {
@@ -96,9 +109,35 @@ class PwaActivity : ComponentActivity() {
                         webView?.goBack()
                     }
                     else -> {
-                        finish()
+                        showExitConfirmation = true
                     }
                 }
+            }
+
+            if (showExitConfirmation) {
+                AlertDialog(
+                    onDismissRequest = { showExitConfirmation = false },
+                    title = { Text(stringResource(R.string.pwa_exit_title)) },
+                    text = { Text(stringResource(R.string.pwa_exit_message)) },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            showExitConfirmation = false
+                            webViewInstance?.stopLoading()
+                            webViewInstance?.clearHistory()
+                            webViewInstance?.removeAllViews()
+                            webViewInstance?.destroy()
+                            webViewInstance = null
+                            finishAndRemoveTask()
+                        }) {
+                            Text(stringResource(R.string.pwa_exit_confirm))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showExitConfirmation = false }) {
+                            Text(stringResource(R.string.cancel))
+                        }
+                    }
+                )
             }
 
             // 檔案選擇器回調處理
@@ -159,6 +198,7 @@ class PwaActivity : ComponentActivity() {
                             factory = { context ->
                                 WebView(context).apply {
                                     webView = this
+                                    webViewInstance = this
                                     // 啟動硬體加速
                                     setLayerType(View.LAYER_TYPE_HARDWARE, null)
                                     

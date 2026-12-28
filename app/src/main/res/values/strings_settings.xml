@@ -121,6 +121,9 @@
     <string name="amoled_black_desc">Force pure black background in dark mode</string>
     <string name="layout_rows">Layout Rows</string>
     <string name="layout_rows_current">Current: %1$s</string>
+    <string name="layout_columns">Columns</string>
+    <string name="dock_none">No Dock</string>
+    <string name="dock_not_enabled">Dock is not enabled</string>
     <string name="dock_add_title">Add to Dock</string>
     <string name="dock_add_desc">Would you like to add a single application or a folder to this slot?</string>
     <string name="dock_style">Dock Style</string>

@@ -44,6 +44,7 @@ fun LauncherBottomBar(
     pageOffsetFraction: Float = 0f,
     dockOffset: Float = 0f,
     showNavigationBar: Boolean = true,
+    dockEnabled: Boolean = true,
     // App 數據
     dockApps: List<AppModel>,
     isEditMode: Boolean,
@@ -113,47 +114,49 @@ fun LauncherBottomBar(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                if (dockEnabled) {
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    // Dock Background that disappears
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .graphicsLayer { alpha = menuAlpha }
-                    ) {
-                        // We need a dummy Dock here or move background logic to a separate component
-                        // For now, let's just accept that icons handle themselves and we fade decorations
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        // Dock Background that disappears
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .graphicsLayer { alpha = menuAlpha }
+                        ) {
+                            // We need a dummy Dock here or move background logic to a separate component
+                            // For now, let's just accept that icons handle themselves and we fade decorations
+                        }
+
+                        Dock(
+                            apps = dockApps,
+                            iconSize = iconSize,
+                            horizontalPadding = horizontalPadding,
+                            isLiquidGlass = isLiquidGlassEnabled && isLiquidGlassDockEnabled,
+                            backdrop = backdrop,
+                            dockStyle = dockStyle,
+                            dockCornerRadius = dockCornerRadius,
+                            iconCornerRadius = iconCornerRadius,
+                            blurRadius = blurRadius,
+                            refractionHeight = refractionHeight,
+                            refractionAmount = refractionAmount,
+                            chromaticAberration = chromaticAberration,
+                            isEditMode = isEditMode,
+                            notificationCounts = notificationCounts,
+                            dockOffset = dockOffset.dp,
+                            showNavigationBar = showNavigationBar,
+                            onAppClick = { app, pos ->
+                                if (app.packageName == context.packageName) onSettingsClick() else onAppClick(app, pos)
+                            },
+                            onLongClick = onLongClick,
+                            onReplaceClick = onReplaceClick,
+                            onDeleteClick = onDeleteClick
+                        )
                     }
 
-                    Dock(
-                        apps = dockApps,
-                        iconSize = iconSize,
-                        horizontalPadding = horizontalPadding,
-                        isLiquidGlass = isLiquidGlassEnabled && isLiquidGlassDockEnabled,
-                        backdrop = backdrop,
-                        dockStyle = dockStyle,
-                        dockCornerRadius = dockCornerRadius,
-                        iconCornerRadius = iconCornerRadius,
-                        blurRadius = blurRadius,
-                        refractionHeight = refractionHeight,
-                        refractionAmount = refractionAmount,
-                        chromaticAberration = chromaticAberration,
-                        isEditMode = isEditMode,
-                        notificationCounts = notificationCounts,
-                        dockOffset = dockOffset.dp,
-                        showNavigationBar = showNavigationBar,
-                        onAppClick = { app, pos ->
-                            if (app.packageName == context.packageName) onSettingsClick() else onAppClick(app, pos)
-                        },
-                        onLongClick = onLongClick,
-                        onReplaceClick = onReplaceClick,
-                        onDeleteClick = onDeleteClick
-                    )
-                }
-
-                if (dockStyle == DockStyle.MODERN || dockStyle == DockStyle.LITE) {
-                    Spacer(modifier = Modifier.height(2.dp))
+                    if (dockStyle == DockStyle.MODERN || dockStyle == DockStyle.LITE) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                    }
                 }
             }
         }

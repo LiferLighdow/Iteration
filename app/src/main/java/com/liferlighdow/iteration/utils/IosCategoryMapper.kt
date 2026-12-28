@@ -22,6 +22,7 @@ object IosCategoryMapper {
     const val CAT_TRAVEL = "Travel"
     const val CAT_EDUCATION = "Education"
     const val CAT_OTHER = "Other"
+    const val CAT_PWA_APPS = "PWA Apps"
 
     fun getCategoryDisplayName(context: Context, key: String): String {
         return try {
@@ -40,6 +41,7 @@ object IosCategoryMapper {
                 CAT_TRAVEL -> context.getString(R.string.category_travel)
                 CAT_EDUCATION -> context.getString(R.string.category_education)
                 CAT_OTHER -> context.getString(R.string.category_other)
+                CAT_PWA_APPS -> context.getString(R.string.category_pwa_apps)
                 "Hidden Apps" -> context.getString(R.string.settings_hide_apps)
                 else -> key
             }

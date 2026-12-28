@@ -136,6 +136,7 @@
     <string name="category_travel">Travel</string>
     <string name="category_education">Education</string>
     <string name="category_other">Other</string>
+    <string name="category_pwa_apps">PWA Apps</string>
     <string name="smart_library_sorting_title">Show Suggestions &amp; Recently Added</string>
     <string name="smart_library_sorting_desc">Display Suggestions and Recently Added folders at the top of App Library</string>
     <string name="empty_category">Empty</string>

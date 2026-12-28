@@ -298,7 +298,7 @@ fun MainViewModel.insertAtPage(pages: MutableList<MutableList<AppModel>>, index:
 }
 
 fun MainViewModel.getWidgetDimensions(type: WidgetType, columns: Int = _desktopColumns.value): Pair<Int, Int> {
-    val fullW = columns.coerceAtLeast(4)
+    val fullW = columns.coerceAtLeast(1)
     return when (type) {
         is WidgetType.Battery -> 2 to 2
         is WidgetType.Clock -> 2 to 2

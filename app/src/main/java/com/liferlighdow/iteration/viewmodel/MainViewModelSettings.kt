@@ -595,7 +595,7 @@ fun MainViewModel.setDesktopRows(rows: Int) {
 }
 
 fun MainViewModel.setDesktopGrid(columns: Int, rows: Int) {
-    val normalizedCols = if (columns == 5) 5 else 4
+    val normalizedCols = columns.coerceIn(3, 5)
     val normalizedRows = if (rows == -1) 6 else rows
     _desktopColumns.value = normalizedCols
     _desktopRows.value = normalizedRows
@@ -612,7 +612,7 @@ fun MainViewModel.setPageTransition(transition: PageTransition) {
 }
 
 fun MainViewModel.setDockIconCount(count: Int) {
-    val normalized = if (count == 5) 5 else 4
+    val normalized = count.coerceIn(0, 5)
     _dockIconCount.value = normalized
     prefs.edit().putInt("dock_icon_count", normalized).apply()
     loadDock()

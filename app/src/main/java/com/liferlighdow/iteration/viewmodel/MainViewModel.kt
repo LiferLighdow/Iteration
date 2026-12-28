@@ -743,10 +743,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
     internal val _desktopRows = MutableStateFlow(prefs.getInt("desktop_rows", 0)) // 0 means auto
     val desktopRows = _desktopRows.asStateFlow()
 
-    internal val _desktopColumns = MutableStateFlow(prefs.getInt("desktop_columns", 4).let { if (it == 5) 5 else 4 })
+    internal val _desktopColumns = MutableStateFlow(prefs.getInt("desktop_columns", 4).coerceIn(3, 5))
     val desktopColumns = _desktopColumns.asStateFlow()
 
-    internal val _dockIconCount = MutableStateFlow(prefs.getInt("dock_icon_count", 4).let { if (it == 5) 5 else 4 })
+    internal val _dockIconCount = MutableStateFlow(prefs.getInt("dock_icon_count", 4).coerceIn(0, 5))
     val dockIconCount = _dockIconCount.asStateFlow()
 
     internal val _dockIconScale = MutableStateFlow(prefs.getFloat("dock_icon_scale", 1.0f).coerceIn(0.8f, 1.2f))
@@ -983,7 +983,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
                     if (app.isHidden) {
                         false
                     } else {
-                        val mappedCategory = if (app.displayCategory.isNotBlank() && app.displayCategory != "Other" && app.displayCategory != "其他") {
+                        val mappedCategory = if (app.isPWA) {
+                            IosCategoryMapper.CAT_PWA_APPS
+                        } else if (app.displayCategory.isNotBlank() && app.displayCategory != "Other" && app.displayCategory != "其他") {
                             app.displayCategory
                         } else {
                             val appInfo = try { pm.getApplicationInfo(app.packageName, 0) } catch (e: Exception) { null }
@@ -1473,11 +1475,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application), S
                 loadApps()
             }
             "desktop_columns" -> {
-                _desktopColumns.value = sharedPreferences.getInt(key, 4).let { if (it == 5) 5 else 4 }
+                _desktopColumns.value = sharedPreferences.getInt(key, 4).coerceIn(3, 5)
                 loadApps()
             }
             "dock_icon_count" -> {
-                _dockIconCount.value = sharedPreferences.getInt(key, 4).let { if (it == 5) 5 else 4 }
+                _dockIconCount.value = sharedPreferences.getInt(key, 4).coerceIn(0, 5)
                 loadDock()
             }
             "dock_icon_scale" -> {

@@ -3,6 +3,7 @@ package com.liferlighdow.iteration.ui.settings
 import com.liferlighdow.iteration.data.PageTransition
 
 import android.annotation.SuppressLint
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,6 +16,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -26,6 +28,23 @@ import com.liferlighdow.iteration.ui.DockStyle
 import com.liferlighdow.iteration.ui.DockTheme
 import com.liferlighdow.iteration.ui.ThemeMode
 import com.liferlighdow.iteration.viewmodel.*
+
+@Composable
+private fun DockSettingsAvailability(
+    enabled: Boolean,
+    onDisabledClick: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Box {
+        Column(
+            modifier = Modifier.alpha(if (enabled) 1f else 0.38f),
+            content = content
+        )
+        if (!enabled) {
+            Box(modifier = Modifier.matchParentSize().clickable(onClick = onDisabledClick))
+        }
+    }
+}
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -144,50 +163,114 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
                     )
 
                     var expandedGrid by remember { mutableStateOf(false) }
+                    var draftGridColumns by remember { mutableStateOf(desktopColumns.coerceIn(3, 5)) }
+                    var draftGridRows by remember { mutableStateOf(if (desktopRows == -1) 6 else desktopRows) }
+                    var draftDockIconCount by remember { mutableStateOf(dockIconCount.coerceIn(0, 5)) }
                     val configuration = LocalConfiguration.current
                     val isLongScreen = configuration.screenHeightDp.toFloat() / configuration.screenWidthDp.toFloat() >= 1.8f
 
                     val normalizedRows = if (desktopRows == -1) 6 else desktopRows
-                    val normalizedCols = if (desktopColumns == 5) 5 else 4
-                    val gridOptions = remember(isLongScreen) {
-                        val list = mutableListOf(
-                            Triple(4, 0, R.string.auto_adaptive),
-                            Triple(4, 5, R.string.layout_4x5),
-                            Triple(4, 6, R.string.layout_4x6)
-                        )
-                        if (isLongScreen) {
-                            list.add(Triple(4, 7, R.string.layout_4x7))
-                        }
-                        list.add(Triple(5, 5, R.string.layout_5x5))
-                        list.add(Triple(5, 6, R.string.layout_5x6))
-                        if (isLongScreen) {
-                            list.add(Triple(5, 7, R.string.layout_5x7))
-                        }
-                        list
-                    }.map { (cols, rows, resId) ->
-                        Triple(cols, rows, stringResource(resId))
+                    val normalizedCols = desktopColumns.coerceIn(3, 5)
+                    val currentGridLabel = if (normalizedRows == 0) {
+                        "$normalizedCols x ${stringResource(R.string.auto_adaptive)}"
+                    } else {
+                        "$normalizedCols x $normalizedRows"
                     }
-                    val currentGridLabel = gridOptions.find { it.first == normalizedCols && it.second == normalizedRows }?.third
-                        ?: stringResource(R.string.auto_adaptive)
 
                     ListItem(
-                        headlineContent = { Text(stringResource(R.string.layout_rows)) },
-                        supportingContent = { Text(stringResource(R.string.layout_rows_current, currentGridLabel)) },
+                        headlineContent = { Text(stringResource(R.string.layout_settings)) },
+                        supportingContent = {
+                            Column {
+                                Text(stringResource(R.string.layout_rows_current, currentGridLabel))
+                                Text(
+                                    if (dockIconCount == 0) stringResource(R.string.dock_none)
+                                    else stringResource(R.string.dock_icon_count_current, dockIconCount)
+                                )
+                            }
+                        },
                         leadingContent = { Icon(Icons.Default.GridOn, null, tint = MaterialTheme.colorScheme.primary) },
                         trailingContent = { Icon(Icons.Default.ArrowDropDown, null) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.clickable { expandedGrid = true }
-                    )
-                    DropdownMenu(expanded = expandedGrid, onDismissRequest = { expandedGrid = false }) {
-                        gridOptions.forEach { (cols, rows, label) ->
-                            DropdownMenuItem(
-                                text = { Text(label) },
-                                onClick = {
-                                    viewModel.setDesktopGrid(cols, rows)
-                                    expandedGrid = false
-                                }
-                            )
+                        modifier = Modifier.clickable {
+                            draftGridColumns = normalizedCols
+                            draftGridRows = normalizedRows
+                            draftDockIconCount = dockIconCount.coerceIn(0, 5)
+                            expandedGrid = true
                         }
+                    )
+                    if (expandedGrid) {
+                        AlertDialog(
+                            onDismissRequest = { expandedGrid = false },
+                            title = { Text(stringResource(R.string.layout_settings)) },
+                            text = {
+                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Text(stringResource(R.string.layout_columns), style = MaterialTheme.typography.titleSmall)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        (3..5).forEach { columnCount ->
+                                            FilterChip(
+                                                selected = draftGridColumns == columnCount,
+                                                onClick = { draftGridColumns = columnCount },
+                                                label = { Text(columnCount.toString()) },
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                        }
+                                    }
+                                    Text(stringResource(R.string.layout_rows), style = MaterialTheme.typography.titleSmall)
+                                    val rowOptions = listOf(0, 5, 6) + if (isLongScreen || draftGridRows == 7) listOf(7) else emptyList()
+                                    rowOptions.chunked(2).forEach { rowOptionsRow ->
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            rowOptionsRow.forEach { rowCount ->
+                                                FilterChip(
+                                                    selected = draftGridRows == rowCount,
+                                                    onClick = { draftGridRows = rowCount },
+                                                    label = {
+                                                        Text(if (rowCount == 0) stringResource(R.string.auto_adaptive) else rowCount.toString())
+                                                    },
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                            }
+                                            if (rowOptionsRow.size == 1) Spacer(modifier = Modifier.weight(1f))
+                                        }
+                                    }
+                                    Text(stringResource(R.string.dock_icon_count_title), style = MaterialTheme.typography.titleSmall)
+                                    listOf(0, 3, 4, 5).chunked(2).forEach { dockCountRow ->
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            dockCountRow.forEach { count ->
+                                                FilterChip(
+                                                    selected = draftDockIconCount == count,
+                                                    onClick = { draftDockIconCount = count },
+                                                    label = {
+                                                        Text(
+                                                            if (count == 0) stringResource(R.string.dock_none)
+                                                            else stringResource(R.string.dock_icon_count_current, count)
+                                                        )
+                                                    },
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    if (draftGridColumns != normalizedCols || draftGridRows != normalizedRows) {
+                                        viewModel.setDesktopGrid(draftGridColumns, draftGridRows)
+                                    }
+                                    if (draftDockIconCount != dockIconCount) {
+                                        viewModel.setDockIconCount(draftDockIconCount)
+                                    }
+                                    expandedGrid = false
+                                }) {
+                                    Text(stringResource(R.string.apply))
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { expandedGrid = false }) {
+                                    Text(stringResource(R.string.cancel))
+                                }
+                            }
+                        )
                     }
 
                     var expandedTransition by remember { mutableStateOf(false) }
@@ -268,27 +351,6 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
                         )
                     }
 
-                    var expandedDockCount by remember { mutableStateOf(false) }
-                    val dockCountOptions = listOf(4, 5)
-                    ListItem(
-                        headlineContent = { Text(stringResource(R.string.dock_icon_count_title)) },
-                        supportingContent = { Text(stringResource(R.string.dock_icon_count_current, dockIconCount)) },
-                        leadingContent = { Icon(Icons.Default.ViewWeek, null, tint = MaterialTheme.colorScheme.primary) },
-                        trailingContent = { Icon(Icons.Default.ArrowDropDown, null) },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.clickable { expandedDockCount = true }
-                    )
-                    DropdownMenu(expanded = expandedDockCount, onDismissRequest = { expandedDockCount = false }) {
-                        dockCountOptions.forEach { count ->
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.dock_icon_count_current, count)) },
-                                onClick = {
-                                    viewModel.setDockIconCount(count)
-                                    expandedDockCount = false
-                                }
-                            )
-                        }
-                    }
                 }
             }
 
@@ -459,6 +521,12 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
             // --- Bottom Bar ---
             item {
                 SettingsSection(title = stringResource(R.string.settings_bottom_bar)) {
+                    DockSettingsAvailability(
+                        enabled = dockIconCount > 0,
+                        onDisabledClick = {
+                            Toast.makeText(context, R.string.dock_not_enabled, Toast.LENGTH_SHORT).show()
+                        }
+                    ) {
                     var expandedStyle by remember { mutableStateOf(false) }
                     val styleOptions = listOf(
                         DockStyle.MODERN to stringResource(R.string.dock_style_modern),
@@ -569,6 +637,7 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
                             onIncrement = { viewModel.setDockCornerRadius((dockCornerRadius + 1f).coerceAtMost(50f)) },
                             onDecrement = { viewModel.setDockCornerRadius((dockCornerRadius - 1f).coerceAtLeast(0f)) }
                         )
+                    }
                     }
                 }
             }

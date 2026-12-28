@@ -115,7 +115,7 @@ fun calculateOverlap(r1: Rect, r2: Rect): Float {
 }
 
 private fun widgetColSpan(type: WidgetType?, columns: Int): Int {
-    val fullW = columns.coerceAtLeast(4)
+    val fullW = columns.coerceAtLeast(1)
     return when (type) {
         is WidgetType.Calendar -> if (type.isWide) fullW else 2
         is WidgetType.Photo -> if (type.isWide) fullW else 2
@@ -789,15 +789,13 @@ fun AppGrid(
             appName = targetApp.label,
             onDismiss = { appToRemoveOrUninstall = null },
             onRemoveFromDesktop = {
-                if (targetApp.isPWA) {
-                    viewModel.deletePWA(targetApp)
-                } else {
-                    viewModel.removeAppFromHomeWithAnimation(targetApp.uniqueId)
-                }
+                viewModel.removeAppFromHomeWithAnimation(targetApp.uniqueId)
             },
             onUninstall = {
                 if (targetApp.isPWA) {
-                    viewModel.deletePWA(targetApp)
+                    showNativeUninstallDialog(mContext, targetApp.label) {
+                        viewModel.deletePWA(targetApp)
+                    }
                 } else {
                     showNativeUninstallDialog(mContext, targetApp.label) {
                         try {
@@ -825,7 +823,9 @@ fun AppGrid(
                     appForInfo = null
                 },
                 onDelete = {
-                    viewModel.deletePWA(appForInfo!!)
+                    showNativeUninstallDialog(mContext, appForInfo!!.label) {
+                        viewModel.deletePWA(appForInfo!!)
+                    }
                     appForInfo = null
                 }
             )

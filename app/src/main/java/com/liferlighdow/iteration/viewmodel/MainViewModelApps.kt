@@ -37,6 +37,7 @@ import com.liferlighdow.iteration.utils.ActionMode
 import com.liferlighdow.iteration.utils.GestureAction
 import com.liferlighdow.iteration.utils.IconShape
 import com.liferlighdow.iteration.utils.IconStyle
+import com.liferlighdow.iteration.utils.IosCategoryMapper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -526,6 +527,7 @@ fun MainViewModel.loadUserCategories() {
         com.liferlighdow.iteration.utils.IosCategoryMapper.CAT_SHOPPING,
         com.liferlighdow.iteration.utils.IosCategoryMapper.CAT_TRAVEL,
         com.liferlighdow.iteration.utils.IosCategoryMapper.CAT_EDUCATION,
+        com.liferlighdow.iteration.utils.IosCategoryMapper.CAT_PWA_APPS,
         com.liferlighdow.iteration.utils.IosCategoryMapper.CAT_OTHER
     )
     val list = saved?.split(",")?.filter { it.isNotBlank() }?.toMutableList() 
@@ -794,7 +796,7 @@ fun MainViewModel.loadSettings() {
     val newIconPackPackage = prefs.getString("icon_pack_package", "") ?: ""
     val newExcluded = prefs.getStringSet("excluded_themed_packages", emptySet()) ?: emptySet()
     val newRows = prefs.getInt("desktop_rows", 0)
-    val newCols = prefs.getInt("desktop_columns", 4).let { if (it == 5) 5 else 4 }
+    val newCols = prefs.getInt("desktop_columns", 4).coerceIn(3, 5)
     val newDockStyle = try { DockStyle.valueOf(prefs.getString("dock_style", "MODERN") ?: "MODERN") } catch (e: Exception) { DockStyle.MODERN }
     val newDockTheme = try { DockTheme.valueOf(prefs.getString("dock_theme", "FOLLOW_SYSTEM") ?: "FOLLOW_SYSTEM") } catch (e: Exception) { DockTheme.FOLLOW_SYSTEM }
     val newDockCustomColor = prefs.getInt("dock_custom_color", 0)
@@ -893,7 +895,7 @@ fun MainViewModel.loadSettings() {
 }
 
 fun MainViewModel.loadDock() {
-    val maxCount = _dockIconCount.value.let { if (it == 5) 5 else 4 }
+    val maxCount = _dockIconCount.value.coerceIn(0, 5)
     val saved = prefs.getString("dock_items_v2", null)
     if (saved != null) {
         try {
@@ -1155,7 +1157,7 @@ fun MainViewModel.loadApps() {
                                 isHidden = hiddenPackages.contains(app.packageName) || hiddenPackages.contains(app.uniqueId),
                                 isRestricted = restrictedPackages.contains(app.packageName) || restrictedPackages.contains(app.uniqueId),
                                 displayCategory = when {
-                                    app.isPWA -> "PWA Apps"
+                                    app.isPWA -> IosCategoryMapper.CAT_PWA_APPS
                                     else -> displayCategory
                                 }
                             )
@@ -1624,6 +1626,7 @@ fun MainViewModel.createPWA(label: String, url: String, bgColor: Int) {
         uniqueId = "pwa_${System.currentTimeMillis()}",
         shortcutId = url,
         isPWA = true,
+        displayCategory = IosCategoryMapper.CAT_PWA_APPS,
         pwaBgColor = bgColor
     )
     

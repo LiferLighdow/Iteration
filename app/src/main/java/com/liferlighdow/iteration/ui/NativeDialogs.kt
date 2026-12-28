@@ -2,6 +2,7 @@ package com.liferlighdow.iteration.ui
 
 import android.app.AlertDialog
 import android.content.Context
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -27,7 +28,20 @@ fun showNativeUninstallDialog(
     appName: String,
     onConfirm: () -> Unit
 ) {
-    val dialog = AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+    val configuredTheme = context.getSharedPreferences("launcher_prefs", Context.MODE_PRIVATE)
+        .getString("theme_mode", "FOLLOW_SYSTEM")
+    val isDarkTheme = when (configuredTheme) {
+        "LIGHT" -> false
+        "DARK" -> true
+        else -> (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+    }
+    val dialogTheme = if (isDarkTheme) {
+        android.R.style.Theme_DeviceDefault_Dialog_Alert
+    } else {
+        android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+    }
+    val dialog = AlertDialog.Builder(context, dialogTheme)
         .setTitle(context.getString(R.string.pwa_uninstall_title, appName))
         .setMessage(context.getString(R.string.pwa_uninstall_message))
         .setPositiveButton(context.getString(R.string.pwa_uninstall_ok)) { dialog, _ ->

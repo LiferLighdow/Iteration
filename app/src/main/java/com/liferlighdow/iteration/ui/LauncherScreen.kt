@@ -322,6 +322,7 @@ fun LauncherScreen(
     var dragOffset by remember { mutableStateOf(Offset.Zero) }
     var touchPosition by remember { mutableStateOf(Offset.Zero) }
     val dockApps by viewModel.dockItems.collectAsState()
+    val dockIconCount by viewModel.dockIconCount.collectAsState()
     var folderToOpenId by remember { mutableStateOf<String?>(null) }
     val openFolder = remember(folderToOpenId, pages, dockApps) {
         pages.flatten().find { it.uniqueId == folderToOpenId } 
@@ -730,13 +731,13 @@ fun LauncherScreen(
                                 Modifier
                                     .padding(
                                         top = statusBarTop + (if (screenRatio < 1.8f) 8.dp else 28.dp),
-                                        bottom = if (isLibrary || isMinusOne) 0.dp else 168.dp
+                                        bottom = if (isLibrary || isMinusOne) 0.dp else if (dockIconCount > 0) 168.dp else 64.dp
                                     )
                             } else {
                                 (if (showStatusBar) Modifier.statusBarsPadding() else Modifier.displayCutoutPadding().padding(top = 16.dp))
                                     .padding(
                                         top = 0.dp,
-                                        bottom = if (isLibrary || isMinusOne) 0.dp else 168.dp
+                                        bottom = if (isLibrary || isMinusOne) 0.dp else if (dockIconCount > 0) 168.dp else 64.dp
                                     )
                             }
                         )
@@ -1255,6 +1256,7 @@ fun LauncherScreen(
                         pageOffsetFraction = pagerState.currentPageOffsetFraction,
                         dockOffset = dockOffset,
                         showNavigationBar = showNavigationBar,
+                        dockEnabled = dockIconCount > 0,
                         dockApps = dockApps,
                         isEditMode = isEditMode,
                         myPackageName = myPackageName,

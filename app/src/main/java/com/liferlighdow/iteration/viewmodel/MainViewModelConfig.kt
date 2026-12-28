@@ -430,9 +430,9 @@ fun MainViewModel.applyConfig(config: LauncherConfig) {
         putInt("icon_size_px", settings.iconSizePx)
         putFloat("icon_scale", settings.iconScale)
         putFloat("dock_icon_scale", settings.dockIconScale.coerceIn(0.8f, 1.2f))
-        putInt("dock_icon_count", settings.dockIconCount.let { if (it == 5) 5 else 4 })
+        putInt("dock_icon_count", settings.dockIconCount.coerceIn(0, 5))
         putInt("desktop_rows", settings.desktopRows)
-        putInt("desktop_columns", settings.desktopColumns.let { if (it == 5) 5 else 4 })
+        putInt("desktop_columns", settings.desktopColumns.coerceIn(3, 5))
         putBoolean("hide_app_label", settings.hideAppLabel)
         putString("dock_style", settings.dockStyle.name)
         putString("dock_theme", settings.dockTheme.name)
@@ -553,9 +553,9 @@ fun MainViewModel.applyConfig(config: LauncherConfig) {
     _iconSizePx.value = settings.iconSizePx
     _iconScale.value = settings.iconScale
     _dockIconScale.value = settings.dockIconScale.coerceIn(0.8f, 1.2f)
-    _dockIconCount.value = settings.dockIconCount.let { if (it == 5) 5 else 4 }
+    _dockIconCount.value = settings.dockIconCount.coerceIn(0, 5)
     _desktopRows.value = settings.desktopRows
-    _desktopColumns.value = settings.desktopColumns.let { if (it == 5) 5 else 4 }
+    _desktopColumns.value = settings.desktopColumns.coerceIn(3, 5)
     _hideAppLabel.value = settings.hideAppLabel
     _dockStyle.value = settings.dockStyle
     _dockTheme.value = settings.dockTheme

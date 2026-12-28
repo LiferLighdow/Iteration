@@ -129,6 +129,7 @@
     <string name="category_travel">旅游</string>
     <string name="category_education">教育</string>
     <string name="category_other">其他</string>
+    <string name="category_pwa_apps">PWA 应用</string>
     <string name="smart_library_sorting_title">显示“建议”与“最近添加”</string>
     <string name="smart_library_sorting_desc">在应用程序库顶部显示“建议”与“最近添加”文件夹</string>
     <string name="empty_category">无应用程序</string>

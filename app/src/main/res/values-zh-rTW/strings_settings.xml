@@ -121,6 +121,9 @@
     <string name="amoled_black_desc">在深色模式下強制使用純黑背景</string>
     <string name="layout_rows">佈局行數</string>
     <string name="layout_rows_current">目前：%1$s</string>
+    <string name="layout_columns">直欄數</string>
+    <string name="dock_none">沒有 Dock</string>
+    <string name="dock_not_enabled">尚未啟用 Dock</string>
     <string name="dock_add_title">新增至 Dock</string>
     <string name="dock_add_desc">您想要在此位置新增單個應用程式還是資料夾？</string>
     <string name="dock_style">Dock 風格</string>

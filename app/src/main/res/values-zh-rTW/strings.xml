@@ -105,6 +105,9 @@
     <string name="toast_unlock_in_system_settings">請至系統設定進行解鎖</string>
     <string name="toast_pwa_error">PWA 錯誤：%s</string>
     <string name="toast_cannot_open_download_link">無法開啟下載連結</string>
+    <string name="pwa_exit_title">關閉 PWA？</string>
+    <string name="pwa_exit_message">要返回桌面並關閉這個 PWA 嗎？</string>
+    <string name="pwa_exit_confirm">關閉 PWA</string>
     <string name="settings_category_advanced_management">進階管理</string>
     <string name="settings_category_web_apps">網頁應用</string>
     <string name="settings_category_basic_management">基礎管理</string>

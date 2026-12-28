@@ -33,6 +33,7 @@ import android.widget.Toast
 import com.liferlighdow.iteration.utils.ActionMode
 import com.liferlighdow.iteration.utils.IconShape
 import com.liferlighdow.iteration.viewmodel.*
+import com.liferlighdow.iteration.ui.showNativeUninstallDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -353,6 +354,7 @@ fun RenameAppsScreen(
     val shape = RoundedCornerShape(40.dp * iconCornerRadius)
     var searchQuery by remember { mutableStateOf("") }
     var showPermissionDialog by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     val filteredApps = remember(allApps, searchQuery) {
         val base = allApps.filter { !it.isFrozen && !it.isPrivate }
@@ -492,7 +494,9 @@ fun RenameAppsScreen(
                         selectedAppForInfo = null
                     },
                     onDelete = {
-                        viewModel.deletePWA(selectedAppForInfo!!)
+                        showNativeUninstallDialog(context, selectedAppForInfo!!.label) {
+                            viewModel.deletePWA(selectedAppForInfo!!)
+                        }
                         selectedAppForInfo = null
                     }
                 )

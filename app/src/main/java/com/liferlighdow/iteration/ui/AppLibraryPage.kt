@@ -185,7 +185,9 @@ fun AppLibraryPage(
         val userCatSet = userCategories.toSet()
 
         val mappedApps = normalApps.map { app ->
-            val mappedCategory = if (app.displayCategory.isNotBlank() && app.displayCategory != "Other" && app.displayCategory != "其他") {
+            val mappedCategory = if (app.isPWA) {
+                IosCategoryMapper.CAT_PWA_APPS
+            } else if (app.displayCategory.isNotBlank() && app.displayCategory != "Other" && app.displayCategory != "其他") {
                 app.displayCategory
             } else {
                 val appInfo = try { pm.getApplicationInfo(app.packageName, 0) } catch (e: Exception) { null }
@@ -1059,7 +1061,9 @@ fun LibraryItemWithMenu(
                     showAppInfoDialog = false
                 },
                 onDelete = {
-                    viewModel.deletePWA(app)
+                    showNativeUninstallDialog(mContext, app.label) {
+                        viewModel.deletePWA(app)
+                    }
                     showAppInfoDialog = false
                 }
             )
