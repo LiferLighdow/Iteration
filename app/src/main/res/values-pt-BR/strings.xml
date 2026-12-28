@@ -181,6 +181,9 @@
     <string name="no_alarm">No Alarm</string>
     <string name="pwa_load_error">Page load failed</string>
     <string name="pwa_unable_to_load_page">Unable to load page</string>
+    <string name="pwa_exit_title">Close PWA?</string>
+    <string name="pwa_exit_message">Return to the desktop and close this PWA?</string>
+    <string name="pwa_exit_confirm">Close PWA</string>
     <string name="search_in_category">Search in %s</string>
     <string name="category_hidden_apps">Hidden Apps</string>
 </resources>
