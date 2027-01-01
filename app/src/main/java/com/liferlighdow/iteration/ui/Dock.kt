@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import com.styropyr0.prismal.PrismalBackdrop
 import com.liferlighdow.iteration.utils.IconShape
 import com.liferlighdow.iteration.utils.ActionMode
+import com.liferlighdow.iteration.utils.isTabletDevice
 import com.liferlighdow.iteration.viewmodel.*
 import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.data.AppModel
@@ -90,6 +91,8 @@ fun Dock(
         else -> 100.dp + bottomExtension
     }
 
+    val isTablet = isTabletDevice()
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -101,6 +104,7 @@ fun Dock(
             DockStyle.MODERN -> {
                 Box(
                     modifier = Modifier
+                        .then(if (isTablet) Modifier.widthIn(max = 720.dp) else Modifier)
                         .padding(horizontal = 12.dp)
                         .padding(bottom = bottomExtension)
                         .fillMaxSize()
@@ -161,6 +165,7 @@ fun Dock(
 
         Row(
             modifier = Modifier
+                .then(if (isTablet) Modifier.widthIn(max = 720.dp) else Modifier)
                 .fillMaxWidth()
                 .padding(bottom = bottomExtension)
                 .height(dockContentHeight)

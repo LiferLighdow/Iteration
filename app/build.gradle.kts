@@ -12,8 +12,8 @@ android {
         applicationId = "com.liferlighdow.iteration"
         minSdk = 25
         targetSdk = 37
-        versionCode = 132
-        versionName = "7.5.1"
+        versionCode = 133
+        versionName = "7.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

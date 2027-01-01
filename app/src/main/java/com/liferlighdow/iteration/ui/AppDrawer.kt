@@ -1,5 +1,7 @@
 package com.liferlighdow.iteration.ui
 
+import com.liferlighdow.iteration.utils.isDrawerRounded
+
 import androidx.activity.compose.PredictiveBackHandler
 import kotlinx.coroutines.CancellationException
 import androidx.compose.ui.graphics.graphicsLayer
@@ -201,6 +203,11 @@ fun AppDrawerOverlay(
         var dragAccumulator by remember { mutableFloatStateOf(0f) }
         val lazyGridState = rememberLazyGridState()
 
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val isTabletLandscape = com.liferlighdow.iteration.utils.isTabletDevice() &&
+            com.liferlighdow.iteration.utils.isLandscapeOrientation()
+        val usePhoneRoundedSheet = !isTabletLandscape && context.isDrawerRounded()
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -213,7 +220,13 @@ fun AppDrawerOverlay(
                         alpha = (1f - backProgress * 0.35f).coerceIn(0f, 1f)
                     }
                 }
-                .background(overlayColor)
+                .background(
+                    when {
+                        isTabletLandscape -> Color.Black.copy(alpha = 0.20f)
+                        usePhoneRoundedSheet -> Color.Black.copy(alpha = 0.15f)
+                        else -> overlayColor
+                    }
+                )
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null
@@ -224,9 +237,26 @@ fun AppDrawerOverlay(
                 }
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.statusBars)
+                modifier = when {
+                    isTabletLandscape -> Modifier
+                        .align(Alignment.BottomCenter)
+                        .windowInsetsPadding(WindowInsets.statusBars)
+                        .padding(top = 20.dp)
+                        .widthIn(max = 760.dp)
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                        .background(overlayColor)
+                    usePhoneRoundedSheet -> Modifier
+                        .align(Alignment.BottomCenter)
+                        .windowInsetsPadding(WindowInsets.statusBars)
+                        .padding(top = 8.dp)
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                        .background(overlayColor)
+                    else -> Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.statusBars)
+                }
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null

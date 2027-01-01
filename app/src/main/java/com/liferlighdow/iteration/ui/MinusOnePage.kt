@@ -9,6 +9,8 @@ import com.liferlighdow.iteration.ui.search.*
 import com.liferlighdow.iteration.utils.CommandProcessor
 import com.liferlighdow.iteration.utils.CommandResult
 import com.liferlighdow.iteration.utils.ActionMode
+import com.liferlighdow.iteration.utils.isLandscapeOrientation
+import com.liferlighdow.iteration.utils.isTabletDevice
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -212,9 +214,11 @@ fun MinusOnePage(
     val refractionAmount by viewModel.liquidGlassRefractionAmount.collectAsState()
     val chromaticAberration by viewModel.liquidGlassChromaticAberration.collectAsState()
 
+    val isTabletLandscape = isTabletDevice() && isLandscapeOrientation()
+
     Column(
         modifier = Modifier
-            .fillMaxSize()
+            .then(if (isTabletLandscape) Modifier.widthIn(max = 420.dp).fillMaxHeight() else Modifier.fillMaxSize())
             .statusBarsPadding()
             .padding(16.dp)
     ) {

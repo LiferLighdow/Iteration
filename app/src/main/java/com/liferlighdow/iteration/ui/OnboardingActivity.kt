@@ -10,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.ComponentActivity
 import com.liferlighdow.iteration.utils.LocaleHelper
+import com.liferlighdow.iteration.utils.applyOrientationPolicy
 import androidx.core.app.NotificationManagerCompat
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -43,6 +44,7 @@ class OnboardingActivity : ComponentActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyOrientationPolicy()
         enableEdgeToEdge()
         setContent {
             val viewModel: MainViewModel = viewModel()

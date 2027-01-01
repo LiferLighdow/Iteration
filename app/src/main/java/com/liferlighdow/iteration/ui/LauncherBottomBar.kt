@@ -13,7 +13,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.styropyr0.prismal.sources.PrismalGlassLayer
 import com.liferlighdow.iteration.utils.IconShape
 import com.liferlighdow.iteration.data.AppModel
-import com.liferlighdow.iteration.viewmodel.MainViewModel
+import com.liferlighdow.iteration.viewmodel.*
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.animateFloatAsState
@@ -68,6 +69,112 @@ fun LauncherBottomBar(
         animationSpec = spring(stiffness = Spring.StiffnessLow),
         label = "MenuAlpha"
     )
+
+    val isPhoneLandscape = !com.liferlighdow.iteration.utils.isTabletDevice() &&
+        com.liferlighdow.iteration.utils.isLandscapeOrientation()
+
+    if (isPhoneLandscape) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    translationX = (1f - visibilityProgress) * 120.dp.toPx()
+                    alpha = visibilityProgress
+                }
+        ) {
+            if (visibilityProgress > 0f) {
+                // Bottom-centered SearchPill / PageIndicator
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 12.dp)
+                        .graphicsLayer { alpha = menuAlpha }
+                ) {
+                    AnimatedContent(
+                        targetState = showPill,
+                        transitionSpec = {
+                            (fadeIn() + scaleIn(initialScale = 0.8f)).togetherWith(fadeOut() + scaleOut(targetScale = 0.8f))
+                        },
+                        label = "PillVsDots"
+                    ) { isPill ->
+                        if (isPill) {
+                            SearchPill(
+                                isLiquidGlass = isLiquidGlassEnabled && isLiquidGlassDockEnabled,
+                                backdrop = backdrop,
+                                blurRadius = blurRadius,
+                                refractionHeight = refractionHeight,
+                                refractionAmount = refractionAmount,
+                                chromaticAberration = chromaticAberration,
+                                onClick = onSearchClick
+                            )
+                        } else {
+                            PageIndicator(
+                                pageCount = desktopPageCount,
+                                currentPage = currentPage,
+                                pageOffsetFraction = pageOffsetFraction
+                            )
+                        }
+                    }
+                }
+
+                // Right-side vertical Dock capsule
+                if (dockEnabled && dockApps.isNotEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .navigationBarsPadding()
+                            .displayCutoutPadding()
+                            .padding(end = 10.dp, top = 12.dp, bottom = 12.dp)
+                            .width(76.dp)
+                            .liquidGlassDock(
+                                isLiquidGlass = isLiquidGlassEnabled && isLiquidGlassDockEnabled,
+                                backdrop = backdrop,
+                                dockStyle = DockStyle.MODERN,
+                                cornerRadius = dockCornerRadius.dp,
+                                blurRadius = blurRadius,
+                                refractionHeight = refractionHeight,
+                                refractionAmount = refractionAmount,
+                                chromaticAberration = chromaticAberration
+                            )
+                            .padding(vertical = 12.dp, horizontal = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            dockApps.forEach { app ->
+                                AppItem(
+                                    app = app,
+                                    isLiquidGlass = isLiquidGlassEnabled && isLiquidGlassDockEnabled,
+                                    backdrop = backdrop,
+                                    iconCornerRadius = iconCornerRadius,
+                                    libraryCornerRadius = iconCornerRadius,
+                                    blurRadius = blurRadius,
+                                    refractionHeight = refractionHeight,
+                                    refractionAmount = refractionAmount,
+                                    chromaticAberration = chromaticAberration,
+                                    isEditMode = isEditMode,
+                                    showReflection = false,
+                                    showLabel = false,
+                                    onDeleteClick = { onDeleteClick(app) },
+                                    getIcon = { pkg -> viewModel.getIcon(pkg) },
+                                    notificationCountProvider = { notificationCounts[app.packageName] ?: 0 },
+                                    iconSize = (iconSize * 0.86f).coerceAtMost(50.dp),
+                                    modifier = Modifier.clickable {
+                                        if (app.packageName == context.packageName) onSettingsClick()
+                                        else onAppClick(app, Offset.Zero)
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
 
     Box(
         modifier = Modifier

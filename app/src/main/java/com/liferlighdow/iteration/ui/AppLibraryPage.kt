@@ -8,6 +8,8 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import com.liferlighdow.iteration.utils.IosCategoryMapper
+import com.liferlighdow.iteration.utils.isLandscapeOrientation
+import com.liferlighdow.iteration.utils.isTabletDevice
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -232,13 +234,21 @@ fun AppLibraryPage(
     val hiddenAppsCount = remember(allApps) { allApps.count { it.isHidden && !it.isFrozen && !it.isPrivate } }
     val showHiddenFolder = hiddenAppsCount > 0 && searchQuery.isBlank() && (selectedCategory == null || selectedCategory == "All") && !password.isNullOrEmpty()
     
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = horizontalPadding)) {
+    val isTablet = isTabletDevice()
+    val isLandscape = isLandscapeOrientation()
+    val useWideLibrary = isTablet || isLandscape
+
+    Column(
+        modifier = Modifier.fillMaxSize().padding(horizontal = horizontalPadding),
+        horizontalAlignment = if (useWideLibrary) Alignment.CenterHorizontally else Alignment.Start
+    ) {
         // Dummy focus collector to steal focus from TextField
         Box(Modifier.size(0.dp).focusRequester(dummyFocusRequester).focusable())
 
-        // 搜尋欄：縮減垂直 padding 以平衡視覺
+        // 搜尋欄：縮減垂直 padding 以平衡視覺（平板或橫向限寬置中）
         Row(
             modifier = Modifier
+                .then(if (useWideLibrary) Modifier.widthIn(max = 420.dp) else Modifier)
                 .fillMaxWidth()
                 .padding(top = 8.dp, bottom = 12.dp)
                 .graphicsLayer { alpha = menuAlpha },
@@ -401,6 +411,7 @@ fun AppLibraryPage(
 
                 Box(
                     modifier = Modifier
+                        .then(if (isTablet) Modifier.widthIn(max = 560.dp) else Modifier)
                         .fillMaxSize()
                         .pointerInput(Unit) {
                             detectTapGestures(onTap = { focusManager.clearFocus() })
@@ -614,11 +625,18 @@ fun AppLibraryPage(
                     list.filter { seenKeys.add(it.first) }
                 }
 
+                val libraryColumns = when {
+                    isTablet -> 4
+                    isLandscape -> if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 720) 4 else 3
+                    else -> 2
+                }
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    columns = GridCells.Fixed(libraryColumns),
+                    modifier = Modifier
+                        .then(if (useWideLibrary) Modifier.widthIn(max = 920.dp) else Modifier)
+                        .fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(if (useWideLibrary) 20.dp else 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (useWideLibrary) 20.dp else 8.dp),
                     contentPadding = PaddingValues(bottom = 32.dp)
                 ) {
 

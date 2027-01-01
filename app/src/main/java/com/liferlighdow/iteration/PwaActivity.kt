@@ -49,6 +49,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import com.liferlighdow.iteration.utils.LocaleHelper
+import com.liferlighdow.iteration.utils.applyOrientationPolicy
 import com.liferlighdow.iteration.utils.PwaPermissionStore
 import com.liferlighdow.iteration.utils.PwaPermissionType
 import androidx.compose.ui.graphics.Color
@@ -77,6 +78,7 @@ class PwaActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyOrientationPolicy()
         
         enableEdgeToEdge()
         

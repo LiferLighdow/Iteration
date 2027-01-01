@@ -15,6 +15,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.liferlighdow.iteration.R
+import com.liferlighdow.iteration.utils.applyOrientationPolicy
+import com.liferlighdow.iteration.utils.isPhoneLandscapeAllowed
+import com.liferlighdow.iteration.utils.isTabletDevice
+import com.liferlighdow.iteration.utils.setPhoneLandscapeAllowed
 import com.liferlighdow.iteration.viewmodel.*
 import kotlin.math.roundToInt
 
@@ -107,6 +111,11 @@ fun AdvancedSettingsScreen(onBack: () -> Unit) {
             item {
                 val isMaterialYouEnabled by viewModel.isMaterialYouEnabled.collectAsState()
                 val isNightlyCleanupEnabled by viewModel.isNightlyCleanupEnabled.collectAsState()
+                val context = LocalContext.current
+                val isTablet = isTabletDevice()
+                var allowPhoneLandscape by remember {
+                    mutableStateOf(context.isPhoneLandscapeAllowed())
+                }
                 SettingsSection(title = stringResource(R.string.experimental_features)) {
                     SettingSwitchItem(
                         icon = Icons.Default.Palette,
@@ -122,6 +131,19 @@ fun AdvancedSettingsScreen(onBack: () -> Unit) {
                         checked = isNightlyCleanupEnabled,
                         onCheckedChange = { viewModel.setNightlyCleanupEnabled(it) }
                     )
+                    if (!isTablet) {
+                        SettingSwitchItem(
+                            icon = Icons.Default.ScreenRotation,
+                            title = stringResource(R.string.allow_phone_landscape_title),
+                            supportingText = stringResource(R.string.allow_phone_landscape_desc),
+                            checked = allowPhoneLandscape,
+                            onCheckedChange = { enabled ->
+                                allowPhoneLandscape = enabled
+                                context.setPhoneLandscapeAllowed(enabled)
+                                (context as? android.app.Activity)?.applyOrientationPolicy()
+                            }
+                        )
+                    }
                 }
             }
 

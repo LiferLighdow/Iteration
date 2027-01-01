@@ -27,6 +27,9 @@ import com.liferlighdow.iteration.R
 import com.liferlighdow.iteration.ui.DockStyle
 import com.liferlighdow.iteration.ui.DockTheme
 import com.liferlighdow.iteration.ui.ThemeMode
+import com.liferlighdow.iteration.utils.isLandscapeOrientation
+import com.liferlighdow.iteration.utils.isPhoneLandscapeAllowed
+import com.liferlighdow.iteration.utils.isTabletDevice
 import com.liferlighdow.iteration.viewmodel.*
 
 @Composable
@@ -177,6 +180,7 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
                         "$normalizedCols x $normalizedRows"
                     }
 
+                    if (!isTabletDevice()) {
                     ListItem(
                         headlineContent = { Text(stringResource(R.string.layout_settings)) },
                         supportingContent = {
@@ -203,16 +207,29 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
                             onDismissRequest = { expandedGrid = false },
                             title = { Text(stringResource(R.string.layout_settings)) },
                             text = {
-                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Column(
+                                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    val isLandscape = isLandscapeOrientation()
+                                    val allowPhoneLandscape = context.isPhoneLandscapeAllowed()
                                     Text(stringResource(R.string.layout_columns), style = MaterialTheme.typography.titleSmall)
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        (3..5).forEach { columnCount ->
-                                            FilterChip(
-                                                selected = draftGridColumns == columnCount,
-                                                onClick = { draftGridColumns = columnCount },
-                                                label = { Text(columnCount.toString()) },
-                                                modifier = Modifier.weight(1f)
-                                            )
+                                    if (isLandscape || allowPhoneLandscape) {
+                                        Text(
+                                            text = stringResource(R.string.layout_landscape_fixed_rows_note),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    } else {
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            (3..5).forEach { columnCount ->
+                                                FilterChip(
+                                                    selected = draftGridColumns == columnCount,
+                                                    onClick = { draftGridColumns = columnCount },
+                                                    label = { Text(columnCount.toString()) },
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                            }
                                         }
                                     }
                                     Text(stringResource(R.string.layout_rows), style = MaterialTheme.typography.titleSmall)
@@ -233,7 +250,8 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
                                         }
                                     }
                                     Text(stringResource(R.string.dock_icon_count_title), style = MaterialTheme.typography.titleSmall)
-                                    listOf(0, 3, 4, 5).chunked(2).forEach { dockCountRow ->
+                                    val dockOptions = listOf(0, 3, 4, 5)
+                                    dockOptions.chunked(2).forEach { dockCountRow ->
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             dockCountRow.forEach { count ->
                                                 FilterChip(
@@ -248,6 +266,7 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
                                                     modifier = Modifier.weight(1f)
                                                 )
                                             }
+                                            if (dockCountRow.size == 1) Spacer(modifier = Modifier.weight(1f))
                                         }
                                     }
                                 }
@@ -271,6 +290,7 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
                                 }
                             }
                         )
+                    }
                     }
 
                     var expandedTransition by remember { mutableStateOf(false) }
@@ -639,6 +659,139 @@ fun DesktopSettingsScreen(onBack: () -> Unit) {
                         )
                     }
                     }
+                }
+            }
+
+            item {
+                val homeMenuOptions by viewModel.homeMenuOptions.collectAsState()
+                val desktopMenuOptions by viewModel.desktopMenuOptions.collectAsState()
+                var showHomeMenuDialog by remember { mutableStateOf(false) }
+                var showDesktopMenuDialog by remember { mutableStateOf(false) }
+
+                SettingsSection(title = stringResource(R.string.menu_customization_section)) {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.home_menu_options_title)) },
+                        supportingContent = { Text(stringResource(R.string.home_menu_options_desc)) },
+                        leadingContent = { Icon(Icons.Default.Apps, null, tint = MaterialTheme.colorScheme.primary) },
+                        trailingContent = { Icon(Icons.Default.ChevronRight, null) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable { showHomeMenuDialog = true }
+                    )
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.desktop_menu_options_title)) },
+                        supportingContent = { Text(stringResource(R.string.desktop_menu_options_desc)) },
+                        leadingContent = { Icon(Icons.Default.TouchApp, null, tint = MaterialTheme.colorScheme.primary) },
+                        trailingContent = { Icon(Icons.Default.ChevronRight, null) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable { showDesktopMenuDialog = true }
+                    )
+                }
+
+                if (showHomeMenuDialog) {
+                    val items = listOf(
+                        "uninstall" to stringResource(R.string.menu_opt_uninstall),
+                        "edit" to stringResource(R.string.menu_opt_edit),
+                        "shortcuts" to stringResource(R.string.menu_opt_shortcuts),
+                        "freeze" to stringResource(R.string.menu_opt_freeze),
+                        "hide" to stringResource(R.string.menu_opt_hide),
+                        "app_info" to stringResource(R.string.menu_opt_app_info),
+                        "favorite" to stringResource(R.string.menu_opt_favorite)
+                    )
+                    var draft by remember(homeMenuOptions) { mutableStateOf(homeMenuOptions) }
+                    val toggleOption: (String, Boolean) -> Unit = { key, checked ->
+                        draft = if (key == "uninstall") {
+                            if (checked) draft + "uninstall" + "delete_home"
+                            else draft - "uninstall" - "delete_home"
+                        } else {
+                            if (checked) draft + key else draft - key
+                        }
+                    }
+                    AlertDialog(
+                        onDismissRequest = { showHomeMenuDialog = false },
+                        title = { Text(stringResource(R.string.home_menu_options_title)) },
+                        text = {
+                            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                                items.forEach { (key, label) ->
+                                    val isChecked = if (key == "uninstall") {
+                                        draft.contains("uninstall") || draft.contains("delete_home")
+                                    } else {
+                                        draft.contains(key)
+                                    }
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable { toggleOption(key, !isChecked) }
+                                            .padding(vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Checkbox(
+                                            checked = isChecked,
+                                            onCheckedChange = { checked -> toggleOption(key, checked) }
+                                        )
+                                        Text(label, modifier = Modifier.padding(start = 8.dp))
+                                    }
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                viewModel.setHomeMenuOptions(draft)
+                                showHomeMenuDialog = false
+                            }) { Text(stringResource(R.string.apply)) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showHomeMenuDialog = false }) { Text(stringResource(R.string.cancel)) }
+                        }
+                    )
+                }
+
+                if (showDesktopMenuDialog) {
+                    val items = listOf(
+                        "add_widget" to stringResource(R.string.menu_opt_add_widget),
+                        "add_shortcut" to stringResource(R.string.menu_opt_add_shortcut),
+                        "new_folder" to stringResource(R.string.menu_opt_new_folder),
+                        "delete_page" to stringResource(R.string.menu_opt_delete_page),
+                        "wallpaper" to stringResource(R.string.menu_opt_wallpaper),
+                        "set_default" to stringResource(R.string.menu_opt_set_default),
+                        "settings" to stringResource(R.string.menu_opt_settings)
+                    )
+                    var draft by remember(desktopMenuOptions) { mutableStateOf(desktopMenuOptions) }
+                    AlertDialog(
+                        onDismissRequest = { showDesktopMenuDialog = false },
+                        title = { Text(stringResource(R.string.desktop_menu_options_title)) },
+                        text = {
+                            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                                items.forEach { (key, label) ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable {
+                                                draft = if (draft.contains(key)) draft - key else draft + key
+                                            }
+                                            .padding(vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Checkbox(
+                                            checked = draft.contains(key),
+                                            onCheckedChange = { checked ->
+                                                draft = if (checked) draft + key else draft - key
+                                            }
+                                        )
+                                        Text(label, modifier = Modifier.padding(start = 8.dp))
+                                    }
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                viewModel.setDesktopMenuOptions(draft)
+                                showDesktopMenuDialog = false
+                            }) { Text(stringResource(R.string.apply)) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showDesktopMenuDialog = false }) { Text(stringResource(R.string.cancel)) }
+                        }
+                    )
                 }
             }
         }

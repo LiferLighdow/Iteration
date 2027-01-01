@@ -3,6 +3,8 @@ package com.liferlighdow.iteration.ui
 import com.liferlighdow.iteration.data.PageTransition
 
 import com.liferlighdow.iteration.data.WidgetType
+import com.liferlighdow.iteration.utils.isLandscapeOrientation
+import com.liferlighdow.iteration.utils.isTabletDevice
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import android.content.Intent
@@ -22,6 +24,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
@@ -150,8 +153,16 @@ fun LauncherScreen(
     val isDesktopLocked by viewModel.isDesktopLocked.collectAsState()
     val iconScaleFactor by viewModel.iconScale.collectAsState()
     val dockIconScaleFactor by viewModel.dockIconScale.collectAsState()
+    val isTablet = isTabletDevice()
+    val isLandscape = isLandscapeOrientation()
+    val isPhoneLandscape = !isTablet && isLandscape
     val userRows by viewModel.desktopRows.collectAsState()
-    val columns by viewModel.desktopColumns.collectAsState()
+    val userColumns by viewModel.desktopColumns.collectAsState()
+    val columns = when {
+        isTablet -> if (isLandscape) 6 else 5
+        isPhoneLandscape -> (userColumns + 2).coerceIn(5, 7)
+        else -> userColumns
+    }
     val baseIconSize = if (columns >= 5) 54.dp else 61.5.dp
     val iconSize = baseIconSize * iconScaleFactor
 
@@ -381,13 +392,24 @@ fun LauncherScreen(
     if (isEditMode) BackHandler { viewModel.setEditMode(false) }
     if (folderToOpenId != null) BackHandler { folderToOpenId = null }
 
+    val isOverlayMinusOne = isTablet && isLandscape && showMinusOnePage
+    var isMinusOneDrawerOpen by remember(isOverlayMinusOne) { mutableStateOf(false) }
+    val minusOneRevealProgress by animateFloatAsState(
+        targetValue = if (isOverlayMinusOne && isMinusOneDrawerOpen) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.85f, stiffness = 260f),
+        label = "MinusOneReveal"
+    )
+    if (isOverlayMinusOne && isMinusOneDrawerOpen) {
+        BackHandler { isMinusOneDrawerOpen = false }
+    }
+
     val desktopPageCount = pages.size.coerceAtLeast(1)
-    val minusOneCount = if (showMinusOnePage) 1 else 0
+    val minusOneCount = if (showMinusOnePage && !isOverlayMinusOne) 1 else 0
     val libraryCount = if (showAppLibrary) 1 else 0
     val pageCount = minusOneCount + desktopPageCount + libraryCount
     
     val pagerState = rememberPagerState(
-        initialPage = if (showMinusOnePage) 1 else 0,
+        initialPage = if (showMinusOnePage && !isOverlayMinusOne) 1 else 0,
         pageCount = { pageCount }
     )
     
@@ -407,7 +429,7 @@ fun LauncherScreen(
         }
     }
     
-    val desktopStartIndex = if (showMinusOnePage) 1 else 0
+    val desktopStartIndex = if (showMinusOnePage && !isOverlayMinusOne) 1 else 0
 
     // 處理返回按鍵以返回主頁面，並防止在主頁面按下返回鍵導致 Activity 重啟（刷新）
     BackHandler(enabled = !showGlobalSearch && !isEditMode && folderToOpenId == null) {
@@ -417,10 +439,10 @@ fun LauncherScreen(
     }
 
     // 計算 Dock 的顯示進度 (1.0 = 完全顯示, 0.0 = 完全隱藏)
-    val dockVisibilityProgress by remember(showMinusOnePage, showAppLibrary, desktopPageCount) {
+    val dockVisibilityProgress by remember(showMinusOnePage, isOverlayMinusOne, showAppLibrary, desktopPageCount) {
         derivedStateOf {
             val continuousPage = pagerState.currentPage + pagerState.currentPageOffsetFraction
-            val desktopStart = if (showMinusOnePage) 1f else 0f
+            val desktopStart = if (showMinusOnePage && !isOverlayMinusOne) 1f else 0f
             val desktopEnd = desktopStart + desktopPageCount - 1
             
             if (continuousPage < desktopStart) {
@@ -435,7 +457,7 @@ fun LauncherScreen(
         }
     }
 
-    val isMinusOnePage = showMinusOnePage && pagerState.currentPage == 0
+    val isMinusOnePage = showMinusOnePage && !isOverlayMinusOne && pagerState.currentPage == 0
     val isAppLibraryPage = showAppLibrary && pagerState.currentPage == pageCount - 1
     
     // 效能優化：統一收集通知狀態，避免 AppItem 集體重組
@@ -522,8 +544,14 @@ fun LauncherScreen(
 
         val screenRatio = maxHeight / maxWidth
 
-        // 相容舊版 desktop_rows = -1 (4x6 Balanced)，統一對應至 6 列
-        val rows = if (userRows == -1) 6 else if (userRows > 0) userRows else (if (screenRatio < 1.8f) 5 else if (screenRatio >= 2.22f) 7 else 6)
+        // 平板專用網格：橫向 6x4、直向 5x6；手機橫向一律 3 列（5x3 / 6x3 / 7x3）；手機直向維持原本邏輯
+        val rows = when {
+            isTablet -> if (isLandscape) 4 else 6
+            isPhoneLandscape -> 3
+            userRows == -1 -> 6
+            userRows > 0 -> userRows
+            else -> if (screenRatio < 1.8f) 5 else if (screenRatio >= 2.22f) 7 else 6
+        }
 
         // 佈局為 7 列以上且螢幕比例小於 2.22f 時隱藏 Widget 標籤以節省空間（16:9 螢幕 4x6 已開放顯示標籤）
         val showWidgetLabel = if (rows >= 7) screenRatio >= 2.22f else true
@@ -636,25 +664,92 @@ fun LauncherScreen(
                         alpha = 1f - (launcherBlur.value / 20f).coerceIn(0f, 1f)
                     }
             ) {
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier.fillMaxSize(),
-                    userScrollEnabled = draggingApp == null && !isLibraryInSearchMode && !isEditMode,
-                    beyondViewportPageCount = 1,
-                    flingBehavior = PagerDefaults.flingBehavior(
+                val minusOnePanelWidth = (this@BoxWithConstraints.maxWidth * 0.34f).coerceAtMost(420.dp)
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pointerInput(isOverlayMinusOne, pagerState.currentPage, isMinusOneDrawerOpen, isEditMode, draggingApp) {
+                            if (!isOverlayMinusOne || isEditMode || draggingApp != null) return@pointerInput
+                            awaitPointerEventScope {
+                                while (true) {
+                                    val down = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                                        .changes.firstOrNull { it.pressed && !it.previousPressed }
+                                        ?: continue
+                                    val startX = down.position.x
+                                    val startY = down.position.y
+                                    var triggered = false
+                                    while (true) {
+                                        val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                        val dx = change.position.x - startX
+                                        val dy = change.position.y - startY
+                                        if (!triggered && kotlin.math.abs(dx) > 48f && kotlin.math.abs(dx) > kotlin.math.abs(dy) * 1.4f) {
+                                            if (!isMinusOneDrawerOpen && pagerState.currentPage == 0 && dx > 0f) {
+                                                isMinusOneDrawerOpen = true
+                                                triggered = true
+                                            } else if (isMinusOneDrawerOpen && dx < 0f) {
+                                                isMinusOneDrawerOpen = false
+                                                triggered = true
+                                            }
+                                        }
+                                        if (!change.pressed) break
+                                    }
+                                }
+                            }
+                        }
+                ) {
+                    if (isOverlayMinusOne && minusOneRevealProgress > 0.001f) {
+                        Box(
+                            modifier = Modifier
+                                .width(minusOnePanelWidth * minusOneRevealProgress)
+                                .fillMaxHeight()
+                                .graphicsLayer {
+                                    alpha = minusOneRevealProgress
+                                    clip = true
+                                }
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .requiredWidth(minusOnePanelWidth)
+                                    .fillMaxHeight()
+                                    .then(if (showStatusBar) Modifier.statusBarsPadding() else Modifier.displayCutoutPadding().padding(top = 16.dp))
+                                    .padding(bottom = if (dockIconCount > 0) 120.dp else 24.dp)
+                            ) {
+                                MinusOnePage(
+                                    widgets = minusOneWidgets,
+                                    viewModel = viewModel,
+                                    backdrop = backdrop,
+                                    isEditMode = false,
+                                    onAddClick = { showWidgetPicker = true },
+                                    onRemoveWidget = { viewModel.removeWidgetWithAnimation(it) },
+                                    onUpdateWidgetMode = { id, mode ->
+                                        viewModel.updateWidgetDisplayMode(id, mode)
+                                    },
+                                    onAppClick = onAppClick,
+                                    isPageVisible = isMinusOneDrawerOpen && !showGlobalSearch
+                                )
+                            }
+                        }
+                    }
+                    HorizontalPager(
                         state = pagerState,
-                        snapPositionalThreshold = pagerSnapThreshold,
-                        snapAnimationSpec = spring(
-                            dampingRatio = pagerDampingRatio,
-                            stiffness = 180f
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        userScrollEnabled = draggingApp == null && !isLibraryInSearchMode && !isEditMode && !isMinusOneDrawerOpen,
+                        beyondViewportPageCount = 1,
+                        flingBehavior = PagerDefaults.flingBehavior(
+                            state = pagerState,
+                            snapPositionalThreshold = pagerSnapThreshold,
+                            snapAnimationSpec = spring(
+                                dampingRatio = pagerDampingRatio,
+                                stiffness = 180f
+                            )
                         )
-                    )
-                ) { pageIndex ->
-                val pageOffsetProvider = remember(pagerState, pageIndex) {
-                    { (pagerState.currentPage - pageIndex) + pagerState.currentPageOffsetFraction }
-                }
+                    ) { pageIndex ->
+                    val pageOffsetProvider = remember(pagerState, pageIndex) {
+                        { (pagerState.currentPage - pageIndex) + pagerState.currentPageOffsetFraction }
+                    }
 
-                val isMinusOne = showMinusOnePage && pageIndex == 0
+                    val isMinusOne = showMinusOnePage && !isOverlayMinusOne && pageIndex == 0
                 val isLibrary = showAppLibrary && pageIndex == pageCount - 1
                 
                 val isDesktop = pageIndex >= desktopStartIndex && pageIndex < desktopStartIndex + desktopPageCount
@@ -731,13 +826,15 @@ fun LauncherScreen(
                                 Modifier
                                     .padding(
                                         top = statusBarTop + (if (screenRatio < 1.8f) 8.dp else 28.dp),
-                                        bottom = if (isLibrary || isMinusOne) 0.dp else if (dockIconCount > 0) 168.dp else 64.dp
+                                        bottom = if (isLibrary || isMinusOne) 0.dp else if (isPhoneLandscape) 44.dp else if (dockIconCount > 0) 168.dp else 64.dp,
+                                        end = if (isPhoneLandscape && !isLibrary && !isMinusOne && dockIconCount > 0) 92.dp else 0.dp
                                     )
                             } else {
                                 (if (showStatusBar) Modifier.statusBarsPadding() else Modifier.displayCutoutPadding().padding(top = 16.dp))
                                     .padding(
                                         top = 0.dp,
-                                        bottom = if (isLibrary || isMinusOne) 0.dp else if (dockIconCount > 0) 168.dp else 64.dp
+                                        bottom = if (isLibrary || isMinusOne) 0.dp else if (isPhoneLandscape) 44.dp else if (dockIconCount > 0) 168.dp else 64.dp,
+                                        end = if (isPhoneLandscape && !isLibrary && !isMinusOne && dockIconCount > 0) 92.dp else 0.dp
                                     )
                             }
                         )
@@ -1077,6 +1174,7 @@ fun LauncherScreen(
                             )
                         }
                     }
+                }
                 }
             }
         }

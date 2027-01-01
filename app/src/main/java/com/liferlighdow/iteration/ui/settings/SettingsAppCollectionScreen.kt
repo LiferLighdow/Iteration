@@ -43,6 +43,8 @@ import com.liferlighdow.iteration.viewmodel.renameCategory
 import com.liferlighdow.iteration.viewmodel.setAppCollectionMode
 import com.liferlighdow.iteration.viewmodel.setDrawerBackgroundAlpha
 import com.liferlighdow.iteration.viewmodel.setDrawerSearchBarPosition
+import com.liferlighdow.iteration.utils.isDrawerRounded
+import com.liferlighdow.iteration.utils.setDrawerRounded
 import com.liferlighdow.iteration.viewmodel.setDrawerStyle
 import com.liferlighdow.iteration.viewmodel.setDrawerVerticalSpacing
 import com.liferlighdow.iteration.viewmodel.setLibraryCornerRadius
@@ -260,7 +262,14 @@ fun SettingsAppCollectionScreen(
                             expanded = expandedDrawerStyle,
                             onDismissRequest = { expandedDrawerStyle = false }
                         ) {
-                            DrawerStyle.entries.forEach { style ->
+                            val isPhoneLandscape = !com.liferlighdow.iteration.utils.isTabletDevice() &&
+                                com.liferlighdow.iteration.utils.isLandscapeOrientation()
+                            val availableStyles = if (isPhoneLandscape) {
+                                DrawerStyle.entries.filter { it != DrawerStyle.HORIZONTAL_PAGED }
+                            } else {
+                                DrawerStyle.entries
+                            }
+                            availableStyles.forEach { style ->
                                 val label = when (style) {
                                     DrawerStyle.VERTICAL_SCROLL -> stringResource(R.string.drawer_style_vertical)
                                     DrawerStyle.HORIZONTAL_PAGED -> stringResource(R.string.drawer_style_paged)
@@ -273,6 +282,24 @@ fun SettingsAppCollectionScreen(
                                     }
                                 )
                             }
+                        }
+                        if (!com.liferlighdow.iteration.utils.isTabletDevice() &&
+                            !com.liferlighdow.iteration.utils.isLandscapeOrientation()
+                        ) {
+                            val context = LocalContext.current
+                            var isRounded by remember {
+                                mutableStateOf(context.isDrawerRounded())
+                            }
+                            SettingSwitchItem(
+                                icon = Icons.Default.RoundedCorner,
+                                title = stringResource(R.string.drawer_rounded_card_title),
+                                supportingText = stringResource(R.string.drawer_rounded_card_desc),
+                                checked = isRounded,
+                                onCheckedChange = { enabled ->
+                                    isRounded = enabled
+                                    context.setDrawerRounded(enabled)
+                                }
+                            )
                         }
                     }
                 }

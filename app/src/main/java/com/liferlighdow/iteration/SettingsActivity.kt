@@ -5,6 +5,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.ComponentActivity
 import com.liferlighdow.iteration.utils.LocaleHelper
+import com.liferlighdow.iteration.utils.applyOrientationPolicy
+import com.liferlighdow.iteration.utils.isLandscapeOrientation
+import com.liferlighdow.iteration.utils.isTabletDevice
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -20,6 +23,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,6 +46,7 @@ class SettingsActivity : ComponentActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyOrientationPolicy()
         
         enableEdgeToEdge()
         setContent {
@@ -102,7 +107,14 @@ fun SettingsNavigation() {
     val context = LocalContext.current
     val intent = (context as? android.app.Activity)?.intent
     val startPage = intent?.getStringExtra("start_page")
-    val startDestination = if (startPage == "WALLPAPER") SettingsPage.WALLPAPER.name else SettingsPage.MAIN.name
+    val isDualPane = isTabletDevice() && isLandscapeOrientation()
+    val startDestination = if (startPage == "WALLPAPER") {
+        SettingsPage.WALLPAPER.name
+    } else if (isDualPane) {
+        SettingsPage.DOCK.name
+    } else {
+        SettingsPage.MAIN.name
+    }
 
     val navController = rememberNavController()
     var workshopWidgetId by remember { mutableStateOf<String?>(null) }
@@ -110,6 +122,49 @@ fun SettingsNavigation() {
     
     val mainListState = androidx.compose.foundation.lazy.rememberLazyListState()
 
+    val navigateDetail: (String) -> Unit = { route ->
+        if (isDualPane) {
+            navController.navigate(route) {
+                popUpTo(navController.graph.startDestinationId) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        } else {
+            navController.navigate(route)
+        }
+    }
+
+    androidx.compose.foundation.layout.Row(modifier = Modifier.fillMaxSize()) {
+        if (isDualPane) {
+            androidx.compose.foundation.layout.Box(modifier = Modifier.weight(0.36f).fillMaxSize()) {
+                SettingsMainScreen(
+                    listState = mainListState,
+                    onBack = { (context as? android.app.Activity)?.finish() },
+                    onNavigateToHideApps = { navigateDetail(SettingsPage.HIDE_APPS.name) },
+                    onNavigateToRenameApps = { navigateDetail(SettingsPage.RENAME_APPS.name) },
+                    onNavigateToAppLibrary = { navigateDetail(SettingsPage.APP_COLLECTION.name) },
+                    onNavigateToAppCollection = { navigateDetail(SettingsPage.APP_COLLECTION.name) },
+                    onNavigateToIconTheme = { navigateDetail(SettingsPage.ICON_THEME.name) },
+                    onNavigateToWallpaper = { navigateDetail(SettingsPage.WALLPAPER.name) },
+                    onNavigateToDock = { navigateDetail(SettingsPage.DOCK.name) },
+                    onNavigateToLiquidGlass = { navigateDetail(SettingsPage.LIQUID_GLASS.name) },
+                    onNavigateToGestures = { navigateDetail(SettingsPage.GESTURES.name) },
+                    onNavigateToSearch = { navigateDetail(SettingsPage.SEARCH.name) },
+                    onNavigateToPermissions = { navigateDetail(SettingsPage.PERMISSIONS.name) },
+                    onNavigateToAppOps = { navigateDetail(SettingsPage.APP_OPS_LIST.name) },
+                    onNavigateToManuals = { navigateDetail(SettingsPage.MANUALS.name) },
+                    onNavigateToLanguage = { navigateDetail(SettingsPage.LANGUAGE.name) },
+                    onNavigateToAdvanced = { navigateDetail(SettingsPage.ADVANCED.name) },
+                    onNavigateToWidgetMaker = { navigateDetail(SettingsPage.WIDGET_MAKER.name) },
+                    onNavigateToGreenify = { navigateDetail(SettingsPage.GREENIFY.name) }
+                )
+            }
+            androidx.compose.material3.VerticalDivider(
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            )
+        }
+        androidx.compose.foundation.layout.Box(modifier = Modifier.weight(if (isDualPane) 0.64f else 1f).fillMaxSize()) {
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -239,5 +294,7 @@ fun SettingsNavigation() {
                 onBack = { navController.popBackStack() }
             )
         }
+    }
+    }
     }
 }
